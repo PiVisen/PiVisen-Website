@@ -51,6 +51,7 @@ PAGES = [  # (file, url path) in the order they appear in the sitemap
     ("blog.html", "/blog"),
     ("contact.html", "/contact"),
     ("privacy.html", "/privacy"),
+    ("credits.html", "/credits"),
 ]
 AUTHORS = {
     "PiVisen AI Team": {
