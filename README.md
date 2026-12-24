@@ -33,7 +33,7 @@ Plain HTML, CSS and JavaScript. No framework and no build step: Vercel publishes
 
 **Header and footer:** they are identical on every page. Edit `tools/partials/header.html` or `tools/partials/footer.html`, then run `python3 tools/update_site.py` to copy the change into every page. (If you can't run Python, edit the same block in every `.html` file — it sits between `<!-- @header -->` and `<!-- /@header -->`.)
 
-**After changing CSS, JS or icons, always run `python3 tools/update_site.py`.** It adds a new version number (`?v=...`) to the `style.css`, `main.js`, `hero-vision.js` and `icons.svg` links on every page. Without it, visitors' browsers may keep showing the old design.
+**After changing CSS, JS or icons, always run `python3 tools/update_site.py`.** It adds a new version number (`?v=...`) to the `style.css`, `main.js`, `hero-vision.js`, `icons.svg` and blog image links on every page. Without it, visitors' browsers may keep showing the old design.
 
 **Honesty rule:** only publish numbers, clients and results we can prove. See `CHANGES.md`.
 
@@ -75,7 +75,15 @@ You need Python 3 (already installed on macOS and Linux; on Windows install it f
    * **Delete the line `"draft": true`** when the post is ready to publish. Drafts are hidden from the blog, feed and sitemap.
    * Optional: `"featured": true` shows the post at the top of the blog page; `"updated"` (a date) marks a later edit; `"ctaTitle"` / `"ctaText"` change the box at the end.
 3. **Write the article** between `<!-- @body ... -->` and `<!-- /@body -->`. Use `<h2>` for section headings (they become the "On this page" list), `<p>` for paragraphs, `<ul><li>` for lists. `<p class="callout">` makes a highlighted box.
-4. **Cover image (optional):** add two WebP files to `assets/images/blog/`: `name.webp` (1200×675) and `name-640.webp` (640×360). No stock photos of real people.
+4. **Cover image (optional):** add two WebP files to `assets/images/blog/`: `cover-name.webp` (1200×675) and `cover-name-640.webp` (640×360). No stock photos of real people. If a photo is not our own, add it to `credits.html`.
+   **Photos inside the article (optional):** save them the same way as `photo-name.webp` and `photo-name-640.webp`, then use:
+
+   ```html
+   <figure>
+     <div class="figure-media"><img src="/assets/images/blog/photo-name.webp" srcset="/assets/images/blog/photo-name-640.webp 640w, /assets/images/blog/photo-name.webp 1200w" sizes="(min-width: 768px) 720px, 100vw" width="1200" height="675" alt="What the photo shows" loading="lazy" /></div>
+     <figcaption>One short sentence.</figcaption>
+   </figure>
+   ```
 5. **Run the helper** from the repository folder:
 
    ```bash

@@ -6,12 +6,22 @@
     <atom:link href="https://pivisen.com/feed.xml" rel="self" type="application/rss+xml" />
     <description>Plain-English articles on AI, computer vision, edge AI, security and software for businesses.</description>
     <language>en</language>
-    <lastBuildDate>Wed, 09 Dec 2026 22:00:00 +0500</lastBuildDate>
+    <lastBuildDate>Fri, 25 Dec 2026 00:30:00 +0500</lastBuildDate>
     <image>
       <url>https://pivisen.com/assets/images/logo.png</url>
       <title>PiVisen AI Blog</title>
       <link>https://pivisen.com/blog</link>
     </image>
+    <item>
+      <title>Vision language models: how cameras are learning to understand words</title>
+      <link>https://pivisen.com/blog/vision-language-models-explained</link>
+      <guid isPermaLink="true">https://pivisen.com/blog/vision-language-models-explained</guid>
+      <pubDate>Fri, 25 Dec 2026 00:30:00 +0500</pubDate>
+      <category>AI</category>
+      <dc:creator>Huzaifa Asad</dc:creator>
+      <description>You write one sentence and the camera watches for it. How vision language models work, what they still get wrong, and what to ask before you buy.</description>
+      <enclosure url="https://pivisen.com/assets/images/blog/cover-vision-language-models.webp" type="image/webp" length="30522" />
+    </item>
     <item>
       <title>Our first steps in fundraising as an early-stage AI start-up</title>
       <link>https://pivisen.com/blog/first-steps-in-fundraising</link>
@@ -20,7 +30,7 @@
       <category>Company News</category>
       <dc:creator>Huzaifa Asad</dc:creator>
       <description>What we learned when PiVisen AI first started talking about funding: prepare honest numbers, ask early, and listen to the people who reply.</description>
-      <enclosure url="https://pivisen.com/assets/images/blog/cover-pilens-story.webp" type="image/webp" length="27382" />
+      <enclosure url="https://pivisen.com/assets/images/blog/cover-fundraising.webp" type="image/webp" length="52990" />
     </item>
     <item>
       <title>How AI cameras turn video into alerts: a guide for shop owners</title>

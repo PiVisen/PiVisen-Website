@@ -365,6 +365,7 @@
       var n = cat === "All" ? cards.length : cards.filter(function (c) { return c.dataset.categoryName === cat; }).length;
       var count = chip.querySelector(".count");
       if (count) count.textContent = "(" + n + ")";
+      chip.hidden = n === 0; // no empty categories
       chip.addEventListener("click", function () {
         state.category = cat;
         apply(true);
@@ -377,12 +378,15 @@
 
     function apply(updateUrl) {
       var q = state.query.trim().toLowerCase();
+      var showAll = state.category === "All" && !q;
       var shown = 0;
       cards.forEach(function (card) {
         var okCat = state.category === "All" || card.dataset.categoryName === state.category;
         var okText = !q || card.dataset.search.indexOf(q) !== -1;
-        card.hidden = !(okCat && okText);
-        if (!card.hidden) shown++;
+        var match = okCat && okText;
+        if (match) shown++;
+        // In the full list the featured article is already at the top of the page.
+        card.hidden = !match || (showAll && card.hasAttribute("data-featured-copy"));
       });
       chips.forEach(function (chip) {
         chip.setAttribute("aria-pressed", String(chip.dataset.category === state.category));
