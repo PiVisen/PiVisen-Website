@@ -15,7 +15,7 @@ copy-and-paste work when you change shared parts or add a blog post:
   3. Rebuilds the post list on blog.html, the "Latest articles" on the home
      page, feed.xml (RSS) and sitemap.xml.
   4. Adds a version (?v=...) to style.css, main.js, hero-vision.js,
-     icons.svg and the service and blog cover image links, so visitors
+     icons.svg and the service and blog image links, so visitors
      always get the latest files after a change.
   5. Checks every page against the Content-Security-Policy in vercel.json:
      an inline <script> must have its hash listed there, and inline
@@ -65,13 +65,13 @@ AUTHORS = {
         "type": "Person",
         "image": "/assets/images/team-huzaifa-asad.webp",
         "bio": "Founder & CEO of PiVisen AI. AI and ML engineer who leads product architecture and machine learning work.",
-        "link": "https://www.linkedin.com/in/huzaifa-asad-8bba933aa/",
+        "link": "https://www.linkedin.com/in/huzaifaasad10/",
         "link_text": "Huzaifa on LinkedIn",
     },
     "M Tauqeer Zafar": {
         "type": "Person",
         "image": "/assets/images/team-tauqeer-zafar.webp",
-        "bio": "CTO of PiVisen AI. Python and full-stack engineer who leads cloud and backend systems.",
+        "bio": "Co-Founder & CTO of PiVisen AI. Python and full-stack engineer who leads cloud and backend systems.",
         "link": "https://www.linkedin.com/in/tauqeerzafar10/",
         "link_text": "Tauqeer on LinkedIn",
     },
@@ -145,7 +145,7 @@ def slugify(text):
 #    the content images so browsers always load the new file after a change.
 # --------------------------------------------------------------------------
 VERSIONED = ["assets/css/style.css", "assets/js/main.js", "assets/js/hero-vision.js", "assets/images/icons.svg"]
-VERSIONED_IMAGES = ["assets/images/svc-*.webp", "assets/images/blog/cover-*.webp"]
+VERSIONED_IMAGES = ["assets/images/svc-*.webp", "assets/images/blog/cover-*.webp", "assets/images/blog/photo-*.webp"]
 POST_DATA = re.compile(r'(<script type="application/json" id="post-data">.*?</script>)', re.S)
 
 
@@ -240,12 +240,14 @@ def add_heading_ids(body):
     return body, toc
 
 
-def post_card(p, heading="h3", lazy=True):
+def post_card(p, heading="h3", lazy=True, featured=False):
+    """One article card. On the blog page the featured article already has its own big card,
+    so its small card starts hidden; main.js shows it when a visitor searches or filters."""
     d = p["data"]
     search = " ".join([d["title"], d["summary"], d["category"]]).lower()
     cover = d["cover"]
     small = cover.replace(".webp", "-640.webp")
-    return """            <article class="card card-link post-card" data-post data-category-name="{cat}" data-search="{search}">
+    return """            <article class="card card-link post-card" data-post{feat} data-category-name="{cat}" data-search="{search}">
               <div class="post-cover"><img src="{small}" width="640" height="360" alt="{alt}"{lazy} /></div>
               <div class="post-card-body">
                 <span class="tag tag-accent">{cat}</span>
@@ -255,8 +257,17 @@ def post_card(p, heading="h3", lazy=True):
               </div>
             </article>""".format(
         cat=esc(d["category"]), search=esc(search), small=small, alt=esc(d["coverAlt"]),
-        lazy=' loading="lazy"' if lazy else "", h=heading, slug=p["slug"], title=esc(d["title"]),
+        feat=" data-featured-copy hidden" if featured else "", lazy=' loading="lazy"' if lazy else "", h=heading, slug=p["slug"], title=esc(d["title"]),
         summary=esc(d["summary"]), iso=p["date"].isoformat(), date=human_date(p["date"]), rt=d["readingTime"])
+
+
+def share_image(cover):
+    """The JPG copy of a cover, for link previews: LinkedIn does not say that it reads WebP."""
+    jpg = cover.replace(".webp", ".jpg")
+    if (ROOT / jpg.lstrip("/")).exists():
+        return SITE + jpg
+    print("  note: add %s so that the picture shows when the link is shared." % jpg.lstrip("/"))
+    return SITE + cover
 
 
 def org_ref():
@@ -347,7 +358,7 @@ def render_post(p, posts):
         "wa_text": urllib.parse.quote("%s %s" % (d["title"], p["url"]), safe=""),
         "cover": d["cover"],
         "cover_small": d["cover"].replace(".webp", "-640.webp"),
-        "cover_abs": cover_abs,
+        "share_abs": share_image(d["cover"]),
         "cover_alt_attr": esc(d["coverAlt"]),
         "date_iso": p["date"].isoformat(),
         "updated_iso": p["updated"].isoformat(),
@@ -400,7 +411,7 @@ def build_blog_index(posts):
                                iso=featured["date"].isoformat(), date=human_date(featured["date"]), rt=d["readingTime"], author=esc(d["author"]))
         text = replace_region(text, "featured", feat, path)
         text = replace_region(text, "featured-preload", '    <link rel="preload" as="image" href="{0}" imagesrcset="{1} 640w, {0} 1200w" imagesizes="(min-width: 900px) 640px, 100vw" fetchpriority="high" />'.format(d["cover"], d["cover"].replace(".webp", "-640.webp")), path)
-    text = replace_region(text, "posts", "\n".join(post_card(p) for p in published), path)
+    text = replace_region(text, "posts", "\n".join(post_card(p, featured=p is featured) for p in published), path)
     blog_ld = {
         "@context": "https://schema.org",
         "@graph": [

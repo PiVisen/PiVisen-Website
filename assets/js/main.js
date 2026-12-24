@@ -5,7 +5,7 @@
    2. Scroll reveal                       7. Card spotlight
    3. Footer year                         8. Typewriter
    4. Contact form (EmailJS)              9. 3D tilt for hero visuals
-   5. Blog index: search & categories
+   5. Blog index: search & categories    10. Video: big play button
    The home page animation lives in hero-vision.js.
    ===================================================================== */
 (function () {
@@ -365,6 +365,7 @@
       var n = cat === "All" ? cards.length : cards.filter(function (c) { return c.dataset.categoryName === cat; }).length;
       var count = chip.querySelector(".count");
       if (count) count.textContent = "(" + n + ")";
+      chip.hidden = n === 0; // no empty categories
       chip.addEventListener("click", function () {
         state.category = cat;
         apply(true);
@@ -377,12 +378,15 @@
 
     function apply(updateUrl) {
       var q = state.query.trim().toLowerCase();
+      var showAll = state.category === "All" && !q;
       var shown = 0;
       cards.forEach(function (card) {
         var okCat = state.category === "All" || card.dataset.categoryName === state.category;
         var okText = !q || card.dataset.search.indexOf(q) !== -1;
-        card.hidden = !(okCat && okText);
-        if (!card.hidden) shown++;
+        var match = okCat && okText;
+        if (match) shown++;
+        // In the full list the featured article is already at the top of the page.
+        card.hidden = !match || (showAll && card.hasAttribute("data-featured-copy"));
       });
       chips.forEach(function (chip) {
         chip.setAttribute("aria-pressed", String(chip.dataset.category === state.category));
@@ -498,4 +502,16 @@
       });
     });
   }
+
+  /* 10. VIDEO: big play button on the picture ------------------------ */
+  document.querySelectorAll("[data-video-play]").forEach(function (btn) {
+    var clip = btn.parentNode.querySelector("video");
+    btn.hidden = false; // without this script, the browser's own controls are enough
+    clip.addEventListener("play", function () { btn.hidden = true; });
+    btn.addEventListener("click", function () {
+      var started = clip.play();
+      if (started) started.catch(function () { btn.hidden = false; });
+      clip.focus();
+    });
+  });
 })();
