@@ -76,7 +76,7 @@ You need Python 3 (already installed on macOS and Linux; on Windows install it f
    * **Delete the line `"draft": true`** when the post is ready to publish. Drafts are hidden from the blog, feed and sitemap.
    * Optional: `"featured": true` shows the post at the top of the blog page; `"updated"` (a date) marks a later edit; `"ctaTitle"` / `"ctaText"` change the box at the end.
 3. **Write the article** between `<!-- @body ... -->` and `<!-- /@body -->`. Use `<h2>` for section headings (they become the "On this page" list), `<p>` for paragraphs, `<ul><li>` for lists. `<p class="callout">` makes a highlighted box.
-4. **Cover image (optional):** add two WebP files to `assets/images/blog/`: `cover-name.webp` (1200×675) and `cover-name-640.webp` (640×360). No stock photos of real people. If a photo is not our own, add it to `credits.html`.
+4. **Cover image (optional):** add three files to `assets/images/blog/`: `cover-name.webp` (1200×675), `cover-name-640.webp` (640×360) and `cover-name.jpg` (1200×675, the picture people see when the link is shared on LinkedIn or WhatsApp). No stock photos of real people. If a photo is not our own, add it to `credits.html`.
    **Photos inside the article (optional):** save them the same way as `photo-name.webp` and `photo-name-640.webp`, then use:
 
    ```html

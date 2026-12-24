@@ -261,6 +261,15 @@ def post_card(p, heading="h3", lazy=True, featured=False):
         summary=esc(d["summary"]), iso=p["date"].isoformat(), date=human_date(p["date"]), rt=d["readingTime"])
 
 
+def share_image(cover):
+    """The JPG copy of a cover, for link previews: LinkedIn does not say that it reads WebP."""
+    jpg = cover.replace(".webp", ".jpg")
+    if (ROOT / jpg.lstrip("/")).exists():
+        return SITE + jpg
+    print("  note: add %s so that the picture shows when the link is shared." % jpg.lstrip("/"))
+    return SITE + cover
+
+
 def org_ref():
     return {"@type": "Organization", "@id": SITE + "/#organization", "name": "PiVisen AI",
             "url": SITE + "/", "logo": {"@type": "ImageObject", "url": SITE + "/assets/images/logo.png", "width": 512, "height": 512}}
@@ -349,7 +358,7 @@ def render_post(p, posts):
         "wa_text": urllib.parse.quote("%s %s" % (d["title"], p["url"]), safe=""),
         "cover": d["cover"],
         "cover_small": d["cover"].replace(".webp", "-640.webp"),
-        "cover_abs": cover_abs,
+        "share_abs": share_image(d["cover"]),
         "cover_alt_attr": esc(d["coverAlt"]),
         "date_iso": p["date"].isoformat(),
         "updated_iso": p["updated"].isoformat(),
