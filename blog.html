@@ -7,7 +7,7 @@
     <meta name="description" content="Plain-English articles on AI, computer vision, edge AI, security and software for business owners, from the PiVisen AI team." />
     <meta name="robots" content="index, follow, max-image-preview:large" />
     <link rel="canonical" href="https://pivisen.com/blog" />
-    <meta name="theme-color" content="#05070f" />
+    <meta name="theme-color" content="#071321" />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="PiVisen AI" />
     <meta property="og:title" content="PiVisen AI Blog" />
@@ -26,14 +26,15 @@
     <link rel="icon" href="/assets/images/favicon-32x32.png" type="image/png" sizes="32x32" />
     <link rel="apple-touch-icon" href="/assets/images/apple-touch-icon.png" />
     <link rel="manifest" href="/site.webmanifest" />
-    <link rel="preload" href="/assets/fonts/space-grotesk-var-latin.woff2" as="font" type="font/woff2" crossorigin />
-    <link rel="preload" href="/assets/fonts/inter-var-latin.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/assets/fonts/fira-sans-600.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/assets/fonts/fira-sans-400.woff2" as="font" type="font/woff2" crossorigin />
     <!-- @featured-preload -->
     <link rel="preload" as="image" href="/assets/images/blog/cover-vision-language-models.webp?v=ad7a8866c0" imagesrcset="/assets/images/blog/cover-vision-language-models-640.webp?v=9fd6851965 640w, /assets/images/blog/cover-vision-language-models.webp?v=ad7a8866c0 1200w" imagesizes="(min-width: 900px) 640px, 100vw" fetchpriority="high" />
 <!-- /@featured-preload -->
-    <link rel="stylesheet" href="/assets/css/style.css?v=bb316cec7a" />
+    <link rel="stylesheet" href="/assets/css/style.css?v=0fb9666394" />
     <script>document.documentElement.classList.add("js");</script>
-    <script src="/assets/js/main.js?v=b26de8ddf2" defer></script>
+    <script src="/assets/js/main.js?v=2b60b05044" defer></script>
+    <script src="/assets/js/town.js?v=56245f02ac" defer></script>
     <!-- @blog-jsonld -->
     <script type="application/ld+json">
 {
@@ -132,13 +133,14 @@
     </script>
 <!-- /@blog-jsonld -->
   </head>
-  <body data-page="blog">
+  <body class="has-town" data-page="blog">
     <!-- @header -->
 <a class="skip-link" href="#main">Skip to content</a>
 <header class="site-header" data-header>
   <div class="container header-inner">
     <a class="brand" href="/" aria-label="PiVisen AI home">
-      <img src="/assets/images/logo-mark.webp" width="36" height="36" alt="" />
+      <img class="mark-day" src="/assets/images/logo-mark-color.webp" width="40" height="40" alt="" />
+      <img class="mark-night" src="/assets/images/logo-mark.webp" width="40" height="40" alt="" />
       <span class="brand-name">PiVisen <span>AI</span></span>
     </a>
     <nav class="site-nav" id="site-nav" aria-label="Main">
@@ -161,28 +163,30 @@
 </header>
 <!-- /@header -->
     <main id="main">
-      <section class="page-hero" aria-labelledby="page-title">
-        <div class="container page-hero-split">
-          <div>
-            <nav class="breadcrumbs" aria-label="Breadcrumb">
-              <ol><li><a href="/">Home</a></li><li><span aria-current="page">Blog</span></li></ol>
-            </nav>
-            <p class="eyebrow">Blog</p>
-            <h1 id="page-title">Practical AI, explained for business owners</h1>
-            <p class="lead">Short, plain-English articles on computer vision, edge AI, security and software, written by the team that builds them.</p>
+      <section class="town town--page" data-town data-chapter="park" data-light="day" aria-labelledby="page-title">
+        <div class="town-stage">
+          <img class="town-still" src="/assets/images/town/blog.webp?v=347d0a9d80" width="1600" height="900" alt="3D illustration: a small park with a fountain, benches, trees and people out for a walk" fetchpriority="high" />
+          <canvas aria-hidden="true"></canvas>
+          <div class="town-labels" aria-hidden="true"></div>
+          <div class="town-tools">
+            <button class="btn btn-sm" type="button" data-town-start hidden>Start the 3D town</button>
+            <button class="town-pause" type="button" data-town-pause aria-pressed="false" aria-label="Pause the 3D town" hidden></button>
           </div>
-          <div class="hero-visual" data-tilt aria-hidden="true">
-            <div class="tilt-inner">
-              <div class="stack3d">
-                <div class="stack-layer"><span class="icon-badge"><svg class="icon" aria-hidden="true"><use href="/assets/images/icons.svg?v=e8166be494#compass"></use></svg></span><span><b>Plain-English guides</b><small>For business owners</small></span></div>
-                <div class="stack-layer"><span class="icon-badge"><svg class="icon" aria-hidden="true"><use href="/assets/images/icons.svg?v=e8166be494#eye"></use></svg></span><span><b>Explainers</b><small>Computer vision &amp; edge AI</small></span></div>
-                <div class="stack-layer"><span class="icon-badge"><svg class="icon" aria-hidden="true"><use href="/assets/images/icons.svg?v=e8166be494#rocket"></use></svg></span><span><b>Company news</b><small>How we build PiLENS</small></span></div>
-              </div>
+        </div>
+        <div class="town-words">
+          <div class="container">
+            <div class="chapter-copy">
+              <nav class="breadcrumbs" aria-label="Breadcrumb">
+                <ol><li><a href="/">Home</a></li><li><span aria-current="page">Blog</span></li></ol>
+              </nav>
+              <h1 id="page-title">Practical AI, <span class="gradient-text">explained</span> for business owners</h1>
+              <p class="lead">Short, plain-English articles on computer vision, edge AI, security and software, written by the team that builds them.</p>
             </div>
           </div>
         </div>
       </section>
 
+      <div class="sheet">
       <section class="section section-tight" aria-label="Articles">
         <div class="container">
           <!-- @featured -->
@@ -292,7 +296,6 @@
       <section class="section section-tight" aria-labelledby="cta-title">
         <div class="container">
           <div class="cta-band">
-            <p class="eyebrow">Questions about AI?</p>
             <h2 id="cta-title">Ask the team that writes these articles</h2>
             <p>Have a question about AI for your business, or a topic you'd like us to write about? Send us a message. We read everything.</p>
             <div class="btn-group">
@@ -301,6 +304,7 @@
           </div>
         </div>
       </section>
+      </div>
     </main>
     <!-- @footer -->
 <footer class="site-footer">
@@ -308,7 +312,7 @@
     <div class="footer-grid">
       <div class="footer-brand">
         <a class="brand" href="/" aria-label="PiVisen AI home">
-          <img src="/assets/images/logo-mark.webp" width="36" height="36" alt="" loading="lazy" />
+          <img src="/assets/images/logo-mark-color.webp" width="36" height="36" alt="" loading="lazy" />
           <span class="brand-name">PiVisen <span>AI</span></span>
         </a>
         <p>A technology start-up that builds AI products and software for businesses, from Bahawalpur, Pakistan.</p>
@@ -348,7 +352,7 @@
     </div>
     <div class="footer-bottom">
       <p>© <span id="year">2026</span> PiVisen AI (Private) Limited. All rights reserved. SECP CUIN 0370029.</p>
-      <p><a href="/privacy">Privacy notice</a> · <a href="/credits">Photo credits</a> · Edge Vision • Unified Intelligence</p>
+      <p><a href="/privacy">Privacy notice</a> · <a href="/credits">Credits</a> · Edge Vision • Unified Intelligence</p>
     </div>
   </div>
 </footer>
