@@ -15,8 +15,10 @@ Plain HTML, CSS and JavaScript. No framework and no build step: Vercel publishes
 | `privacy.html` | Privacy notice (`/privacy`), linked from the footer and the contact form |
 | `404.html` | "Page not found" page |
 | `assets/css/style.css` | All styles, in 18 numbered sections listed at the top of the file. Colours, fonts and spacing are variables in section 2 |
-| `assets/js/main.js` | Menu, back-to-top button, scroll reveal, contact form, blog search, card spotlight, typewriter, 3D tilt, video button (10 numbered sections) |
-| `assets/js/hero-vision.js` | The animated camera illustration on the home page |
+| `assets/js/main.js` | Menu, back-to-top button, scroll reveal, contact form, blog search, 3D tilt, video button (numbered sections) |
+| `assets/js/town.js` | The living 3D town behind the first screen of every page (own WebGL 2 engine, no library) |
+| `assets/js/home.js` | The sentence and place buttons of the home page story |
+| `assets/town/v1/` | The town, its baked day and night light, and the people (made in Blender, see `tools/3d/README.md`) |
 | `assets/images/` | Images (WebP), icons (`icons.svg`), logo and favicons |
 | `assets/video/` | The pitch video on the PiLENS page and its captions |
 | `tools/partials/` | The shared header, footer and blog-post layout |
@@ -34,17 +36,20 @@ Plain HTML, CSS and JavaScript. No framework and no build step: Vercel publishes
 
 **Header and footer:** they are identical on every page. Edit `tools/partials/header.html` or `tools/partials/footer.html`, then run `python3 tools/update_site.py` to copy the change into every page. (If you can't run Python, edit the same block in every `.html` file — it sits between `<!-- @header -->` and `<!-- /@header -->`.)
 
-**After changing CSS, JS or icons, always run `python3 tools/update_site.py`.** It adds a new version number (`?v=...`) to the `style.css`, `main.js`, `hero-vision.js`, `icons.svg` and blog image links on every page. Without it, visitors' browsers may keep showing the old design.
+**After changing CSS, JS or icons, always run `python3 tools/update_site.py`.** It adds a new version number (`?v=...`) to the `style.css`, the scripts, `icons.svg` and the picture links on every page. Without it, visitors' browsers may keep showing the old design.
 
 **Honesty rule:** only publish numbers, clients and results we can prove. See `CHANGES.md`.
 
 **Common edits on the home page (`index.html`):**
-- *Typewriter phrases*: the `data-typewriter='[...]'` list on the `typeline` line in the hero (About has its own).
-- *Moving lines*: the two `marquee-row` lists below the hero. The top row moves left and the bottom row moves right; keep each list duplicated once (the copy has `aria-hidden="true"`) so the loop is seamless.
+- *The story*: five chapters (`<section class="chapter" data-chapter="...">`), each with its own camera view in `VIEWS` in `assets/js/town.js`.
+- *The sentences*: the three `.ask` buttons in the `rule` chapter. Each one plays a scene in the town, so change the words only if the scene still fits.
+- *The places*: the six `.place` buttons in the `day` chapter. Each one flies to a building.
 - *Core values*: the "Our core values" section. Keep it in step with the values on `about.html`.
 - *FAQ*: each question is a `<details class="faq-item">`. If you change a question, update the matching entry in the `FAQPage` JSON-LD at the top of the file.
 
-**3D hero visuals:** inner pages have a 3D visual on the right of the hero (`hero-visual`, `stack3d` layers, the About `id-card` and the Contact `next-card`). Any element with `data-tilt` leans towards the mouse; this is switched off for visitors who prefer reduced motion.
+**The 3D town:** every page shows a still picture first (`assets/images/town/`). The moving town loads after the page is ready, and stays off for visitors who prefer reduced motion or save data, and on computers without WebGL 2. Visitors can pause it with the round button. If you change files in `assets/town/v1/`, put them in a new folder (`v2`) and change the path at the top of `town.js`, because browsers keep these files for a year. Add `#3d` to an address to start the town at once while testing.
+
+**Tilt:** any element with `data-tilt` leans towards the mouse; this is switched off for visitors who prefer reduced motion.
 
 **Colours and fonts:** change the variables at the top of `assets/css/style.css` (for example `--accent`). Everything else follows.
 

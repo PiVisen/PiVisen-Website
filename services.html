@@ -7,7 +7,7 @@
     <meta name="description" content="Computer vision and edge AI, night surveillance systems, cloud AI, machine learning engineering, Python back-ends and AI software for businesses." />
     <meta name="robots" content="index, follow, max-image-preview:large" />
     <link rel="canonical" href="https://pivisen.com/services" />
-    <meta name="theme-color" content="#05070f" />
+    <meta name="theme-color" content="#071321" />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="PiVisen AI" />
     <meta property="og:title" content="AI & Software Services | PiVisen AI" />
@@ -25,11 +25,12 @@
     <link rel="icon" href="/assets/images/favicon-32x32.png" type="image/png" sizes="32x32" />
     <link rel="apple-touch-icon" href="/assets/images/apple-touch-icon.png" />
     <link rel="manifest" href="/site.webmanifest" />
-    <link rel="preload" href="/assets/fonts/space-grotesk-var-latin.woff2" as="font" type="font/woff2" crossorigin />
-    <link rel="preload" href="/assets/fonts/inter-var-latin.woff2" as="font" type="font/woff2" crossorigin />
-    <link rel="stylesheet" href="/assets/css/style.css?v=bb316cec7a" />
+    <link rel="preload" href="/assets/fonts/fira-sans-600.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/assets/fonts/fira-sans-400.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="/assets/css/style.css?v=0fb9666394" />
     <script>document.documentElement.classList.add("js");</script>
-    <script src="/assets/js/main.js?v=b26de8ddf2" defer></script>
+    <script src="/assets/js/main.js?v=2b60b05044" defer></script>
+    <script src="/assets/js/town.js?v=56245f02ac" defer></script>
     <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -57,13 +58,14 @@
 }
     </script>
   </head>
-  <body data-page="services">
+  <body class="has-town" data-page="services">
     <!-- @header -->
 <a class="skip-link" href="#main">Skip to content</a>
 <header class="site-header" data-header>
   <div class="container header-inner">
     <a class="brand" href="/" aria-label="PiVisen AI home">
-      <img src="/assets/images/logo-mark.webp" width="36" height="36" alt="" />
+      <img class="mark-day" src="/assets/images/logo-mark-color.webp" width="40" height="40" alt="" />
+      <img class="mark-night" src="/assets/images/logo-mark.webp" width="40" height="40" alt="" />
       <span class="brand-name">PiVisen <span>AI</span></span>
     </a>
     <nav class="site-nav" id="site-nav" aria-label="Main">
@@ -86,45 +88,47 @@
 </header>
 <!-- /@header -->
     <main id="main">
-      <section class="page-hero" aria-labelledby="page-title">
-        <div class="container page-hero-split">
-          <div>
-            <nav class="breadcrumbs" aria-label="Breadcrumb">
-              <ol><li><a href="/">Home</a></li><li><span aria-current="page">Services</span></li></ol>
-            </nav>
-            <p class="eyebrow">Services</p>
-            <h1 id="page-title">AI and software services for businesses that need results, not demos</h1>
-            <p class="lead">We design, build and deploy computer vision, machine learning and the Python software around them. Pick one service or combine them into a complete product.</p>
-            <div class="btn-group">
-              <a class="btn btn-primary btn-lg" href="/contact#contact-form">Start a project <svg class="icon" aria-hidden="true"><use href="/assets/images/icons.svg?v=e8166be494#arrow-right"></use></svg></a>
-            </div>
-            <nav aria-label="Jump to a service"><ul class="fact-strip">
-              <li><a class="tag" href="#computer-vision-edge-ai">Computer Vision &amp; Edge AI</a></li>
-              <li><a class="tag" href="#night-surveillance">Night Surveillance</a></li>
-              <li><a class="tag" href="#cloud-ai-deep-learning">Cloud AI &amp; Deep Learning</a></li>
-              <li><a class="tag" href="#machine-learning-engineering">Machine Learning</a></li>
-              <li><a class="tag" href="#python-backend-apis">Python Backend &amp; APIs</a></li>
-              <li><a class="tag" href="#intelligent-software">Intelligent Software</a></li>
-            </ul></nav>
+      <section class="town town--page" data-town data-chapter="crossing" data-light="day" aria-labelledby="page-title">
+        <div class="town-stage">
+          <img class="town-still" src="/assets/images/town/services.webp?v=aa81b52df9" width="1600" height="900" alt="3D illustration: a busy crossing in Bahawalpur by day, with shops, an office building and street cameras" fetchpriority="high" />
+          <canvas aria-hidden="true"></canvas>
+          <div class="town-labels" aria-hidden="true"></div>
+          <div class="town-tools">
+            <button class="btn btn-sm" type="button" data-town-start hidden>Start the 3D town</button>
+            <button class="town-pause" type="button" data-town-pause aria-pressed="false" aria-label="Pause the 3D town" hidden></button>
           </div>
-          <div class="hero-visual" data-tilt aria-hidden="true">
-            <div class="tilt-inner">
-              <div class="stack3d">
-                <div class="stack-layer"><span class="icon-badge"><svg class="icon" aria-hidden="true"><use href="/assets/images/icons.svg?v=e8166be494#layers"></use></svg></span><span><b>Intelligent software</b><small>Dashboards, alerts, automation</small></span></div>
-                <div class="stack-layer"><span class="icon-badge"><svg class="icon" aria-hidden="true"><use href="/assets/images/icons.svg?v=e8166be494#code"></use></svg></span><span><b>Python back-end &amp; APIs</b><small>Connects models to your apps</small></span></div>
-                <div class="stack-layer"><span class="icon-badge"><svg class="icon" aria-hidden="true"><use href="/assets/images/icons.svg?v=e8166be494#brain"></use></svg></span><span><b>AI models</b><small>Vision, deep learning, ML</small></span></div>
-                <div class="stack-layer"><span class="icon-badge"><svg class="icon" aria-hidden="true"><use href="/assets/images/icons.svg?v=e8166be494#camera"></use></svg></span><span><b>Cameras &amp; devices</b><small>Edge AI on site</small></span></div>
+        </div>
+        <div class="town-words">
+          <div class="container">
+            <div class="chapter-copy">
+              <nav class="breadcrumbs" aria-label="Breadcrumb">
+                <ol><li><a href="/">Home</a></li><li><span aria-current="page">Services</span></li></ol>
+              </nav>
+              <h1 id="page-title">AI and software services for businesses that need <span class="gradient-text">results, not demos</span></h1>
+              <p class="lead">We design, build and deploy computer vision, machine learning and the Python software around them. Pick one service or combine them into a complete product.</p>
+              <div class="btn-group">
+                <a class="btn btn-primary btn-lg" href="/contact#contact-form">Start a project <svg class="icon" aria-hidden="true"><use href="/assets/images/icons.svg?v=e8166be494#arrow-right"></use></svg></a>
               </div>
+              <nav aria-label="Jump to a service"><ul class="fact-strip">
+                <li><a class="tag" href="#computer-vision-edge-ai">Computer Vision &amp; Edge AI</a></li>
+                <li><a class="tag" href="#night-surveillance">Night Surveillance</a></li>
+                <li><a class="tag" href="#cloud-ai-deep-learning">Cloud AI &amp; Deep Learning</a></li>
+                <li><a class="tag" href="#machine-learning-engineering">Machine Learning</a></li>
+                <li><a class="tag" href="#python-backend-apis">Python Backend &amp; APIs</a></li>
+                <li><a class="tag" href="#intelligent-software">Intelligent Software</a></li>
+              </ul></nav>
             </div>
           </div>
         </div>
       </section>
 
+      <div class="sheet">
       <section class="section section-tight" aria-label="Our services">
         <div class="container service-list">
           <article class="card service-item has-media reveal" id="computer-vision-edge-ai">
+            <div class="service-media"><img src="/assets/images/services/vision.webp?v=74f105dc8d" width="960" height="720" alt="3D scene: a street camera marks a car and a rickshaw on the road beside a general store" loading="lazy" /></div>
             <div>
-              <span class="icon-badge"><svg class="icon" aria-hidden="true"><use href="/assets/images/icons.svg?v=e8166be494#eye"></use></svg></span>
+              <span class="i3d i3d-eye" aria-hidden="true"></span>
               <h2>Computer Vision &amp; Edge AI</h2>
               <p>We teach cameras to recognise what matters to you, such as people, vehicles, products or unusual events, and we run that AI on small devices installed next to the camera. Processing on site means faster reactions, lower running costs and footage that does not have to leave the building.</p>
               <p class="fit"><strong>A good fit if</strong> you already have cameras and want them to do more than record.</p>
@@ -138,12 +142,12 @@
                 <li><svg class="icon" aria-hidden="true"><use href="/assets/images/icons.svg?v=e8166be494#check"></use></svg>Camera and device set-up</li>
               </ul>
             </div>
-            <div class="service-media"><img src="/assets/images/svc-edge-vision.webp?v=17961bb800" width="560" height="560" alt="A security camera mounted on a building wall" loading="lazy" /></div>
           </article>
 
           <article class="card service-item has-media reveal" id="night-surveillance">
+            <div class="service-media"><img src="/assets/images/services/night.webp?v=16937a8258" width="960" height="720" alt="3D scene: a street at night, lit by the soft light of a camera" loading="lazy" /></div>
             <div>
-              <span class="icon-badge"><svg class="icon" aria-hidden="true"><use href="/assets/images/icons.svg?v=e8166be494#moon"></use></svg></span>
+              <span class="i3d i3d-moon" aria-hidden="true"></span>
               <h2>Night Surveillance Systems</h2>
               <p>Many incidents happen after dark, when ordinary cameras struggle. We build surveillance systems for low light: we choose suitable cameras and infrared lighting, prepare the images, and add AI detection tuned for night-time footage. Every system is tested on footage from your own site before it goes live.</p>
               <p class="fit"><strong>A good fit if</strong> your site is quiet at night and you need to know when that changes.</p>
@@ -157,12 +161,12 @@
                 <li><svg class="icon" aria-hidden="true"><use href="/assets/images/icons.svg?v=e8166be494#check"></use></svg>On-site testing on your night-time footage</li>
               </ul>
             </div>
-            <div class="service-media"><img src="/assets/images/svc-night.webp?v=85b18a02a9" width="560" height="560" alt="Close-up of the PiLENS camera with its ring of infrared night-vision lights" loading="lazy" /></div>
           </article>
 
           <article class="card service-item has-media reveal" id="cloud-ai-deep-learning">
+            <div class="service-media"><img src="/assets/images/services/cloud.webp?v=ca2649b38f" width="960" height="720" alt="3D scene: a cloud above two server racks, joined by green cables" loading="lazy" /></div>
             <div>
-              <span class="icon-badge"><svg class="icon" aria-hidden="true"><use href="/assets/images/icons.svg?v=e8166be494#cloud"></use></svg></span>
+              <span class="i3d i3d-cloud" aria-hidden="true"></span>
               <h2>Cloud AI &amp; Deep Learning</h2>
               <p>Some jobs need more power than a small device can offer: training models, analysing large archives, or serving many users at once. We set up cloud pipelines to train, store and serve deep learning models, and we connect them to edge devices when a system needs both.</p>
               <p class="fit"><strong>A good fit if</strong> you need to process a lot of images, video or data, or reach many users.</p>
@@ -176,12 +180,12 @@
                 <li><svg class="icon" aria-hidden="true"><use href="/assets/images/icons.svg?v=e8166be494#check"></use></svg>Hybrid set-ups: edge devices plus cloud</li>
               </ul>
             </div>
-            <div class="service-media"><img src="/assets/images/svc-cloud.webp?v=baf1706e98" width="560" height="560" alt="Rows of server racks in a data centre" loading="lazy" /></div>
           </article>
 
           <article class="card service-item has-media reveal" id="machine-learning-engineering">
+            <div class="service-media"><img src="/assets/images/services/learning.webp?v=63eb7e63e0" width="960" height="720" alt="3D scene: boxes on a conveyor belt pass under a scanner and are sorted" loading="lazy" /></div>
             <div>
-              <span class="icon-badge"><svg class="icon" aria-hidden="true"><use href="/assets/images/icons.svg?v=e8166be494#brain"></use></svg></span>
+              <span class="i3d i3d-brain" aria-hidden="true"></span>
               <h2>Machine Learning Engineering</h2>
               <p>We turn your business data into models that predict, classify or flag what needs attention, and we build the plumbing around them: data cleaning, training, testing, and a way to retrain as things change. You get a model your team can use and maintain, not a one-off experiment.</p>
               <p class="fit"><strong>A good fit if</strong> you collect data every day but still make decisions by hand.</p>
@@ -195,12 +199,12 @@
                 <li><svg class="icon" aria-hidden="true"><use href="/assets/images/icons.svg?v=e8166be494#check"></use></svg>Retraining workflows</li>
               </ul>
             </div>
-            <div class="service-media"><img src="/assets/images/svc-ml.webp?v=3e3d031d2e" width="560" height="560" alt="Lines of program code on a computer screen" loading="lazy" /></div>
           </article>
 
-          <article class="card service-item reveal" id="python-backend-apis">
+          <article class="card service-item has-media reveal" id="python-backend-apis">
+            <div class="service-media"><img src="/assets/images/services/backend.webp?v=0d0ec33dd6" width="960" height="720" alt="3D scene: a code window joined by cables to a database and a phone" loading="lazy" /></div>
             <div>
-              <span class="icon-badge"><svg class="icon" aria-hidden="true"><use href="/assets/images/icons.svg?v=e8166be494#code"></use></svg></span>
+              <span class="i3d i3d-code" aria-hidden="true"></span>
               <h2>Python Backend &amp; APIs</h2>
               <p>AI is only useful when other software can talk to it. We build Python back-ends and REST APIs that connect models to your apps, websites, dashboards and databases. The code is documented and tested, so your own developers can extend it later.</p>
               <p class="fit"><strong>A good fit if</strong> you need a reliable service behind an app, a dashboard or an AI model.</p>
@@ -216,9 +220,10 @@
             </div>
           </article>
 
-          <article class="card service-item reveal" id="intelligent-software">
+          <article class="card service-item has-media reveal" id="intelligent-software">
+            <div class="service-media"><img src="/assets/images/services/software.webp?v=8b77ac7e1b" width="960" height="720" alt="3D scene: a laptop and a phone with dashboard panels standing out of the screens" loading="lazy" /></div>
             <div>
-              <span class="icon-badge"><svg class="icon" aria-hidden="true"><use href="/assets/images/icons.svg?v=e8166be494#layers"></use></svg></span>
+              <span class="i3d i3d-layers" aria-hidden="true"></span>
               <h2>Intelligent Software Solutions</h2>
               <p>When you need a complete product rather than a single part, we bring it all together: the AI, the back-end, a web dashboard, alerts and the device set-up. We design around how your team works today, so the new system fits in instead of getting in the way.</p>
               <p class="fit"><strong>A good fit if</strong> you have a clear problem and want one team to own the solution from start to finish.</p>
@@ -239,10 +244,9 @@
       <section class="section" aria-labelledby="process-title">
         <div class="container">
           <div class="section-head reveal">
-            <p class="eyebrow">How a project runs</p>
-            <h2 id="process-title">Four steps, with a working prototype early</h2>
+            <h2 id="process-title">Four steps, with a working <span class="gradient-text">prototype early</span></h2>
           </div>
-          <ol class="steps reveal-stagger" role="list">
+          <ol class="steps steps--plain reveal-stagger" role="list">
             <li class="card step"><h3>Discovery call</h3><p>We learn your goal, your site, your data and your budget. If AI isn't the right answer, we say so.</p></li>
             <li class="card step"><h3>Plan and prototype</h3><p>We agree a small first version and build it, so you can see it working before you commit to more.</p></li>
             <li class="card step"><h3>Build</h3><p>We finish the model, software and hardware set-up, and test each part on real conditions from your site.</p></li>
@@ -254,8 +258,7 @@
       <section class="section section-tight" aria-labelledby="cta-title">
         <div class="container">
           <div class="cta-band reveal">
-            <p class="eyebrow">Start a project</p>
-            <h2 id="cta-title">Not sure which service you need?</h2>
+            <h2 id="cta-title">Not sure which service <span class="gradient-text">you need?</span></h2>
             <p>Describe the problem in a few lines. We will suggest the simplest way to solve it.</p>
             <div class="btn-group">
               <a class="btn btn-primary btn-lg" href="/contact#contact-form">Start a project <svg class="icon" aria-hidden="true"><use href="/assets/images/icons.svg?v=e8166be494#arrow-right"></use></svg></a>
@@ -263,6 +266,7 @@
           </div>
         </div>
       </section>
+      </div>
     </main>
     <!-- @footer -->
 <footer class="site-footer">
@@ -270,7 +274,7 @@
     <div class="footer-grid">
       <div class="footer-brand">
         <a class="brand" href="/" aria-label="PiVisen AI home">
-          <img src="/assets/images/logo-mark.webp" width="36" height="36" alt="" loading="lazy" />
+          <img src="/assets/images/logo-mark-color.webp" width="36" height="36" alt="" loading="lazy" />
           <span class="brand-name">PiVisen <span>AI</span></span>
         </a>
         <p>A technology start-up that builds AI products and software for businesses, from Bahawalpur, Pakistan.</p>
@@ -310,7 +314,7 @@
     </div>
     <div class="footer-bottom">
       <p>© <span id="year">2026</span> PiVisen AI (Private) Limited. All rights reserved. SECP CUIN 0370029.</p>
-      <p><a href="/privacy">Privacy notice</a> · <a href="/credits">Photo credits</a> · Edge Vision • Unified Intelligence</p>
+      <p><a href="/privacy">Privacy notice</a> · <a href="/credits">Credits</a> · Edge Vision • Unified Intelligence</p>
     </div>
   </div>
 </footer>

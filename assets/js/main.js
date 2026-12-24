@@ -1,12 +1,11 @@
 /* =====================================================================
-   PiVisen AI — site script (loaded with `defer` on every page)
+   PiVisen AI: site script (loaded with `defer` on every page)
    ---------------------------------------------------------------------
-   1. Header, mobile menu & back-to-top   6. Blog post: contents, share
-   2. Scroll reveal                       7. Card spotlight
-   3. Footer year                         8. Typewriter
-   4. Contact form (EmailJS)              9. 3D tilt for hero visuals
-   5. Blog index: search & categories    10. Video: big play button
-   The home page animation lives in hero-vision.js.
+   1. Header, mobile menu & back-to-top   5. Blog index: search & categories
+   2. Scroll reveal                       6. Blog post: contents, share
+   3. Footer year                         7. 3D icons, cards and the film
+   4. Contact form (EmailJS)              8. Video: big play button
+   The 3D town lives in town.js, its buttons on the home page in home.js.
    ===================================================================== */
 (function () {
   "use strict";
@@ -18,9 +17,16 @@
   var toggle = document.querySelector(".nav-toggle");
   var nav = document.getElementById("site-nav");
 
+  // Over the 3D town the header is clear and its text follows the light of the town
+  var town = document.querySelector("[data-town]");
   function onScroll() {
-    if (header) header.classList.toggle("is-scrolled", window.scrollY > 8);
+    if (!header) return;
+    var over = town && town.getBoundingClientRect().bottom > header.offsetHeight + 30;
+    var light = town && (town.dataset.tone ? town.dataset.tone === "light" : town.dataset.light === "day");
+    header.classList.toggle("is-scrolled", town ? !over : window.scrollY > 8);
+    header.classList.toggle("is-dark", Boolean(over && !light));
   }
+  if (town) town.addEventListener("town:tone", onScroll);
   // Back-to-top button: shows after 300px and fills its ring as you scroll
   var topBtn = document.querySelector("[data-scroll-top]");
   var ring = topBtn && topBtn.querySelector(".ring-progress");
@@ -39,7 +45,8 @@
     ticking = false;
     var max = document.documentElement.scrollHeight - window.innerHeight;
     var progress = max > 0 ? Math.min(1, window.scrollY / max) : 0;
-    topBtn.classList.toggle("show", window.scrollY > 300);
+    // on pages with the 3D town the button waits until the town is almost gone
+    topBtn.classList.toggle("show", window.scrollY > 300 && (!town || town.getBoundingClientRect().bottom < window.innerHeight * 0.7));
     if (ring) ring.style.strokeDashoffset = String(100 - progress * 100);
     if (pctLabel) pctLabel.textContent = Math.round(progress * 100) + "%";
   }
@@ -441,69 +448,70 @@
     });
   }
 
-  /* 7. CARD SPOTLIGHT: soft glow follows the cursor on cards --------- */
-  if (!reduceMotion && window.matchMedia("(hover: hover)").matches) {
-    document.addEventListener("pointermove", function (e) {
-      var card = e.target.closest && e.target.closest(".card");
-      if (!card) return;
-      var r = card.getBoundingClientRect();
-      card.style.setProperty("--mx", (e.clientX - r.left) + "px");
-      card.style.setProperty("--my", (e.clientY - r.top) + "px");
-    }, { passive: true });
-  }
-
-  /* 8. TYPEWRITER: types and erases a list of phrases ---------------- */
-  document.querySelectorAll("[data-typewriter]").forEach(function (el) {
-    var words;
-    try { words = JSON.parse(el.getAttribute("data-typewriter")); } catch (err) { return; }
-    if (!words || !words.length || reduceMotion) return; // keep the first phrase as static text
-    var w = 0, c = words[0].length, deleting = true;
-    function tick() {
-      var word = words[w];
-      if (deleting) {
-        c--;
-        el.textContent = word.slice(0, c);
-        if (c === 0) { deleting = false; w = (w + 1) % words.length; return setTimeout(tick, 350); }
-        return setTimeout(tick, 35);
-      }
-      c++;
-      el.textContent = words[w].slice(0, c);
-      if (c === words[w].length) { deleting = true; return setTimeout(tick, 2200); }
-      setTimeout(tick, 65);
+  /* 7. 3D ICONS, CARDS AND THE FILM ----------------------------------- */
+  if (!reduceMotion) {
+    var clamp = function (x, a, b) { return Math.max(a, Math.min(b, x)); };
+    // Icons: 11 pictures of one turn. The one that fits the place on the screen is shown.
+    var turns = Array.prototype.map.call(document.querySelectorAll(".i3d"), function (el) { return { el: el, now: 5, want: 5, shown: 5, near: false, held: false }; });
+    var frame = 0;
+    var turn = function () {
+      frame = 0;
+      var busy = false;
+      turns.forEach(function (t) {
+        if (!t.near) return;
+        t.now += (t.want - t.now) * 0.16;
+        if (Math.abs(t.want - t.now) > 0.03) busy = true;
+        var pic = Math.round(t.now);
+        if (pic !== t.shown) { t.shown = pic; t.el.style.backgroundPositionX = pic * 10 + "%"; }
+      });
+      if (busy) frame = requestAnimationFrame(turn);
+    };
+    var aim = function () {
+      turns.forEach(function (t) {
+        if (!t.near || t.held) return;
+        var r = t.el.getBoundingClientRect();
+        t.want = clamp((r.top + r.height / 2) / window.innerHeight, 0, 1) * 10;
+      });
+      films.forEach(function (f) {
+        var r = f.parentNode.getBoundingClientRect();
+        f.style.setProperty("--stand", ((1 - clamp((window.innerHeight - r.top) / (window.innerHeight * 0.8), 0, 1)) * 30).toFixed(1) + "deg");
+      });
+      if (!frame) frame = requestAnimationFrame(turn);
+    };
+    var films = Array.prototype.slice.call(document.querySelectorAll(".video-frame"));
+    if ("IntersectionObserver" in window) {
+      var seen = new IntersectionObserver(function (entries) {
+        entries.forEach(function (e) { turns.forEach(function (t) { if (t.el === e.target) t.near = e.isIntersecting; }); });
+        aim();
+      }, { rootMargin: "80px" });
+      turns.forEach(function (t) { seen.observe(t.el); });
     }
-    setTimeout(tick, 2200);
-  });
+    window.addEventListener("scroll", aim, { passive: true });
+    window.addEventListener("resize", aim);
+    aim();
 
-  /* 9. 3D TILT: hero visuals lean towards the pointer ---------------- */
-  if (!reduceMotion && window.matchMedia("(hover: hover)").matches) {
-    document.querySelectorAll("[data-tilt]").forEach(function (wrap) {
-      var inner = wrap.querySelector(".tilt-inner");
-      var area = wrap.closest("section") || wrap;
-      if (!inner) return;
-      var frame = 0;
-      area.addEventListener("pointermove", function (e) {
-        if (frame) return;
-        frame = requestAnimationFrame(function () {
-          frame = 0;
-          var r = wrap.getBoundingClientRect();
-          var x = (e.clientX - (r.left + r.width / 2)) / (r.width / 2);
-          var y = (e.clientY - (r.top + r.height / 2)) / (r.height / 2);
-          x = Math.max(-1, Math.min(1, x));
-          y = Math.max(-1, Math.min(1, y));
-          wrap.classList.add("is-tilting");
-          inner.style.setProperty("--ry", (x * 8).toFixed(2) + "deg");
-          inner.style.setProperty("--rx", (-y * 6).toFixed(2) + "deg");
+    // Cards lean towards the pointer, and their icon looks at it
+    if (window.matchMedia("(hover: hover)").matches) {
+      document.querySelectorAll(".card:not(.form-card):not(.toc):not(.share), .team-card").forEach(function (card) {
+        var icon = turns.filter(function (t) { return card.contains(t.el); })[0];
+        card.addEventListener("pointermove", function (e) {
+          var r = card.getBoundingClientRect(), x = clamp((e.clientX - r.left) / r.width, 0, 1), y = clamp((e.clientY - r.top) / r.height, 0, 1), k = Math.min(9, 2900 / r.width);
+          card.classList.add("is-tilting");
+          card.style.setProperty("--ry", ((x - 0.5) * 2 * k).toFixed(2) + "deg");
+          card.style.setProperty("--rx", ((0.5 - y) * 1.6 * k).toFixed(2) + "deg");
+          if (icon) { icon.held = true; icon.want = x * 10; if (!frame) frame = requestAnimationFrame(turn); }
+        }, { passive: true });
+        card.addEventListener("pointerleave", function () {
+          card.classList.remove("is-tilting");
+          card.style.setProperty("--ry", "0deg");
+          card.style.setProperty("--rx", "0deg");
+          if (icon) { icon.held = false; aim(); }
         });
       });
-      area.addEventListener("pointerleave", function () {
-        wrap.classList.remove("is-tilting");
-        inner.style.setProperty("--ry", "0deg");
-        inner.style.setProperty("--rx", "0deg");
-      });
-    });
+    }
   }
 
-  /* 10. VIDEO: big play button on the picture ------------------------ */
+  /* 8. VIDEO: big play button on the picture ------------------------- */
   document.querySelectorAll("[data-video-play]").forEach(function (btn) {
     var clip = btn.parentNode.querySelector("video");
     btn.hidden = false; // without this script, the browser's own controls are enough

@@ -14,7 +14,7 @@ copy-and-paste work when you change shared parts or add a blog post:
      (SEO tags, JSON-LD, contents list, related posts, previous/next).
   3. Rebuilds the post list on blog.html, the "Latest articles" on the home
      page, feed.xml (RSS) and sitemap.xml.
-  4. Adds a version (?v=...) to style.css, main.js, hero-vision.js,
+  4. Adds a version (?v=...) to style.css, main.js, town.js, home.js,
      icons.svg and the service and blog image links, so visitors
      always get the latest files after a change.
   5. Checks every page against the Content-Security-Policy in vercel.json:
@@ -144,8 +144,8 @@ def slugify(text):
 # 0. Cache busting: add ?v=<content hash> to CSS, JS, the icon sprite and
 #    the content images so browsers always load the new file after a change.
 # --------------------------------------------------------------------------
-VERSIONED = ["assets/css/style.css", "assets/js/main.js", "assets/js/hero-vision.js", "assets/images/icons.svg"]
-VERSIONED_IMAGES = ["assets/images/svc-*.webp", "assets/images/blog/cover-*.webp", "assets/images/blog/photo-*.webp"]
+VERSIONED = ["assets/css/style.css", "assets/js/main.js", "assets/js/town.js", "assets/js/home.js", "assets/images/icons.svg"]
+VERSIONED_IMAGES = ["assets/images/services/*.webp", "assets/images/town/*.webp", "assets/images/blog/cover-*.webp", "assets/images/blog/photo-*.webp"]
 POST_DATA = re.compile(r'(<script type="application/json" id="post-data">.*?</script>)', re.S)
 
 
