@@ -5,7 +5,7 @@
    2. Scroll reveal                       7. Card spotlight
    3. Footer year                         8. Typewriter
    4. Contact form (EmailJS)              9. 3D tilt for hero visuals
-   5. Blog index: search & categories
+   5. Blog index: search & categories    10. Video: big play button
    The home page animation lives in hero-vision.js.
    ===================================================================== */
 (function () {
@@ -502,4 +502,16 @@
       });
     });
   }
+
+  /* 10. VIDEO: big play button on the picture ------------------------ */
+  document.querySelectorAll("[data-video-play]").forEach(function (btn) {
+    var clip = btn.parentNode.querySelector("video");
+    btn.hidden = false; // without this script, the browser's own controls are enough
+    clip.addEventListener("play", function () { btn.hidden = true; });
+    btn.addEventListener("click", function () {
+      var started = clip.play();
+      if (started) started.catch(function () { btn.hidden = false; });
+      clip.focus();
+    });
+  });
 })();

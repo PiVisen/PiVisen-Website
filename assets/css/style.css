@@ -273,6 +273,7 @@ strong { font-weight: 600; color: var(--text); }
 }
 .text-link .icon { width: 1.05em; height: 1.05em; transition: transform var(--dur) var(--ease); }
 .text-link:hover .icon { transform: translateX(4px); }
+.link-group { gap: var(--space-3) var(--space-6); }
 .tag {
   display: inline-flex;
   align-items: center;
@@ -1043,6 +1044,22 @@ strong { font-weight: 600; color: var(--text); }
 }
 .audience { display: grid; gap: var(--space-4); grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr)); }
 .audience .card h3 { margin-top: var(--space-4); }
+
+/* Pitch video next to the list of rules */
+.video-split { display: grid; gap: var(--space-6); align-items: start; }
+@media (min-width: 960px) { .video-split { grid-template-columns: minmax(0, 1.9fr) minmax(0, 1fr); } }
+.video-frame { position: relative; }
+.video-card video { width: 100%; height: auto; aspect-ratio: 16 / 9; border: 1px solid var(--border-strong); border-radius: var(--radius-lg); background: var(--bg-elev); }
+.video-card figcaption { margin-top: var(--space-3); color: var(--text-muted); font-size: var(--fs-sm); }
+.video-split h3 { margin-bottom: var(--space-5); }
+.video-play { position: absolute; inset: 0; width: 84px; height: 84px; margin: auto; display: grid; place-items: center; border: 0; border-radius: 50%; background: var(--gradient); color: var(--accent-ink); box-shadow: 0 0 0 10px rgba(5, 7, 15, 0.35), var(--shadow-lg); transition: transform var(--dur) var(--ease); }
+.video-play[hidden] { display: none; }
+.video-play:hover { transform: scale(1.06); }
+.video-play::before { content: ""; width: 26px; height: 30px; margin-left: 6px; background: currentColor; clip-path: polygon(0 0, 100% 50%, 0 100%); }
+@media (max-width: 600px) {
+  .video-play { width: 56px; height: 56px; box-shadow: 0 0 0 7px rgba(5, 7, 15, 0.35), var(--shadow-lg); }
+  .video-play::before { width: 18px; height: 21px; margin-left: 4px; }
+}
 
 /* 13. TEAM ------------------------------------------------------------ */
 @property --angle { syntax: "<angle>"; initial-value: 0deg; inherits: false; }

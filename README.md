@@ -15,9 +15,10 @@ Plain HTML, CSS and JavaScript. No framework and no build step: Vercel publishes
 | `privacy.html` | Privacy notice (`/privacy`), linked from the footer and the contact form |
 | `404.html` | "Page not found" page |
 | `assets/css/style.css` | All styles, in 18 numbered sections listed at the top of the file. Colours, fonts and spacing are variables in section 2 |
-| `assets/js/main.js` | Menu, back-to-top button, scroll reveal, contact form, blog search, card spotlight, typewriter, 3D tilt (9 numbered sections) |
+| `assets/js/main.js` | Menu, back-to-top button, scroll reveal, contact form, blog search, card spotlight, typewriter, 3D tilt, video button (10 numbered sections) |
 | `assets/js/hero-vision.js` | The animated camera illustration on the home page |
 | `assets/images/` | Images (WebP), icons (`icons.svg`), logo and favicons |
+| `assets/video/` | The pitch video on the PiLENS page and its captions |
 | `tools/partials/` | The shared header, footer and blog-post layout |
 | `tools/update_site.py` | Helper that copies the header/footer into every page and rebuilds the blog lists, `feed.xml` and `sitemap.xml` |
 | `sitemap.xml`, `feed.xml`, `robots.txt`, `site.webmanifest` | SEO files (sitemap and feed are generated) |

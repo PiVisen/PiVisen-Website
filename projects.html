@@ -28,9 +28,9 @@
     <link rel="preload" href="/assets/fonts/space-grotesk-var-latin.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="preload" href="/assets/fonts/inter-var-latin.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="preload" href="/assets/images/pilens-device.webp" as="image" type="image/webp" fetchpriority="high" />
-    <link rel="stylesheet" href="/assets/css/style.css?v=abdc11a854" />
+    <link rel="stylesheet" href="/assets/css/style.css?v=dc5c7d2579" />
     <script>document.documentElement.classList.add("js");</script>
-    <script src="/assets/js/main.js?v=e0c028ac2b" defer></script>
+    <script src="/assets/js/main.js?v=b26de8ddf2" defer></script>
     <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
     <script type="application/ld+json">
 {
@@ -42,6 +42,17 @@
         { "@type": "ListItem", "position": 1, "name": "Home", "item": "https://pivisen.com/" },
         { "@type": "ListItem", "position": 2, "name": "PiLENS", "item": "https://pivisen.com/projects" }
       ]
+    },
+    {
+      "@type": "VideoObject",
+      "name": "PiVisen AI: Every camera, a guardian",
+      "description": "Huzaifa Asad, founder of PiVisen AI, explains PiLENS and the AI agent the team is building: you write a rule in one sentence and it watches your cameras for you.",
+      "thumbnailUrl": "https://pivisen.com/assets/images/pitch-video-poster.webp",
+      "uploadDate": "2026-12-25T00:30:00+05:00",
+      "duration": "PT1M17S",
+      "contentUrl": "https://pivisen.com/assets/video/pivisen-pitch.mp4",
+      "url": "https://pivisen.com/projects#next",
+      "publisher": { "@id": "https://pivisen.com/#organization" }
     }
   ]
 }
@@ -166,6 +177,41 @@
             <p class="fact"><svg class="icon" aria-hidden="true"><use href="/assets/images/icons.svg?v=e8166be494#zap"></use></svg><span>Checks each 2.4-second video clip in about 0.14 seconds on a Raspberry Pi 5 CPU.</span></p>
             <p class="fact"><svg class="icon" aria-hidden="true"><use href="/assets/images/icons.svg?v=e8166be494#clock"></use></svg><span>Ran 2 hours live at 30 frames per second without dropping a frame.</span></p>
             <p class="fact"><svg class="icon" aria-hidden="true"><use href="/assets/images/icons.svg?v=e8166be494#shield"></use></svg><span>A second AI check cut false alerts on normal test videos from 16.4% to 3.6%.</span></p>
+          </div>
+        </div>
+      </section>
+
+      <section class="section" id="next" aria-labelledby="next-title">
+        <div class="container">
+          <div class="section-head reveal">
+            <p class="eyebrow">What comes next</p>
+            <h2 id="next-title">We are building an AI agent that follows your instructions</h2>
+            <p>You write one sentence, such as "Tell me if someone enters the store room after ten at night." The agent watches, checks, and then alerts you.</p>
+          </div>
+          <div class="video-split">
+            <figure class="video-card">
+              <div class="video-frame">
+                <video controls preload="none" playsinline width="1920" height="1080" poster="/assets/images/pitch-video-poster.webp" aria-label="PiVisen AI pitch video, 1 minute 17 seconds">
+                  <source src="/assets/video/pivisen-pitch.mp4" type="video/mp4" />
+                  <track kind="captions" src="/assets/video/pivisen-pitch.en.vtt" srclang="en" label="English" />
+                  <a href="/assets/video/pivisen-pitch.mp4">Watch the video</a>
+                </video>
+                <button class="video-play" type="button" aria-label="Play the video" data-video-play hidden></button>
+              </div>
+              <figcaption>Our founder, Huzaifa Asad, on what we have built and what comes next. The box and the rooms in the video are 3D illustrations.</figcaption>
+            </figure>
+            <div class="card reveal">
+              <h3>Six kinds of rules it handles in our tests</h3>
+              <ul class="check-list">
+                <li><svg class="icon" aria-hidden="true"><use href="/assets/images/icons.svg?v=e8166be494#check"></use></svg>Someone in a restricted area</li>
+                <li><svg class="icon" aria-hidden="true"><use href="/assets/images/icons.svg?v=e8166be494#check"></use></svg>Crossing a gate or a line</li>
+                <li><svg class="icon" aria-hidden="true"><use href="/assets/images/icons.svg?v=e8166be494#check"></use></svg>A fight</li>
+                <li><svg class="icon" aria-hidden="true"><use href="/assets/images/icons.svg?v=e8166be494#check"></use></svg>A door opened</li>
+                <li><svg class="icon" aria-hidden="true"><use href="/assets/images/icons.svg?v=e8166be494#check"></use></svg>Fire and smoke</li>
+                <li><svg class="icon" aria-hidden="true"><use href="/assets/images/icons.svg?v=e8166be494#check"></use></svg>A phone in an exam</li>
+              </ul>
+              <p class="status-note">In development. We are preparing for our first pilot sites.</p>
+            </div>
           </div>
         </div>
       </section>
