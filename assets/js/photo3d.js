@@ -30,7 +30,7 @@
 
   // the first picture tells whether the graphics card is fast enough; if not, the page keeps its still pictures (flight.js: PV.slow)
   var asked = Boolean(PV.walk), off = false;
-  function tooSlow(t, name) { if (!asked) { asked = true; if (S.tooSlow(name || t.name, PV.pose(data[name || t.name]), t.c.width, t.c.height, 8)) stop(); } return off; }
+  function tooSlow(t, name) { if (!asked) { asked = true; if (S.tooSlow(name || t.name, PV.pose(data[name || t.name]), t.c.width, t.c.height, PV.level() ? 14 : 8)) { if (!PV.level()) PV.level(1); stop(); } } return off; }
   function stop() { off = true; cancelAnimationFrame(frame); frame = 0; items.forEach(function (t) { t.el.classList.remove("is-drawn"); t.c.remove(); }); items = []; S.restart(false); }
 
   /* one picture --------------------------------------------------------- */
