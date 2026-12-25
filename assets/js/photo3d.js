@@ -31,7 +31,7 @@
   /* one picture --------------------------------------------------------- */
   function Item(el) {
     var c = document.createElement("canvas"), img = el.querySelector("img"); c.setAttribute("aria-hidden", "true"); el.insertBefore(c, img ? img.closest("picture") ? img.closest("picture").nextSibling : img.nextSibling : null);
-    var t = { el: el, c: c, pen: c.getContext("2d"), name: el.dataset.depth || "", turn: el.dataset.turn || "", big: !el.classList.contains("pic"), boxes: el.hasAttribute("data-boxes"), live: el.hasAttribute("data-live") && Boolean(PV.Crowd), marks: el.hasAttribute("data-marks"), x: 0, y: 0, near: 0, turned: {}, view: false, asked: false, drawn: "" };
+    var t = { el: el, c: c, pen: c.getContext("2d"), name: el.dataset.depth || "", deck: el.closest(".deck-card"), turn: el.dataset.turn || "", big: !el.classList.contains("pic"), boxes: el.hasAttribute("data-boxes"), live: el.hasAttribute("data-live") && Boolean(PV.Crowd), marks: el.hasAttribute("data-marks"), x: 0, y: 0, near: 0, turned: {}, view: false, asked: false, drawn: "" };
     if (t.turn) setUpTurn(t);
     return t;
   }
@@ -141,7 +141,7 @@
   /* the clock: it runs only while something moves ---------------------------- */
   function tick(ms) {
     frame = 0; var dt = clamp(ms - last, 1, 64), busy = false; last = ms; if (S.lost) return;
-    items.forEach(function (t) { if (!t.view || document.hidden) return; t.busy = false; paint(t, dt); if (t.busy) busy = true; });
+    items.forEach(function (t) { if (!t.view || document.hidden || t.deck && t.deck.classList.contains("is-under")) return; t.busy = false; paint(t, dt); if (t.busy) busy = true; });
     if (busy) { watch(dt); frame = requestAnimationFrame(tick); }
   }
   function watch(dt) { speed.push(dt); if (speed.length < 40) return; var late = PV.late(speed); speed = []; if (late && slow < 2) { slow++; fine = slow === 1 ? 1.4 : 1; items.forEach(size); } }
