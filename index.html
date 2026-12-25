@@ -17,7 +17,7 @@
     <meta property="og:image" content="https://pivisen.com/assets/images/pivisen-share.jpg" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
-    <meta property="og:image:alt" content="PiVisen AI: cameras record, PiLENS understands. A small AI security box with a green light ring" />
+    <meta property="og:image:alt" content="PiVisen AI: we give cameras a brain. People walk past a lit shop in the evening, a security camera above them" />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content="PiVisen AI | Edge Vision, Cloud AI & Intelligent Software" />
     <meta name="twitter:description" content="Computer vision, edge AI, cloud AI and Python software for businesses. Meet PiLENS, our AI security camera." />
@@ -27,14 +27,13 @@
     <link rel="icon" href="/assets/images/favicon-32x32.png" type="image/png" sizes="32x32" />
     <link rel="apple-touch-icon" href="/assets/images/apple-touch-icon.png" />
     <link rel="manifest" href="/site.webmanifest" />
-    <link rel="preload" href="/assets/fonts/fira-sans-600.woff2" as="font" type="font/woff2" crossorigin />
-    <link rel="preload" href="/assets/fonts/fira-sans-400.woff2" as="font" type="font/woff2" crossorigin />
-    <link rel="preload" href="/assets/fonts/newsreader-500.woff2" as="font" type="font/woff2" crossorigin />
-    <link rel="stylesheet" href="/assets/css/style.css?v=0fb9666394" />
+    <link rel="preload" href="/assets/fonts/geist.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="/assets/css/style.css?v=a773193870" />
     <script>document.documentElement.classList.add("js");</script>
-    <script src="/assets/js/main.js?v=2b60b05044" defer></script>
-    <script src="/assets/js/town.js?v=56245f02ac" defer></script>
-    <script src="/assets/js/home.js?v=4f8a4b1c41" defer></script>
+    <script src="/assets/js/main.js?v=aa250f5886" defer></script>
+    <script src="/assets/js/flight.js?v=ee313b88a9" defer></script>
+    <script src="/assets/js/home.js?v=56a9f7a2da" defer></script>
+    <script src="/assets/js/photo3d.js?v=90bf880049" defer></script>
     <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -120,7 +119,7 @@
 }
     </script>
   </head>
-  <body class="has-town" data-page="home">
+  <body class="has-hero" data-page="home" data-v="4bbbc4fbeb">
     <!-- @header -->
 <a class="skip-link" href="#main">Skip to content</a>
 <header class="site-header" data-header>
@@ -150,143 +149,158 @@
 </header>
 <!-- /@header -->
     <main id="main">
-      <!-- THE TOWN: one 3D stage, five chapters. assets/js/town.js draws it, home.js connects the buttons. -->
-      <section class="town" data-town aria-label="A small 3D town with cameras that notice what happens">
-        <div class="town-stage">
-          <picture>
-            <source media="(max-width: 899px)" srcset="/assets/images/town/hero-phone.webp?v=01e9ce06b9" width="900" height="900" />
-            <img class="town-still" src="/assets/images/town/hero.webp?v=42781ef2f8" width="1920" height="1080" alt="3D illustration: a street in Bahawalpur at night. People walk past a general store and a tea stall while street cameras look at them." fetchpriority="high" />
-          </picture>
-          <canvas aria-hidden="true"></canvas>
-          <div class="town-labels" aria-hidden="true"></div>
-          <div class="town-cam" aria-hidden="true">
-            <div class="town-cam-view"></div>
-            <p class="town-cam-bar"><span class="town-cam-name">Main crossing</span></p>
-          </div>
-          <div class="town-tools">
-            <button class="btn btn-sm" type="button" data-town-start hidden>Start the 3D town</button>
-            <button class="town-pause" type="button" data-town-pause aria-pressed="false" aria-label="Pause the 3D town" hidden></button>
-            <span class="town-hint">Move your mouse. The cameras follow.</span>
-          </div>
-        </div>
-        <div class="town-words">
-          <div class="chapter" data-chapter="hero" data-light="night">
-            <div class="container">
-              <div class="chapter-copy">
-                <h1>We give cameras a <span class="gradient-text">brain.</span></h1>
-                <p class="lead">PiVisen AI builds computer vision, edge AI and cloud AI, and the Python software that connects them. Made for real hardware and real budgets.</p>
-                <div class="btn-group">
-                  <a class="btn btn-primary btn-lg" href="/contact#contact-form">Start a project <svg class="icon" aria-hidden="true"><use href="/assets/images/icons.svg?v=e8166be494#arrow-right"></use></svg></a>
-                  <a class="text-link" href="#film">Watch our video <svg class="icon" aria-hidden="true"><use href="/assets/images/icons.svg?v=e8166be494#arrow-right"></use></svg></a>
-                </div>
-              </div>
-            </div>
-          </div>
-          <div class="chapter" data-chapter="watch" data-light="night">
-            <div class="container">
-              <div class="chapter-copy">
-                <h2>Every camera, a <span class="gradient-text">guardian.</span></h2>
-                <p class="lead">Most cameras only record. We teach them to notice: who is there, where they are going, and when something is wrong.</p>
-                <p class="mt-6"><a class="text-link" href="/services#computer-vision-edge-ai">Computer vision &amp; edge AI <svg class="icon" aria-hidden="true"><use href="/assets/images/icons.svg?v=e8166be494#arrow-right"></use></svg></a></p>
-              </div>
-            </div>
-          </div>
-          <div class="chapter" data-chapter="rule" data-light="night">
-            <div class="container">
-              <div class="chapter-copy">
-                <h2>You just <span class="gradient-text">write it.</span></h2>
-                <p class="lead">Pick a sentence and watch the camera do the rest.</p>
-                <ul class="asks">
-                  <li><button class="ask" type="button" data-rule="0" aria-pressed="true">“Tell me if someone enters the store room after ten at night.”</button></li>
-                  <li><button class="ask" type="button" data-rule="1" aria-pressed="false">“Tell me if someone is at the school gate after eight.”</button></li>
-                  <li><button class="ask" type="button" data-rule="2" aria-pressed="false">“Tell me if you see smoke at the warehouse.”</button></li>
-                </ul>
-                <div class="plate watching" data-watching aria-hidden="true">
-                  <p class="is-done">Camera is watching</p>
-                  <p class="is-done" data-seen>Someone is there</p>
-                  <p class="is-done">Checked a second time</p>
-                  <p class="is-done">Alert sent to the owner</p>
-                </div>
-                <p class="chapter-note">Example scene. The rule agent is in development. In our tests it handles six kinds of rules. <a class="text-link" href="/projects#next">See all six <svg class="icon" aria-hidden="true"><use href="/assets/images/icons.svg?v=e8166be494#arrow-right"></use></svg></a></p>
-              </div>
-            </div>
-          </div>
-          <div class="chapter" data-chapter="pilens" data-light="night">
-            <div class="container">
-              <div class="chapter-copy">
-                <h2>The brain is <span class="gradient-text">this small.</span></h2>
-                <p class="lead">PiLENS is our first product: a small box beside your camera. It spots theft and violent incidents, checks each alert a second time, and keeps the video on your premises.</p>
-                <ul class="town-facts">
-                  <li><span class="i3d i3d-zap" aria-hidden="true"></span><span><b>About 0.14 seconds</b>to check each 2.4-second clip, on a Raspberry Pi 5 CPU</span></li>
-                  <li><span class="i3d i3d-clock" aria-hidden="true"></span><span><b>2 hours live</b>at 30 frames per second without dropping a frame</span></li>
-                  <li><span class="i3d i3d-shield" aria-hidden="true"></span><span><b>From 16.4% to 3.6%</b>false alerts on normal test videos, thanks to the second check</span></li>
-                </ul>
-                <div class="btn-group">
-                  <a class="btn btn-primary btn-lg" href="/projects">Explore PiLENS <svg class="icon" aria-hidden="true"><use href="/assets/images/icons.svg?v=e8166be494#arrow-right"></use></svg></a>
-                </div>
-              </div>
-            </div>
-          </div>
-          <div class="chapter" data-chapter="day" data-light="day">
-            <div class="container">
-              <div class="chapter-copy">
-                <h2>Made for the places <span class="gradient-text">you work.</span></h2>
-                <p class="lead">Pick a place and go there.</p>
-                <ul class="places">
-                  <li><button class="place" type="button" data-place="1" aria-pressed="false"><b>Shops &amp; retail</b><span>Spot theft and incidents on the shop floor while staff serve customers.</span></button></li>
-                  <li><button class="place" type="button" data-place="2" aria-pressed="false"><b>Pharmacies</b><span>Watch high-value stock and keep counter staff safe.</span></button></li>
-                  <li><button class="place" type="button" data-place="3" aria-pressed="false"><b>Offices &amp; workplaces</b><span>Know when something goes wrong at reception, in corridors or after hours.</span></button></li>
-                  <li><button class="place" type="button" data-place="4" aria-pressed="false"><b>Homes</b><span>Real-time alerts with video that stays inside the house.</span></button></li>
-                  <li><button class="place" type="button" data-place="5" aria-pressed="false"><b>Factories &amp; warehouses</b><span>Camera-based checks on production lines, stock and safety.</span></button></li>
-                  <li><button class="place" type="button" data-place="6" aria-pressed="false"><b>Software teams</b><span>Add computer vision or machine learning to your product through clean APIs.</span></button></li>
-                </ul>
-              </div>
-            </div>
+      <!-- THE WALK: assets/js/flight.js draws the 3D pictures of assets/scene/, assets/js/home.js moves the camera while you scroll -->
+      <section class="flight" data-flight aria-label="A walk from the street into a shop, through its camera and to the PiLENS box">
+        <div class="flight-track">
+          <div class="flight-stage">
+            <canvas class="flight-view" aria-hidden="true"></canvas>
+            <canvas class="flight-marks" aria-hidden="true"></canvas>
+            <div class="flight-shade" aria-hidden="true"></div>
+            <nav aria-label="Parts of the walk">
+              <ul class="flight-steps">
+                <li><a href="#start" data-dot aria-label="The street"><span>The street</span></a></li>
+                <li><a href="#camera" data-dot aria-label="The camera"><span>The camera</span></a></li>
+                <li><a href="#view" data-dot aria-label="What it sees"><span>What it sees</span></a></li>
+                <li><a href="#pilens-box" data-dot aria-label="The PiLENS box"><span>The PiLENS box</span></a></li>
+                <li><a href="#rules" data-dot aria-label="Your rules"><span>Your rules</span></a></li>
+                <li><a href="#places" data-dot aria-label="Your place"><span>Your place</span></a></li>
+              </ul>
+            </nav>
+            <button class="flight-pause" type="button" data-flight-pause aria-pressed="false" aria-label="Pause the moving picture" hidden></button>
           </div>
         </div>
+        <article class="shot" data-shot="hero" id="start">
+          <picture class="shot-still"><source media="(max-width: 599px)" srcset="/assets/scene/s0-m.webp?v=4bbbc4fbeb" width="900" height="900" /><img src="/assets/scene/s0.webp?v=4bbbc4fbeb" width="1600" height="900" alt="3D scene: a wet street at dusk. A lit shop with the sign Home and Living, people inside, and a white security camera on a post in front." fetchpriority="high" /></picture>
+          <div class="shot-copy">
+            <div class="container">
+              <h1>We give cameras a brain.</h1>
+              <p class="lead">PiVisen AI builds computer vision, edge AI and cloud AI, and the Python software that connects them. Made for real hardware and real budgets.</p>
+              <div class="btn-group">
+                <a class="btn btn-primary btn-lg" href="/contact#contact-form">Start a project <svg class="icon" aria-hidden="true"><use href="/assets/images/icons.svg?v=e8166be494#arrow-right"></use></svg></a>
+                <a class="btn btn-ghost btn-lg" href="#film">Watch our video</a>
+              </div>
+            </div>
+            <div class="flight-cue"><div class="container"><span><i></i>Scroll to walk in</span></div></div>
+          </div>
+        </article>
+        <article class="shot" data-shot="camera" id="camera">
+          <picture class="shot-still"><source media="(max-width: 599px)" srcset="/assets/scene/k1-m.webp?v=4bbbc4fbeb" width="900" height="900" /><img src="/assets/scene/k1.webp?v=4bbbc4fbeb" width="1600" height="900" alt="3D scene: a white security camera with a round glass front on a dark green wall, seen from close by" loading="lazy" /></picture>
+          <div class="shot-copy">
+            <div class="container">
+              <h2>Every camera, a guardian.</h2>
+              <p class="lead">Most cameras only record. The footage helps after something has gone wrong.</p>
+            </div>
+          </div>
+        </article>
+        <article class="shot" data-shot="view" id="view">
+          <picture class="shot-still"><source media="(max-width: 599px)" srcset="/assets/scene/k2-m.webp?v=4bbbc4fbeb" width="900" height="900" /><img src="/assets/scene/k2.webp?v=4bbbc4fbeb" width="1600" height="900" alt="3D scene: a home and clothing shop seen from its security camera, with people between the shelves" loading="lazy" /></picture>
+          <div class="shot-copy">
+            <div class="container">
+              <h2>We teach them to notice.</h2>
+              <p class="lead">Who is there, where they are going, and when something is wrong. This is the same shop, seen through its camera.</p>
+              <p class="shot-more"><a class="text-link" href="/services#computer-vision-edge-ai">Computer vision &amp; edge AI <svg class="icon" aria-hidden="true"><use href="/assets/images/icons.svg?v=e8166be494#arrow-right"></use></svg></a></p>
+              <p class="shot-note">3D scene. The boxes show the kind of result our software gives.</p>
+            </div>
+          </div>
+        </article>
+        <article class="shot" data-shot="box" id="pilens-box">
+          <picture class="shot-still"><source media="(max-width: 599px)" srcset="/assets/scene/k3-m.webp?v=4bbbc4fbeb" width="900" height="900" /><img src="/assets/scene/k3.webp?v=4bbbc4fbeb" width="1600" height="900" alt="3D scene: the PiLENS box, a small dark unit with a glowing ring round its lens, on the stone counter of the shop" loading="lazy" /></picture>
+          <div class="shot-copy">
+            <div class="container">
+              <h2>The brain is this small.</h2>
+              <p class="lead">PiLENS is our first product: a small box beside your camera. It spots theft and violent incidents, checks each alert a second time, and keeps the video on your premises.</p>
+              <ul class="shot-facts">
+                <li><b>About 0.14 seconds</b>to check each 2.4-second clip, on a Raspberry Pi 5 CPU</li>
+                <li><b>2 hours live</b>at 30 frames per second without dropping a frame</li>
+                <li><b>From 16.4% to 3.6%</b>false alerts on normal test videos, thanks to the second check</li>
+              </ul>
+              <div class="btn-group">
+                <a class="btn btn-primary btn-lg" href="/projects">Explore PiLENS <svg class="icon" aria-hidden="true"><use href="/assets/images/icons.svg?v=e8166be494#arrow-right"></use></svg></a>
+              </div>
+            </div>
+          </div>
+        </article>
+        <article class="shot" data-shot="rule" id="rules">
+          <picture class="shot-still"><source media="(max-width: 599px)" srcset="/assets/scene/nightin-m.webp?v=4bbbc4fbeb" width="900" height="900" /><img src="/assets/scene/nightin.webp?v=4bbbc4fbeb" width="1600" height="900" alt="3D scene: a person walks through a dark store room at night" loading="lazy" /></picture>
+          <div class="shot-copy">
+            <div class="container">
+              <h2>You just write it.</h2>
+              <p class="lead">Pick a sentence and watch the camera do the rest.</p>
+              <ul class="asks">
+                <li><button class="ask" type="button" data-rule="0" aria-pressed="true" data-alt="3D scene: a person walks through a dark store room at night">“Tell me if someone enters the store room after ten at night.”</button></li>
+                <li><button class="ask" type="button" data-rule="1" aria-pressed="false" data-alt="3D scene: a person walks past the closed gate of a school at night">“Tell me if someone is at the school gate after eight.”</button></li>
+                <li><button class="ask" type="button" data-rule="2" aria-pressed="false" data-alt="3D scene: smoke rises from a carton beside the shelves of a warehouse">“Tell me if you see smoke at the warehouse.”</button></li>
+              </ul>
+              <ol class="watching" data-watching aria-hidden="true">
+                <li class="is-done">Camera is watching</li>
+                <li class="is-done" data-seen>Someone is there</li>
+                <li class="is-done">Checked twice</li>
+                <li class="is-done">Owner gets an alert</li>
+              </ol>
+              <p class="shot-note">Example scene. The rule agent is in development. In our tests it handles six kinds of rules. <a class="text-link" href="/projects#next">See all six <svg class="icon" aria-hidden="true"><use href="/assets/images/icons.svg?v=e8166be494#arrow-right"></use></svg></a></p>
+            </div>
+            <div class="toast" data-toast aria-hidden="true"><img src="/assets/images/logo-mark.webp" width="44" height="44" alt="" /><p><b>PiVisen AI</b><span data-toast-text>Someone is in the store room</span></p></div>
+          </div>
+        </article>
+        <article class="shot" data-shot="places" id="places">
+          <picture class="shot-still"><source media="(max-width: 599px)" srcset="/assets/scene/pharmacy-m.webp?v=4bbbc4fbeb" width="900" height="900" /><img src="/assets/scene/pharmacy.webp?v=4bbbc4fbeb" width="1600" height="900" alt="3D scene: a bright pharmacy with a pharmacist and a customer at the counter" loading="lazy" /></picture>
+          <div class="shot-copy">
+            <div class="container">
+              <h2>Made for the places you work.</h2>
+              <p class="lead">Pick a place and go there.</p>
+              <ul class="places">
+                <li><button class="place" type="button" data-place="0" aria-pressed="false" data-alt="3D scene: a home and clothing shop seen from its security camera, with people between the shelves"><b>Shops &amp; retail</b><span>Spot theft and incidents on the shop floor while staff serve customers.</span></button></li>
+                <li><button class="place" type="button" data-place="1" aria-pressed="true" data-alt="3D scene: a bright pharmacy with a pharmacist and a customer at the counter"><b>Pharmacies</b><span>Watch high-value stock and keep counter staff safe.</span></button></li>
+                <li><button class="place" type="button" data-place="2" aria-pressed="false" data-alt="3D scene: an office with desks and screens in the evening, two people talk by the window"><b>Offices &amp; workplaces</b><span>Know when something goes wrong at reception, in corridors or after hours.</span></button></li>
+                <li><button class="place" type="button" data-place="3" aria-pressed="false" data-alt="3D scene: a living room at night, lit by one lamp"><b>Homes</b><span>Real-time alerts with video that stays inside the house.</span></button></li>
+                <li><button class="place" type="button" data-place="4" aria-pressed="false" data-alt="3D scene: a warehouse with high shelves, a worker walks through the aisle"><b>Factories &amp; warehouses</b><span>Camera-based checks on production lines, stock and safety.</span></button></li>
+                <li><button class="place" type="button" data-place="5" aria-pressed="false" data-alt="3D scene: a laptop and a phone on a wooden table, both show the same dashboard"><b>Software teams</b><span>Add computer vision or machine learning to your product through clean APIs.</span></button></li>
+              </ul>
+            </div>
+          </div>
+        </article>
       </section>
 
-      <div class="sheet">
       <!-- SERVICES -->
       <section class="section" aria-labelledby="services-title">
         <div class="container">
-          <div class="section-head reveal">
-            <h2 id="services-title">Six ways we turn AI into <span class="gradient-text">working systems</span></h2>
+          <div class="head reveal">
+            <h2 id="services-title">Six ways we turn AI into working systems</h2>
             <p>Each service works on its own or as part of one product. We scope the smallest version that proves value, then build from there.</p>
           </div>
-          <div class="bento reveal-stagger">
-            <article class="card card-link">
-              <div class="bento-media"><img src="/assets/images/services/vision.webp?v=74f105dc8d" width="960" height="720" alt="3D scene: a street camera marks a car and a rickshaw on the road beside a general store" loading="lazy" /></div>
+          <div class="cols cols-3">
+            <article class="shotcard">
+              <div class="pic" data-depth="card/vision" data-boxes><img src="/assets/scene/card/vision.webp?v=4bbbc4fbeb" width="960" height="720" alt="3D scene: the inside of a shop seen from its camera, with a box around every person" loading="lazy" /></div>
               <h3>Computer Vision &amp; Edge AI</h3>
               <p>Systems that detect, count and track what cameras see. They run on small devices next to the camera, so they react quickly and keep footage local.</p>
               <a class="text-link stretched" href="/services#computer-vision-edge-ai">Computer vision &amp; edge AI <svg class="icon" aria-hidden="true"><use href="/assets/images/icons.svg?v=e8166be494#arrow-right"></use></svg></a>
             </article>
-            <article class="card card-link">
-              <div class="bento-media bento-media--night"><img src="/assets/images/services/night.webp?v=16937a8258" width="960" height="720" alt="3D scene: a street at night, lit by the soft light of a camera" loading="lazy" /></div>
+            <article class="shotcard">
+              <div class="pic" data-depth="card/night"><img src="/assets/scene/card/night.webp?v=4bbbc4fbeb" width="960" height="720" alt="3D scene: a person walks through a dark store room at night" loading="lazy" /></div>
               <h3>Night Surveillance Systems</h3>
               <p>Low-light and infrared camera set-ups with AI detection, for sites that need watching after dark.</p>
               <a class="text-link stretched" href="/services#night-surveillance">Night surveillance <svg class="icon" aria-hidden="true"><use href="/assets/images/icons.svg?v=e8166be494#arrow-right"></use></svg></a>
             </article>
-            <article class="card card-link">
-              <div class="bento-media"><img src="/assets/images/services/cloud.webp?v=ca2649b38f" width="960" height="720" alt="3D scene: a cloud above two server racks, joined by green cables" loading="lazy" /></div>
+            <article class="shotcard">
+              <div class="pic" data-depth="card/cloud"><img src="/assets/scene/card/cloud.webp?v=4bbbc4fbeb" width="960" height="720" alt="3D scene: a row of server cabinets with small green lights" loading="lazy" /></div>
               <h3>Cloud AI &amp; Deep Learning</h3>
               <p>Train and host deep learning models in the cloud when a job needs more power than a device can give.</p>
               <a class="text-link stretched" href="/services#cloud-ai-deep-learning">Cloud AI <svg class="icon" aria-hidden="true"><use href="/assets/images/icons.svg?v=e8166be494#arrow-right"></use></svg></a>
             </article>
-            <article class="card card-link">
-              <div class="bento-media"><img src="/assets/images/services/learning.webp?v=63eb7e63e0" width="960" height="720" alt="3D scene: boxes on a conveyor belt pass under a scanner and are sorted" loading="lazy" /></div>
+            <article class="shotcard">
+              <div class="pic" data-depth="card/learning"><img src="/assets/scene/card/learning.webp?v=4bbbc4fbeb" width="960" height="720" alt="3D scene: a screen with the training curve of a model on an office desk" loading="lazy" /></div>
               <h3>Machine Learning Engineering</h3>
               <p>Prediction and classification models built on your own data, with pipelines to retrain and monitor them.</p>
               <a class="text-link stretched" href="/services#machine-learning-engineering">Machine learning <svg class="icon" aria-hidden="true"><use href="/assets/images/icons.svg?v=e8166be494#arrow-right"></use></svg></a>
             </article>
-            <article class="card card-link">
-              <div class="bento-media"><img src="/assets/images/services/backend.webp?v=0d0ec33dd6" width="960" height="720" alt="3D scene: a code window joined by cables to a database and a phone" loading="lazy" /></div>
+            <article class="shotcard">
+              <div class="pic" data-depth="card/backend"><img src="/assets/scene/card/backend.webp?v=4bbbc4fbeb" width="960" height="720" alt="3D scene: two screens on a desk, one with Python code and one with a dashboard" loading="lazy" /></div>
               <h3>Python Backend &amp; APIs</h3>
               <p>Clean, documented Python APIs and back-end services that connect AI models to your apps, dashboards and databases.</p>
               <a class="text-link stretched" href="/services#python-backend-apis">Python back-ends &amp; APIs <svg class="icon" aria-hidden="true"><use href="/assets/images/icons.svg?v=e8166be494#arrow-right"></use></svg></a>
             </article>
-            <article class="card card-link">
-              <div class="bento-media"><img src="/assets/images/services/software.webp?v=8b77ac7e1b" width="960" height="720" alt="3D scene: a laptop and a phone with dashboard panels standing out of the screens" loading="lazy" /></div>
+            <article class="shotcard">
+              <div class="pic" data-depth="card/software"><img src="/assets/scene/card/software.webp?v=4bbbc4fbeb" width="960" height="720" alt="3D scene: a laptop and a phone on a table, both showing the same dashboard" loading="lazy" /></div>
               <h3>Intelligent Software Solutions</h3>
               <p>Complete applications with dashboards, alerts and automation, designed around how your team actually works.</p>
               <a class="text-link stretched" href="/services#intelligent-software">Intelligent software <svg class="icon" aria-hidden="true"><use href="/assets/images/icons.svg?v=e8166be494#arrow-right"></use></svg></a>
@@ -296,83 +310,84 @@
       </section>
 
       <!-- FILM -->
-      <section class="section section-alt" id="film" aria-labelledby="film-title">
+      <section class="section is-night" id="film" aria-labelledby="film-title">
         <div class="container">
-          <div class="section-head center reveal">
-            <h2 id="film-title">What we have built, and <span class="gradient-text">what comes next</span></h2>
+          <div class="head reveal">
+            <h2 id="film-title">What we have built, and what comes next</h2>
+            <p>Our founder, Huzaifa Asad, in one minute and 17 seconds. The box and the rooms in the video are 3D illustrations.</p>
           </div>
-          <figure class="video-card">
-            <div class="video-frame">
-              <video controls preload="none" playsinline width="1920" height="1080" poster="/assets/images/pitch-video-poster.webp" aria-label="PiVisen AI pitch video, 1 minute 17 seconds">
-                <source src="/assets/video/pivisen-pitch.mp4" type="video/mp4" />
-                <track kind="captions" src="/assets/video/pivisen-pitch.en.vtt" srclang="en" label="English" />
-                <a href="/assets/video/pivisen-pitch.mp4">Watch the video</a>
-              </video>
-              <button class="video-play" type="button" aria-label="Play the video" data-video-play hidden></button>
-            </div>
-            <figcaption>Our founder, Huzaifa Asad, in one minute and 17 seconds. The box and the rooms in the video are 3D illustrations.</figcaption>
-          </figure>
+          <div class="film">
+            <video controls preload="none" playsinline width="1920" height="1080" poster="/assets/images/pitch-video-poster.webp?v=a864138874" aria-label="PiVisen AI pitch video, 1 minute 17 seconds">
+              <source src="/assets/video/pivisen-pitch.mp4" type="video/mp4" />
+              <track kind="captions" src="/assets/video/pivisen-pitch.en.vtt" srclang="en" label="English" />
+              <a href="/assets/video/pivisen-pitch.mp4">Watch the video</a>
+            </video>
+            <button class="video-play" type="button" aria-label="Play the video" data-video-play hidden></button>
+          </div>
         </div>
       </section>
 
       <!-- HOW WE WORK -->
       <section class="section" aria-labelledby="process-title">
         <div class="container">
-          <div class="section-head reveal">
-            <h2 id="process-title">From first call to a system <span class="gradient-text">you can rely on</span></h2>
+          <div class="head head--wide reveal">
+            <h2 id="process-title">From first call to a system you can rely on</h2>
           </div>
-          <ol class="steps" role="list">
-            <li class="card step"><div class="step-copy"><h3>Understand the problem</h3><p>We start with your goal, your site and your budget, and tell you plainly whether AI is the right tool.</p></div><div class="step-media"><img src="/assets/images/town/step-1.webp?v=ac132534c7" width="1280" height="860" alt="3D scene: a general store and a pharmacy, seen from the street" loading="lazy" /></div></li>
-            <li class="card step"><div class="step-copy"><h3>Prototype early</h3><p>We build a small working version first, so you can judge it on your own footage or data before you commit to more.</p></div><div class="step-media"><img src="/assets/images/town/step-2.webp?v=8e35306f3a" width="1280" height="860" alt="3D scene: the PiLENS box on the counter of a shop" loading="lazy" /></div></li>
-            <li class="card step"><div class="step-copy"><h3>Build for production</h3><p>We make the model, the software around it and the hardware it runs on ready for daily use.</p></div><div class="step-media"><img src="/assets/images/town/step-3.webp?v=d7e1258dde" width="1280" height="860" alt="3D scene: a small team at work in a studio" loading="lazy" /></div></li>
-            <li class="card step"><div class="step-copy"><h3>Deploy and improve</h3><p>We help you install it, watch how it performs and keep improving it as your needs change.</p></div><div class="step-media"><img src="/assets/images/town/step-4.webp?v=7eb1696987" width="1280" height="860" alt="3D scene: street cameras looking over a busy crossing" loading="lazy" /></div></li>
+          <ol class="steps cols cols-4">
+            <li class="step"><div class="pic pic--tall" data-depth="card/step1"><img src="/assets/scene/card/step1.webp?v=4bbbc4fbeb" width="880" height="1100" alt="3D scene: a pharmacist speaks with a customer at the counter" loading="lazy" /></div><h3>Understand the problem</h3><p>We start with your goal, your site and your budget, and tell you plainly whether AI is the right tool.</p></li>
+            <li class="step"><div class="pic pic--tall" data-depth="card/step2"><img src="/assets/scene/card/step2.webp?v=4bbbc4fbeb" width="880" height="1100" alt="3D scene: the PiLENS box on a workbench, with a camera and tools beside it" loading="lazy" /></div><h3>Prototype early</h3><p>We build a small working version first, so you can judge it on your own footage or data before you commit to more.</p></li>
+            <li class="step"><div class="pic pic--tall" data-depth="card/step3"><img src="/assets/scene/card/step3.webp?v=4bbbc4fbeb" width="880" height="1100" alt="3D scene: desks with screens in a bright office" loading="lazy" /></div><h3>Build for production</h3><p>We make the model, the software around it and the hardware it runs on ready for daily use.</p></li>
+            <li class="step"><div class="pic pic--tall" data-depth="card/step4"><img src="/assets/scene/card/step4.webp?v=4bbbc4fbeb" width="880" height="1100" alt="3D scene: a white security camera under the roof of a shop" loading="lazy" /></div><h3>Deploy and improve</h3><p>We help you install it, watch how it performs and keep improving it as your needs change.</p></li>
           </ol>
         </div>
       </section>
 
       <!-- CORE VALUES -->
-      <section class="section section-tight" aria-labelledby="values-title">
+      <section class="section is-mist" aria-labelledby="values-title">
         <div class="container">
-          <h2 class="visually-hidden" id="values-title">Four values behind everything we build</h2>
-          <ul class="big-list reveal-stagger">
-            <li><span class="i3d i3d-target" aria-hidden="true"></span><h3>Useful over flashy</h3><p>We judge our work by the problem it solves, not by how impressive the demo looks.</p></li>
-            <li><span class="i3d i3d-shield" aria-hidden="true"></span><h3>Honest about limits</h3><p>We tell you what AI can and cannot do for you, and we share the numbers we measured.</p></li>
-            <li><span class="i3d i3d-lock" aria-hidden="true"></span><h3>Privacy first</h3><p>Data stays as close to its source as possible. We only move what needs to move.</p></li>
-            <li><span class="i3d i3d-chip" aria-hidden="true"></span><h3>Built for real hardware</h3><p>We design for devices and budgets that real businesses can afford.</p></li>
+          <div class="head head--wide reveal">
+            <h2 id="values-title">Four values behind everything we build</h2>
+          </div>
+          <ul class="points cols cols-4 reveal-stagger">
+            <li class="point"><h3>Useful over flashy</h3><p>We judge our work by the problem it solves, not by how impressive the demo looks.</p></li>
+            <li class="point"><h3>Honest about limits</h3><p>We tell you what AI can and cannot do for you, and we share the numbers we measured.</p></li>
+            <li class="point"><h3>Privacy first</h3><p>Data stays as close to its source as possible. We only move what needs to move.</p></li>
+            <li class="point"><h3>Built for real hardware</h3><p>We design for devices and budgets that real businesses can afford.</p></li>
           </ul>
         </div>
       </section>
 
       <!-- LATEST POSTS -->
-      <section class="section section-alt" aria-labelledby="blog-title">
+      <section class="section" aria-labelledby="blog-title">
         <div class="container">
-          <div class="section-head reveal">
-            <h2 id="blog-title">Practical reads on <span class="gradient-text">AI for business</span></h2>
+          <div class="head reveal">
+            <h2 id="blog-title">Practical reads on AI for business</h2>
+            <p><a class="text-link" href="/blog">Read all articles on the blog <svg class="icon" aria-hidden="true"><use href="/assets/images/icons.svg?v=e8166be494#arrow-right"></use></svg></a></p>
           </div>
           <div class="post-grid reveal-stagger">
             <!-- @latest-posts -->
-            <article class="card card-link post-card" data-post data-category-name="AI" data-search="vision language models: how cameras are learning to understand words you write one sentence and the camera watches for it. how vision language models work, what they still get wrong, and what to ask before you buy. ai">
+            <article class="post-card" data-post data-category-name="AI" data-search="vision language models: how cameras are learning to understand words you write one sentence and the camera watches for it. how vision language models work, what they still get wrong, and what to ask before you buy. ai">
               <div class="post-cover"><img src="/assets/images/blog/cover-vision-language-models-640.webp?v=9fd6851965" width="640" height="360" alt="A white security camera mounted on a ceiling rail in a dark building" loading="lazy" /></div>
               <div class="post-card-body">
-                <span class="tag tag-accent">AI</span>
+                <span class="tag">AI</span>
                 <h3><a class="stretched" href="/blog/vision-language-models-explained">Vision language models: how cameras are learning to understand words</a></h3>
                 <p>You write one sentence and the camera watches for it. How vision language models work, what they still get wrong, and what to ask before you buy.</p>
                 <div class="post-meta"><span><time datetime="2026-12-25T00:30:00+05:00">25 December 2026</time></span><span>7 min read</span></div>
               </div>
             </article>
-            <article class="card card-link post-card" data-post data-category-name="Company News" data-search="our first steps in fundraising as an early-stage ai start-up what we learned when pivisen ai first started talking about funding: prepare honest numbers, ask early, and listen to the people who reply. company news">
+            <article class="post-card" data-post data-category-name="Company News" data-search="our first steps in fundraising as an early-stage ai start-up what we learned when pivisen ai first started talking about funding: prepare honest numbers, ask early, and listen to the people who reply. company news">
               <div class="post-cover"><img src="/assets/images/blog/cover-fundraising-640.webp?v=e0e2506f47" width="640" height="360" alt="An empty meeting room with a long table and chairs" loading="lazy" /></div>
               <div class="post-card-body">
-                <span class="tag tag-accent">Company News</span>
+                <span class="tag">Company News</span>
                 <h3><a class="stretched" href="/blog/first-steps-in-fundraising">Our first steps in fundraising as an early-stage AI start-up</a></h3>
                 <p>What we learned when PiVisen AI first started talking about funding: prepare honest numbers, ask early, and listen to the people who reply.</p>
                 <div class="post-meta"><span><time datetime="2026-12-09T22:00:00+05:00">9 December 2026</time></span><span>3 min read</span></div>
               </div>
             </article>
-            <article class="card card-link post-card" data-post data-category-name="Security" data-search="how ai cameras turn video into alerts: a guide for shop owners what happens between a camera seeing something and your phone buzzing, in plain english, and what to ask before you buy an ai camera for your shop. security">
+            <article class="post-card" data-post data-category-name="Security" data-search="how ai cameras turn video into alerts: a guide for shop owners what happens between a camera seeing something and your phone buzzing, in plain english, and what to ask before you buy an ai camera for your shop. security">
               <div class="post-cover"><img src="/assets/images/blog/cover-ai-camera-alerts-640.webp?v=a492e9f368" width="640" height="360" alt="A CCTV control room wall full of live camera feeds" loading="lazy" /></div>
               <div class="post-card-body">
-                <span class="tag tag-accent">Security</span>
+                <span class="tag">Security</span>
                 <h3><a class="stretched" href="/blog/how-ai-cameras-turn-video-into-alerts">How AI cameras turn video into alerts: a guide for shop owners</a></h3>
                 <p>What happens between a camera seeing something and your phone buzzing, in plain English, and what to ask before you buy an AI camera for your shop.</p>
                 <div class="post-meta"><span><time datetime="2026-10-25T12:00:00+05:00">25 October 2026</time></span><span>4 min read</span></div>
@@ -380,18 +395,17 @@
             </article>
 <!-- /@latest-posts -->
           </div>
-          <p class="mt-6"><a class="text-link" href="/blog">Read all articles on the blog <svg class="icon" aria-hidden="true"><use href="/assets/images/icons.svg?v=e8166be494#arrow-right"></use></svg></a></p>
         </div>
       </section>
 
       <!-- FAQ -->
       <section class="section" aria-labelledby="faq-title">
-        <div class="container faq-layout">
-          <div class="section-head reveal">
-            <h2 id="faq-title">Questions we <span class="gradient-text">hear often</span></h2>
-            <p>Still unsure? <a href="/contact#contact-form">Ask us directly</a>. We reply to every message.</p>
+        <div class="container faq">
+          <div>
+            <h2 id="faq-title">Questions we hear often</h2>
+            <p class="faq-note">Still unsure? <a href="/contact#contact-form">Ask us directly</a>. We reply to every message.</p>
           </div>
-          <div class="faq-list reveal">
+          <div class="faq-list">
             <details class="faq-item" open>
               <summary>What does PiVisen AI do?<span class="faq-icon" aria-hidden="true"></span></summary>
               <p>We build AI products and software for businesses: computer vision and edge AI, night surveillance systems, cloud AI and deep learning, machine learning, Python back-ends and APIs, and complete AI applications. Our first product is PiLENS, an AI security camera unit.</p>
@@ -416,19 +430,16 @@
         </div>
       </section>
 
-      <!-- CTA -->
-      <section class="section section-tight" aria-labelledby="cta-title">
-        <div class="container">
-          <div class="cta-band reveal">
-            <h2 id="cta-title">Have a camera, a process or an idea that could be <span class="gradient-text">smarter?</span></h2>
-            <p>Tell us what you want to achieve. We will reply with honest next steps, even if the answer is that you don't need AI.</p>
-            <div class="btn-group">
-              <a class="btn btn-primary btn-lg" href="/contact#contact-form">Start a project <svg class="icon" aria-hidden="true"><use href="/assets/images/icons.svg?v=e8166be494#arrow-right"></use></svg></a>
-            </div>
+      <section class="invite" aria-labelledby="cta-title">
+        <div class="hero-media" data-depth="office"><picture class="hero-still"><source media="(max-width: 599px), (max-width: 1100px) and (orientation: portrait)" srcset="/assets/scene/office-m.webp?v=4bbbc4fbeb" width="900" height="900" /><img src="/assets/scene/office.webp?v=4bbbc4fbeb" width="1600" height="900" alt="3D scene: a bright office with desks, screens and plants" loading="lazy" /></picture></div>
+        <div class="container invite-copy">
+          <h2 id="cta-title">Have a camera, a process or an idea that could be smarter?</h2>
+          <p>Tell us what you want to achieve. We will reply with honest next steps, even if the answer is that you don't need AI.</p>
+          <div class="btn-group">
+            <a class="btn btn-primary btn-lg" href="/contact#contact-form">Start a project <svg class="icon" aria-hidden="true"><use href="/assets/images/icons.svg?v=e8166be494#arrow-right"></use></svg></a>
           </div>
         </div>
       </section>
-      </div>
     </main>
     <!-- @footer -->
 <footer class="site-footer">

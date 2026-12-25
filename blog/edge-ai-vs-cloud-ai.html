@@ -52,12 +52,11 @@
     <link rel="icon" href="/assets/images/favicon-32x32.png" type="image/png" sizes="32x32" />
     <link rel="apple-touch-icon" href="/assets/images/apple-touch-icon.png" />
     <link rel="manifest" href="/site.webmanifest" />
-    <link rel="preload" href="/assets/fonts/fira-sans-600.woff2" as="font" type="font/woff2" crossorigin />
-    <link rel="preload" href="/assets/fonts/fira-sans-400.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/assets/fonts/geist.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="preload" as="image" href="/assets/images/blog/cover-edge-vs-cloud.webp?v=4ab1dac2c9" fetchpriority="high" />
-    <link rel="stylesheet" href="/assets/css/style.css?v=0fb9666394" />
+    <link rel="stylesheet" href="/assets/css/style.css?v=a773193870" />
     <script>document.documentElement.classList.add("js");</script>
-    <script src="/assets/js/main.js?v=2b60b05044" defer></script>
+    <script src="/assets/js/main.js?v=aa250f5886" defer></script>
     <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -173,7 +172,7 @@
                 <li><span aria-current="page">Edge AI vs cloud AI: when to use which</span></li>
               </ol>
             </nav>
-            <a class="tag tag-accent" href="/blog?category=Edge%20AI">Edge AI</a>
+            <a class="tag" href="/blog?category=Edge%20AI">Edge AI</a>
             <h1>Edge AI vs cloud AI: when to use which</h1>
             <p class="lead">Should your AI run on a small device on site or on servers in the cloud? A practical comparison of speed, cost, privacy and upkeep, with a simple guide.</p>
             <div class="post-meta">
@@ -185,11 +184,11 @@
         </header>
         <div class="container">
           <figure class="post-cover-lg">
-            <img src="/assets/images/blog/cover-edge-vs-cloud.webp?v=4ab1dac2c9" srcset="/assets/images/blog/cover-edge-vs-cloud-640.webp?v=890dc40884 640w, /assets/images/blog/cover-edge-vs-cloud.webp?v=4ab1dac2c9 1200w" sizes="(min-width: 1260px) 1200px, 100vw" width="1200" height="675" alt="Server racks lined up in a data centre room" fetchpriority="high" />
+            <img src="/assets/images/blog/cover-edge-vs-cloud.webp?v=4ab1dac2c9" srcset="/assets/images/blog/cover-edge-vs-cloud-640.webp?v=890dc40884 640w, /assets/images/blog/cover-edge-vs-cloud.webp?v=4ab1dac2c9 1200w" sizes="(min-width: 1368px) 1240px, 100vw" width="1200" height="675" alt="Server racks lined up in a data centre room" fetchpriority="high" />
           </figure>
           <div class="post-layout">
             <aside class="post-aside">
-              <nav class="card toc" aria-label="On this page" data-toc>
+              <nav class="toc" aria-label="On this page" data-toc>
                 <h2>On this page</h2>
                 <ol>
                   <li><a href="#what-edge-ai-means">What edge AI means</a></li>
@@ -201,7 +200,7 @@
                   <li><a href="#how-we-approach-it">How we approach it</a></li>
                 </ol>
               </nav>
-              <div class="card share">
+              <div class="share">
                 <h2>Share this article</h2>
                 <div class="share-buttons">
                   <button class="social-btn" type="button" data-copy-link data-url="https://pivisen.com/blog/edge-ai-vs-cloud-ai" aria-label="Copy link to this article"><svg class="icon" aria-hidden="true"><use href="/assets/images/icons.svg?v=e8166be494#link"></use></svg></button>
@@ -270,7 +269,7 @@
 <!-- /@body -->
               </div>
 
-              <section class="card author-box" aria-labelledby="author-heading">
+              <section class="author-box" aria-labelledby="author-heading">
                 <img src="/assets/images/logo-mark.webp" width="64" height="64" alt="" loading="lazy" />
                 <div>
                   <h2 id="author-heading">Written by PiVisen AI Team</h2>
@@ -279,8 +278,7 @@
                 </div>
               </section>
 
-              <section class="cta-band post-cta" aria-labelledby="post-cta-heading">
-                <p class="eyebrow">Work with PiVisen AI</p>
+              <section class="post-cta on-dark" aria-labelledby="post-cta-heading">
                 <h2 id="post-cta-heading">Not sure where your AI should run?</h2>
                 <p>Describe your site, your data and your budget. We will recommend an architecture and explain the trade-offs.</p>
                 <div class="btn-group">
@@ -289,43 +287,42 @@
               </section>
 
               <nav class="prev-next" aria-label="More articles">
-                <a class="card card-link prev" href="/blog/reducing-false-alarms-in-ai-security"><span class="label"><svg class="icon" aria-hidden="true"><use href="/assets/images/icons.svg?v=e8166be494#arrow-left"></use></svg> Previous article</span><span class="title">Why false alarms matter in AI security, and how to reduce them</span></a>
-                <a class="card card-link next" href="/blog/how-ai-cameras-turn-video-into-alerts"><span class="label">Next article <svg class="icon" aria-hidden="true"><use href="/assets/images/icons.svg?v=e8166be494#arrow-right"></use></svg></span><span class="title">How AI cameras turn video into alerts: a guide for shop owners</span></a>
+                <a class="prev" href="/blog/reducing-false-alarms-in-ai-security"><span class="label"><svg class="icon" aria-hidden="true"><use href="/assets/images/icons.svg?v=e8166be494#arrow-left"></use></svg> Previous article</span><span class="title">Why false alarms matter in AI security, and how to reduce them</span></a>
+                <a class="next" href="/blog/how-ai-cameras-turn-video-into-alerts"><span class="label">Next article <svg class="icon" aria-hidden="true"><use href="/assets/images/icons.svg?v=e8166be494#arrow-right"></use></svg></span><span class="title">How AI cameras turn video into alerts: a guide for shop owners</span></a>
               </nav>
             </div>
           </div>
         </div>
       </article>
 
-      <section class="section section-tight" aria-labelledby="related-heading">
+      <section class="section" aria-labelledby="related-heading">
         <div class="container">
-          <div class="section-head">
-            <p class="eyebrow">Keep reading</p>
-            <h2 id="related-heading">Related articles</h2>
+          <div class="head">
+            <h2 id="related-heading">Keep reading</h2>
           </div>
           <div class="post-grid">
-            <article class="card card-link post-card" data-post data-category-name="AI" data-search="vision language models: how cameras are learning to understand words you write one sentence and the camera watches for it. how vision language models work, what they still get wrong, and what to ask before you buy. ai">
+            <article class="post-card" data-post data-category-name="AI" data-search="vision language models: how cameras are learning to understand words you write one sentence and the camera watches for it. how vision language models work, what they still get wrong, and what to ask before you buy. ai">
               <div class="post-cover"><img src="/assets/images/blog/cover-vision-language-models-640.webp?v=9fd6851965" width="640" height="360" alt="A white security camera mounted on a ceiling rail in a dark building" loading="lazy" /></div>
               <div class="post-card-body">
-                <span class="tag tag-accent">AI</span>
+                <span class="tag">AI</span>
                 <h3><a class="stretched" href="/blog/vision-language-models-explained">Vision language models: how cameras are learning to understand words</a></h3>
                 <p>You write one sentence and the camera watches for it. How vision language models work, what they still get wrong, and what to ask before you buy.</p>
                 <div class="post-meta"><span><time datetime="2026-12-25T00:30:00+05:00">25 December 2026</time></span><span>7 min read</span></div>
               </div>
             </article>
-            <article class="card card-link post-card" data-post data-category-name="Company News" data-search="our first steps in fundraising as an early-stage ai start-up what we learned when pivisen ai first started talking about funding: prepare honest numbers, ask early, and listen to the people who reply. company news">
+            <article class="post-card" data-post data-category-name="Company News" data-search="our first steps in fundraising as an early-stage ai start-up what we learned when pivisen ai first started talking about funding: prepare honest numbers, ask early, and listen to the people who reply. company news">
               <div class="post-cover"><img src="/assets/images/blog/cover-fundraising-640.webp?v=e0e2506f47" width="640" height="360" alt="An empty meeting room with a long table and chairs" loading="lazy" /></div>
               <div class="post-card-body">
-                <span class="tag tag-accent">Company News</span>
+                <span class="tag">Company News</span>
                 <h3><a class="stretched" href="/blog/first-steps-in-fundraising">Our first steps in fundraising as an early-stage AI start-up</a></h3>
                 <p>What we learned when PiVisen AI first started talking about funding: prepare honest numbers, ask early, and listen to the people who reply.</p>
                 <div class="post-meta"><span><time datetime="2026-12-09T22:00:00+05:00">9 December 2026</time></span><span>3 min read</span></div>
               </div>
             </article>
-            <article class="card card-link post-card" data-post data-category-name="Security" data-search="how ai cameras turn video into alerts: a guide for shop owners what happens between a camera seeing something and your phone buzzing, in plain english, and what to ask before you buy an ai camera for your shop. security">
+            <article class="post-card" data-post data-category-name="Security" data-search="how ai cameras turn video into alerts: a guide for shop owners what happens between a camera seeing something and your phone buzzing, in plain english, and what to ask before you buy an ai camera for your shop. security">
               <div class="post-cover"><img src="/assets/images/blog/cover-ai-camera-alerts-640.webp?v=a492e9f368" width="640" height="360" alt="A CCTV control room wall full of live camera feeds" loading="lazy" /></div>
               <div class="post-card-body">
-                <span class="tag tag-accent">Security</span>
+                <span class="tag">Security</span>
                 <h3><a class="stretched" href="/blog/how-ai-cameras-turn-video-into-alerts">How AI cameras turn video into alerts: a guide for shop owners</a></h3>
                 <p>What happens between a camera seeing something and your phone buzzing, in plain English, and what to ask before you buy an AI camera for your shop.</p>
                 <div class="post-meta"><span><time datetime="2026-10-25T12:00:00+05:00">25 October 2026</time></span><span>4 min read</span></div>

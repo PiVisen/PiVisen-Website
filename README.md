@@ -14,11 +14,12 @@ Plain HTML, CSS and JavaScript. No framework and no build step: Vercel publishes
 | `blog/_template.html` | Copy this to start a new article (it is not published) |
 | `privacy.html` | Privacy notice (`/privacy`), linked from the footer and the contact form |
 | `404.html` | "Page not found" page |
-| `assets/css/style.css` | All styles, in 18 numbered sections listed at the top of the file. Colours, fonts and spacing are variables in section 2 |
-| `assets/js/main.js` | Menu, back-to-top button, scroll reveal, contact form, blog search, 3D tilt, video button (numbered sections) |
-| `assets/js/town.js` | The living 3D town behind the first screen of every page (own WebGL 2 engine, no library) |
-| `assets/js/home.js` | The sentence and place buttons of the home page story |
-| `assets/town/v1/` | The town, its baked day and night light, and the people (made in Blender, see `tools/3d/README.md`) |
+| `assets/css/style.css` | All styles, in 19 numbered sections listed at the top of the file. Colours, fonts and spacing are variables in section 2 |
+| `assets/js/main.js` | Menu, back-to-top button, scroll reveal, contact form, blog search, video button (numbered sections) |
+| `assets/js/flight.js` | The 3D engine: turns a picture and its distances back into a place you can move through (own WebGL 2 code, no library) |
+| `assets/js/home.js` | The walk on the home page: street, shop, camera, lens, PiLENS box, rules, places |
+| `assets/js/photo3d.js` | The 3D pictures on all other pages, and the PiLENS box you can turn |
+| `assets/scene/` | The 3D pictures, made by us in Blender. `scene.json` holds the camera of every picture, `card/` the small ones, `film/` the walking people |
 | `assets/images/` | Images (WebP), icons (`icons.svg`), logo and favicons |
 | `assets/video/` | The pitch video on the PiLENS page and its captions |
 | `tools/partials/` | The shared header, footer and blog-post layout |
@@ -41,17 +42,19 @@ Plain HTML, CSS and JavaScript. No framework and no build step: Vercel publishes
 **Honesty rule:** only publish numbers, clients and results we can prove. See `CHANGES.md`.
 
 **Common edits on the home page (`index.html`):**
-- *The story*: five chapters (`<section class="chapter" data-chapter="...">`), each with its own camera view in `VIEWS` in `assets/js/town.js`.
-- *The sentences*: the three `.ask` buttons in the `rule` chapter. Each one plays a scene in the town, so change the words only if the scene still fits.
-- *The places*: the six `.place` buttons in the `day` chapter. Each one flies to a building.
+- *The walk*: six parts (`<section class="shot" data-shot="...">`). Change the words freely; keep them short, so the picture stays visible.
+- *The sentences*: the three `.ask` buttons in the `rule` part. Each one plays its own scene (`RULES` at the top of `assets/js/home.js`), so change the words only if the scene still fits.
+- *The places*: the six `.place` buttons in the `places` part. Each one shows a place (`PLACES` in `home.js`).
 - *Core values*: the "Our core values" section. Keep it in step with the values on `about.html`.
 - *FAQ*: each question is a `<details class="faq-item">`. If you change a question, update the matching entry in the `FAQPage` JSON-LD at the top of the file.
 
-**The 3D town:** every page shows a still picture first (`assets/images/town/`). The moving town loads after the page is ready, and stays off for visitors who prefer reduced motion or save data, and on computers without WebGL 2. Visitors can pause it with the round button. If you change files in `assets/town/v1/`, put them in a new folder (`v2`) and change the path at the top of `town.js`, because browsers keep these files for a year. Add `#3d` to an address to start the town at once while testing.
+**The 3D pictures:** each one was built and photographed in Blender by us; the people in them are 3D figures, not real persons. A picture consists of `name.webp` (what you see), `name.z` (how far away every point is) and an entry in `scene.json` (where the camera stood). Phones get the square versions `name-m.webp` and `name-m.z`. These parts belong together, so never replace only one of them. The Blender files and the scripts that make these parts are in the company's project folder, not in this repository.
 
-**Tilt:** any element with `data-tilt` leans towards the mouse; this is switched off for visitors who prefer reduced motion.
+**Who sees the moving version:** visitors with a current browser. Everybody else gets the same pictures without movement: people who prefer reduced motion or save data, browsers without WebGL 2, and pages without JavaScript. Every film has a pause button.
 
-**Colours and fonts:** change the variables at the top of `assets/css/style.css` (for example `--accent`). Everything else follows.
+**Use a 3D picture on a page:** `<div class="pic" data-depth="card/vision"><img src="/assets/scene/card/vision.webp" width="960" height="720" alt="..." loading="lazy" /></div>`. The names are in `assets/scene/card/cards.json`.
+
+**Colours and fonts:** change the variables at the top of `assets/css/style.css` (for example `--green`). Everything else follows.
 
 **Contact form:** it sends through EmailJS (service `service_ll6ox79`, template `template_bc0wtu9`). The settings are at the top of section 4 in `assets/js/main.js`. Each message includes these template variables: `from_name`, `from_email`, `subject`, `message` (and the same values as `user_name`, `user_email`, `project_type`, `project_details`, plus `company` and `reply_to`).
 

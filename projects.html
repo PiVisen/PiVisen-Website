@@ -16,7 +16,7 @@
     <meta property="og:image" content="https://pivisen.com/assets/images/pivisen-share.jpg" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
-    <meta property="og:image:alt" content="PiVisen AI: cameras record, PiLENS understands. A small AI security box with a green light ring" />
+    <meta property="og:image:alt" content="PiVisen AI: we give cameras a brain. People walk past a lit shop in the evening, a security camera above them" />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content="PiLENS: the AI security camera that checks before it alerts" />
     <meta name="twitter:description" content="Real-time theft and violence detection on a Raspberry Pi 5. A second AI check confirms each alert. No GPU, and video stays on site." />
@@ -25,12 +25,12 @@
     <link rel="icon" href="/assets/images/favicon-32x32.png" type="image/png" sizes="32x32" />
     <link rel="apple-touch-icon" href="/assets/images/apple-touch-icon.png" />
     <link rel="manifest" href="/site.webmanifest" />
-    <link rel="preload" href="/assets/fonts/fira-sans-600.woff2" as="font" type="font/woff2" crossorigin />
-    <link rel="preload" href="/assets/fonts/fira-sans-400.woff2" as="font" type="font/woff2" crossorigin />
-    <link rel="stylesheet" href="/assets/css/style.css?v=0fb9666394" />
+    <link rel="preload" href="/assets/fonts/geist.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="/assets/css/style.css?v=a773193870" />
     <script>document.documentElement.classList.add("js");</script>
-    <script src="/assets/js/main.js?v=2b60b05044" defer></script>
-    <script src="/assets/js/town.js?v=56245f02ac" defer></script>
+    <script src="/assets/js/main.js?v=aa250f5886" defer></script>
+    <script src="/assets/js/flight.js?v=ee313b88a9" defer></script>
+    <script src="/assets/js/photo3d.js?v=90bf880049" defer></script>
     <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
     <script type="application/ld+json">
 {
@@ -47,7 +47,7 @@
       "@type": "VideoObject",
       "name": "PiVisen AI: Every camera, a guardian",
       "description": "Huzaifa Asad, founder of PiVisen AI, explains PiLENS and the AI agent the team is building: you write a rule in one sentence and it watches your cameras for you.",
-      "thumbnailUrl": "https://pivisen.com/assets/images/pitch-video-poster.webp",
+      "thumbnailUrl": "https://pivisen.com/assets/images/pitch-video-poster.webp?v=a864138874",
       "uploadDate": "2026-12-25T00:30:00+05:00",
       "duration": "PT1M17S",
       "contentUrl": "https://pivisen.com/assets/video/pivisen-pitch.mp4",
@@ -58,7 +58,7 @@
 }
     </script>
   </head>
-  <body class="has-town" data-page="projects">
+  <body class="has-hero" data-page="projects" data-v="4bbbc4fbeb">
     <!-- @header -->
 <a class="skip-link" href="#main">Skip to content</a>
 <header class="site-header" data-header>
@@ -88,123 +88,142 @@
 </header>
 <!-- /@header -->
     <main id="main">
-      <section class="town town--page" data-town data-chapter="box" data-light="night" aria-labelledby="page-title">
-        <div class="town-stage">
-          <img class="town-still" src="/assets/images/town/pilens.webp?v=e267d39b76" width="1600" height="900" alt="3D illustration: the PiLENS box, a small dark unit with a round green lens, on the counter of a shop at night" fetchpriority="high" />
-          <canvas aria-hidden="true"></canvas>
-          <div class="town-labels" aria-hidden="true"></div>
-          <div class="town-tools">
-            <button class="btn btn-sm" type="button" data-town-start hidden>Start the 3D town</button>
-            <button class="town-pause" type="button" data-town-pause aria-pressed="false" aria-label="Pause the 3D town" hidden></button>
+      <section class="hero hero--box" aria-labelledby="page-title">
+        <div class="hero-media" data-depth="studio"><picture class="hero-still"><source media="(max-width: 599px), (max-width: 1100px) and (orientation: portrait)" srcset="/assets/scene/studio-m.webp?v=4bbbc4fbeb" width="900" height="900" /><img src="/assets/scene/studio.webp?v=4bbbc4fbeb" width="1600" height="900" alt="3D picture: the PiLENS box, a small dark unit with a round green lens, in a dark studio" fetchpriority="high" /></picture></div>
+        <div class="container hero-copy">
+          <nav class="breadcrumbs" aria-label="Breadcrumb"><ol><li><a href="/">Home</a></li><li><span aria-current="page">Products: PiLENS</span></li></ol></nav>
+          <h1 id="page-title">PiLENS: the AI security camera that checks before it alerts</h1>
+          <p class="lead">PiLENS watches your camera on a small, low-cost device (Raspberry Pi 5). It detects theft and violent incidents in real time and alerts you, but only after a second AI check has confirmed the event. It needs no GPU, and your video never has to leave your premises.</p>
+          <div class="btn-group">
+            <a class="btn btn-primary btn-lg" href="/contact?topic=pilens#contact-form">Talk to us about PiLENS <svg class="icon" aria-hidden="true"><use href="/assets/images/icons.svg?v=e8166be494#arrow-right"></use></svg></a>
+            <a class="btn btn-ghost btn-lg" href="#demo">Request a demo</a>
           </div>
+          <p class="hero-note">3D design of the PiLENS box.</p>
         </div>
-        <div class="town-words">
-          <div class="container">
-            <div class="chapter-copy">
-              <nav class="breadcrumbs" aria-label="Breadcrumb">
-                <ol><li><a href="/">Home</a></li><li><span aria-current="page">Products: PiLENS</span></li></ol>
-              </nav>
-              <h1 id="page-title">PiLENS: the AI security camera that <span class="gradient-text">checks before it alerts</span></h1>
-              <p class="lead">PiLENS watches your camera on a small, low-cost device (Raspberry Pi 5). It detects theft and violent incidents in real time and alerts you, but only after a second AI check has confirmed the event. It needs no GPU, and your video never has to leave your premises.</p>
-              <div class="btn-group">
-                <a class="btn btn-primary btn-lg" href="/contact?topic=pilens#contact-form">Talk to us about PiLENS <svg class="icon" aria-hidden="true"><use href="/assets/images/icons.svg?v=e8166be494#arrow-right"></use></svg></a>
-              </div>
-            </div>
+      </section>
+
+      <section class="section is-night section--join" aria-labelledby="turn-title">
+        <div class="container">
+          <div class="head reveal">
+            <h2 id="turn-title">One small box beside your camera</h2>
+            <p>Drag it to look at it from every side.</p>
+          </div>
+          <div class="turn" data-turn="orb" data-count="15">
+            <img src="/assets/scene/orb07.webp?v=4bbbc4fbeb" width="1280" height="720" alt="3D picture: the PiLENS box from the front" loading="lazy" />
+            <label class="visually-hidden" for="turn-range">Turn the PiLENS box</label>
+            <input class="turn-range" id="turn-range" type="range" min="0" max="100" value="50" hidden />
+            <p class="turn-hint" aria-hidden="true">Drag to turn</p>
+          </div>
+          <p class="pic-note">3D design of the PiLENS box.</p>
+        </div>
+      </section>
+
+      <section class="section" aria-labelledby="what-title">
+        <div class="container">
+          <div class="head head--wide reveal">
+            <h2 id="what-title">Fewer false alarms. Faster response. Private by design.</h2>
+          </div>
+          <div class="cols cols-2">
+            <article class="shotcard shotcard--plain">
+              <div class="pic" data-depth="card/lens"><img src="/assets/scene/card/lens.webp?v=4bbbc4fbeb" width="960" height="720" alt="3D picture: the round green lens of the PiLENS box from close by" loading="lazy" /></div>
+              <h3>Detects in real time</h3>
+              <p>Spots theft and violent incidents as they happen, from your camera's live video.</p>
+            </article>
+            <article class="shotcard shotcard--plain">
+              <div class="pic" data-depth="card/face"><img src="/assets/scene/card/face.webp?v=4bbbc4fbeb" width="960" height="720" alt="3D picture: the front of the PiLENS box with its ring of green light" loading="lazy" /></div>
+              <h3>Double-checks every alert</h3>
+              <p>A second AI check reviews each event before you are told, so you get fewer false alarms.</p>
+            </article>
+            <article class="shotcard shotcard--plain">
+              <div class="pic" data-depth="card/board"><img src="/assets/scene/card/board.webp?v=4bbbc4fbeb" width="960" height="720" alt="3D picture: the small computer board inside the PiLENS box" loading="lazy" /></div>
+              <h3>No GPU needed</h3>
+              <p>Runs on a Raspberry Pi 5 CPU. No expensive graphics card and no server room.</p>
+            </article>
+            <article class="shotcard shotcard--plain">
+              <div class="pic" data-depth="card/counter"><img src="/assets/scene/card/counter.webp?v=4bbbc4fbeb" width="960" height="720" alt="3D scene: the PiLENS box on the counter of a shop" loading="lazy" /></div>
+              <h3>Video stays on site</h3>
+              <p>All processing happens on the device at your premises. Your footage does not go to the cloud.</p>
+            </article>
           </div>
         </div>
       </section>
 
-      <div class="sheet">
-      <section class="section section-tight" aria-labelledby="what-title">
+      <section class="section is-mist" aria-labelledby="how-title">
         <div class="container">
-          <div class="section-head reveal">
-            <h2 id="what-title">Fewer false alarms. Faster response. <span class="gradient-text">Private by design.</span></h2>
+          <div class="head reveal">
+            <h2 id="how-title">Three simple steps</h2>
           </div>
-          <div class="grid grid-4 reveal-stagger">
-            <div class="card">
-              <span class="i3d i3d-eye" aria-hidden="true"></span>
-              <h3>Detects in real time</h3>
-              <p>Spots theft and violent incidents as they happen, from your camera's live video.</p>
-            </div>
-            <div class="card">
-              <span class="i3d i3d-shield" aria-hidden="true"></span>
-              <h3>Double-checks every alert</h3>
-              <p>A second AI check reviews each event before you are told, so you get fewer false alarms.</p>
-            </div>
-            <div class="card">
-              <span class="i3d i3d-chip" aria-hidden="true"></span>
-              <h3>No GPU needed</h3>
-              <p>Runs on a Raspberry Pi 5 CPU. No expensive graphics card and no server room.</p>
-            </div>
-            <div class="card">
-              <span class="i3d i3d-lock" aria-hidden="true"></span>
-              <h3>Video stays on site</h3>
-              <p>All processing happens on the device at your premises. Your footage does not go to the cloud.</p>
-            </div>
-          </div>
+          <ol class="steps steps--plain cols cols-3 reveal-stagger">
+            <li class="step"><h3>Watch</h3><p>Your camera streams video to the PiLENS unit on site. PiLENS looks at the video in short clips, continuously.</p></li>
+            <li class="step"><h3>Detect and double-check</h3><p>On-device AI looks for signs of theft or violence in each clip. When it finds one, a second AI check reviews the event to rule out a false alarm.</p></li>
+            <li class="step"><h3>Alert</h3><p>Only confirmed events reach you, so you can act quickly and spend less time on false alarms.</p></li>
+          </ol>
         </div>
       </section>
 
       <section class="section" aria-labelledby="who-title">
         <div class="container">
-          <div class="section-head reveal">
-            <h2 id="who-title">Built for places that can't afford to <span class="gradient-text">miss a moment</span></h2>
+          <div class="head reveal">
+            <h2 id="who-title">Built for places that can't afford to miss a moment</h2>
             <p>PiLENS is designed for small and medium sites where nobody has time to watch screens all day.</p>
           </div>
-          <div class="audience reveal-stagger">
-            <div class="card"><span class="i3d i3d-store" aria-hidden="true"></span><h3>Shops</h3><p>Get alerted to theft on the shop floor while you serve customers.</p></div>
-            <div class="card"><span class="i3d i3d-pharmacy" aria-hidden="true"></span><h3>Pharmacies</h3><p>Keep an eye on high-value stock and on the safety of staff at the counter.</p></div>
-            <div class="card"><span class="i3d i3d-office" aria-hidden="true"></span><h3>Offices</h3><p>Know when something goes wrong at reception, in corridors or after hours.</p></div>
-            <div class="card"><span class="i3d i3d-home" aria-hidden="true"></span><h3>Homes</h3><p>Real-time alerts for your family, with video that stays inside your home.</p></div>
+          <div class="cols cols-4">
+            <article class="shotcard shotcard--plain">
+              <div class="pic pic--tall" data-depth="card/shops"><img src="/assets/scene/card/shops.webp?v=4bbbc4fbeb" width="880" height="1100" alt="3D scene: the front of a general store in the evening" loading="lazy" /></div>
+              <h3>Shops</h3>
+              <p>Get alerted to theft on the shop floor while you serve customers.</p>
+            </article>
+            <article class="shotcard shotcard--plain">
+              <div class="pic pic--tall" data-depth="card/pharmacies"><img src="/assets/scene/card/pharmacies.webp?v=4bbbc4fbeb" width="880" height="1100" alt="3D scene: a pharmacist and a customer at the counter" loading="lazy" /></div>
+              <h3>Pharmacies</h3>
+              <p>Keep an eye on high-value stock and on the safety of staff at the counter.</p>
+            </article>
+            <article class="shotcard shotcard--plain">
+              <div class="pic pic--tall" data-depth="card/offices"><img src="/assets/scene/card/offices.webp?v=4bbbc4fbeb" width="880" height="1100" alt="3D scene: desks and screens in an office" loading="lazy" /></div>
+              <h3>Offices</h3>
+              <p>Know when something goes wrong at reception, in corridors or after hours.</p>
+            </article>
+            <article class="shotcard shotcard--plain">
+              <div class="pic pic--tall" data-depth="card/homes"><img src="/assets/scene/card/homes.webp?v=4bbbc4fbeb" width="880" height="1100" alt="3D scene: a living room with a sofa and a lamp" loading="lazy" /></div>
+              <h3>Homes</h3>
+              <p>Real-time alerts for your family, with video that stays inside your home.</p>
+            </article>
           </div>
         </div>
       </section>
 
-      <section class="section section-alt" aria-labelledby="how-title">
+      <section class="section is-night" aria-labelledby="numbers-title">
         <div class="container">
-          <div class="section-head reveal">
-            <h2 id="how-title">Three <span class="gradient-text">simple steps</span></h2>
+          <div class="head reveal">
+            <h2 id="numbers-title">The numbers behind PiLENS</h2>
           </div>
-          <ol class="steps steps--plain reveal-stagger" role="list">
-            <li class="card step"><h3>Watch</h3><p>Your camera streams video to the PiLENS unit on site. PiLENS looks at the video in short clips, continuously.</p></li>
-            <li class="card step"><h3>Detect and double-check</h3><p>On-device AI looks for signs of theft or violence in each clip. When it finds one, a second AI check reviews the event to rule out a false alarm.</p></li>
-            <li class="card step"><h3>Alert</h3><p>Only confirmed events reach you, so you can act quickly and spend less time on false alarms.</p></li>
-          </ol>
-        </div>
-      </section>
-
-      <section class="section" aria-labelledby="numbers-title">
-        <div class="container">
-          <div class="section-head reveal">
-            <h2 id="numbers-title">The numbers <span class="gradient-text">behind PiLENS</span></h2>
-          </div>
-          <div class="facts facts-lg reveal-stagger">
-            <p class="fact"><span class="i3d i3d-zap" aria-hidden="true"></span><span>Checks each 2.4-second video clip in about 0.14 seconds on a Raspberry Pi 5 CPU.</span></p>
-            <p class="fact"><span class="i3d i3d-clock" aria-hidden="true"></span><span>Ran 2 hours live at 30 frames per second without dropping a frame.</span></p>
-            <p class="fact"><span class="i3d i3d-shield" aria-hidden="true"></span><span>A second AI check cut false alerts on normal test videos from 16.4% to 3.6%.</span></p>
-          </div>
+          <ul class="numbers">
+            <li><b>0.14 s</b>About 0.14 seconds to check each 2.4-second video clip on a Raspberry Pi 5 CPU.</li>
+            <li><b>2 hours</b>Ran 2 hours live at 30 frames per second without dropping a frame.</li>
+            <li><b>16.4% to 3.6%</b>A second AI check cut false alerts on normal test videos from 16.4% to 3.6%.</li>
+          </ul>
         </div>
       </section>
 
       <section class="section" id="next" aria-labelledby="next-title">
         <div class="container">
-          <div class="section-head reveal">
-            <h2 id="next-title">We are building an AI agent that <span class="gradient-text">follows your instructions</span></h2>
+          <div class="head reveal">
+            <h2 id="next-title">We are building an AI agent that follows your instructions</h2>
             <p>You write one sentence, such as "Tell me if someone enters the store room after ten at night." The agent watches, checks, and then alerts you.</p>
           </div>
-          <div class="video-split">
-            <figure class="video-card">
-              <div class="video-frame">
-                <video controls preload="none" playsinline width="1920" height="1080" poster="/assets/images/pitch-video-poster.webp" aria-label="PiVisen AI pitch video, 1 minute 17 seconds">
-                  <source src="/assets/video/pivisen-pitch.mp4" type="video/mp4" />
-                  <track kind="captions" src="/assets/video/pivisen-pitch.en.vtt" srclang="en" label="English" />
-                  <a href="/assets/video/pivisen-pitch.mp4">Watch the video</a>
-                </video>
-                <button class="video-play" type="button" aria-label="Play the video" data-video-play hidden></button>
-              </div>
-              <figcaption>Our founder, Huzaifa Asad, on what we have built and what comes next. The box and the rooms in the video are 3D illustrations.</figcaption>
+          <div class="split">
+            <figure>
+              <div class="film">
+            <video controls preload="none" playsinline width="1920" height="1080" poster="/assets/images/pitch-video-poster.webp?v=a864138874" aria-label="PiVisen AI pitch video, 1 minute 17 seconds">
+              <source src="/assets/video/pivisen-pitch.mp4" type="video/mp4" />
+              <track kind="captions" src="/assets/video/pivisen-pitch.en.vtt" srclang="en" label="English" />
+              <a href="/assets/video/pivisen-pitch.mp4">Watch the video</a>
+            </video>
+            <button class="video-play" type="button" aria-label="Play the video" data-video-play hidden></button>
+          </div>
+              <figcaption class="pic-note">Our founder, Huzaifa Asad, on what we have built and what comes next. The box and the rooms in the video are 3D illustrations.</figcaption>
             </figure>
-            <div class="card reveal">
+            <div>
               <h3>Six kinds of rules it handles in our tests</h3>
               <ul class="check-list">
                 <li><svg class="icon" aria-hidden="true"><use href="/assets/images/icons.svg?v=e8166be494#check"></use></svg>Someone in a restricted area</li>
@@ -220,13 +239,13 @@
         </div>
       </section>
 
-      <section class="section section-alt" id="demo" aria-labelledby="demo-title">
-        <div class="container">
-          <div class="section-head reveal">
-            <h2 id="demo-title">See PiLENS <span class="gradient-text">at your site</span></h2>
-            <p>Tell us a little about the place you want to protect. We will contact you to arrange a demo.</p>
+      <section class="section is-mist" id="demo" aria-labelledby="demo-title">
+        <div class="container contact">
+          <div class="contact-side">
+            <h2 id="demo-title">See PiLENS at your site</h2>
+            <p class="lead side-lead">Tell us a little about the place you want to protect. We will contact you to arrange a demo.</p>
           </div>
-          <form class="card form-card demo-form" id="demo-form" novalidate aria-labelledby="demo-title">
+          <form class="form" id="demo-form" novalidate aria-labelledby="demo-title">
             <p>Fields marked optional can be left empty.</p>
             <div class="form-grid">
               <div class="field">
@@ -287,19 +306,17 @@
         </div>
       </section>
 
-      <section class="section section-tight" aria-labelledby="cta-title">
-        <div class="container">
-          <div class="cta-band reveal">
-            <h2 id="cta-title">Want PiLENS watching <span class="gradient-text">your site?</span></h2>
-            <p>Tell us about your premises and your cameras. We'll tell you honestly whether PiLENS is a good fit today.</p>
-            <div class="btn-group">
-              <a class="btn btn-primary btn-lg" href="/contact?topic=pilens#contact-form">Talk to us <svg class="icon" aria-hidden="true"><use href="/assets/images/icons.svg?v=e8166be494#arrow-right"></use></svg></a>
-            </div>
-            <p class="status-note">PiLENS is in active development. Availability depends on your site.</p>
+      <section class="invite" aria-labelledby="cta-title">
+        <div class="hero-media" data-depth="home"><picture class="hero-still"><source media="(max-width: 599px), (max-width: 1100px) and (orientation: portrait)" srcset="/assets/scene/home-m.webp?v=4bbbc4fbeb" width="900" height="900" /><img src="/assets/scene/home.webp?v=4bbbc4fbeb" width="1600" height="900" alt="3D scene: a living room in the evening, with a sofa and a warm lamp" loading="lazy" /></picture></div>
+        <div class="container invite-copy">
+          <h2 id="cta-title">Want PiLENS watching your site?</h2>
+          <p>Tell us about your premises and your cameras. We'll tell you honestly whether PiLENS is a good fit today.</p>
+          <div class="btn-group">
+            <a class="btn btn-primary btn-lg" href="/contact?topic=pilens#contact-form">Talk to us <svg class="icon" aria-hidden="true"><use href="/assets/images/icons.svg?v=e8166be494#arrow-right"></use></svg></a>
           </div>
+          <p class="status-note">PiLENS is in active development. Availability depends on your site.</p>
         </div>
       </section>
-      </div>
     </main>
     <!-- @footer -->
 <footer class="site-footer">

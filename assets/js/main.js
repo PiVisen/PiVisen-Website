@@ -3,9 +3,10 @@
    ---------------------------------------------------------------------
    1. Header, mobile menu & back-to-top   5. Blog index: search & categories
    2. Scroll reveal                       6. Blog post: contents, share
-   3. Footer year                         7. 3D icons, cards and the film
-   4. Contact form (EmailJS)              8. Video: big play button
-   The 3D town lives in town.js, its buttons on the home page in home.js.
+   3. Footer year                         7. Video: big play button
+   4. Forms (contact, PiLENS demo)
+   The 3D pictures live in flight.js (engine), home.js (the walk on the
+   home page) and photo3d.js (pictures on the other pages).
    ===================================================================== */
 (function () {
   "use strict";
@@ -17,36 +18,37 @@
   var toggle = document.querySelector(".nav-toggle");
   var nav = document.getElementById("site-nav");
 
-  // Over the 3D town the header is clear and its text follows the light of the town
-  var town = document.querySelector("[data-town]");
+  // Over the walk of the home page and the picture of a page hero the header is clear
+  var walk = document.querySelector("[data-flight]");
+  var over = walk || document.querySelector(".hero");
   function onScroll() {
     if (!header) return;
-    var over = town && town.getBoundingClientRect().bottom > header.offsetHeight + 30;
-    var light = town && (town.dataset.tone ? town.dataset.tone === "light" : town.dataset.light === "day");
-    header.classList.toggle("is-scrolled", town ? !over : window.scrollY > 8);
-    header.classList.toggle("is-dark", Boolean(over && !light));
+    header.classList.toggle("is-dark", Boolean(over && over.getBoundingClientRect().bottom > header.offsetHeight));
+    header.classList.add("is-ready");
+    leaving.forEach(melt);
   }
-  if (town) town.addEventListener("town:tone", onScroll);
+  // Words that leave upwards melt away before they reach the clear header, so they never lie over the menu
+  var leaving = Array.prototype.slice.call(document.querySelectorAll(".hero-copy, .shot-copy > .container"));
+  function melt(el) {
+    var moved = -el.parentNode.getBoundingClientRect().top, box = el.getBoundingClientRect(), line = header.offsetHeight - box.top;
+    var on = moved > 0 && line > -56 && box.bottom > 0;
+    if (on) { el.style.setProperty("--veil", line.toFixed(1) + "px"); el.style.setProperty("--melt", Math.min(56, moved).toFixed(1) + "px"); }
+    el.classList.toggle("is-leaving", on);
+  }
   // Back-to-top button: shows after 300px and fills its ring as you scroll
   var topBtn = document.querySelector("[data-scroll-top]");
   var ring = topBtn && topBtn.querySelector(".ring-progress");
   var pctLabel = topBtn && topBtn.querySelector(".scroll-pct");
   if (topBtn) {
-    topBtn.addEventListener("click", function () {
-      topBtn.classList.remove("is-clicked");
-      void topBtn.offsetWidth; // restart the highlight pulse
-      topBtn.classList.add("is-clicked");
-      window.scrollTo({ top: 0, behavior: reduceMotion ? "auto" : "smooth" });
-    });
-    topBtn.addEventListener("animationend", function () { topBtn.classList.remove("is-clicked"); });
+    topBtn.addEventListener("click", function () { window.scrollTo({ top: 0, behavior: reduceMotion ? "auto" : "smooth" }); });
   }
   var ticking = false;
   function updateTopBtn() {
     ticking = false;
     var max = document.documentElement.scrollHeight - window.innerHeight;
     var progress = max > 0 ? Math.min(1, window.scrollY / max) : 0;
-    // on pages with the 3D town the button waits until the town is almost gone
-    topBtn.classList.toggle("show", window.scrollY > 300 && (!town || town.getBoundingClientRect().bottom < window.innerHeight * 0.7));
+    // on the home page the button waits until the walk is almost gone
+    topBtn.classList.toggle("show", window.scrollY > 300 && (!walk || walk.getBoundingClientRect().bottom < window.innerHeight * 0.7));
     if (ring) ring.style.strokeDashoffset = String(100 - progress * 100);
     if (pctLabel) pctLabel.textContent = Math.round(progress * 100) + "%";
   }
@@ -448,70 +450,7 @@
     });
   }
 
-  /* 7. 3D ICONS, CARDS AND THE FILM ----------------------------------- */
-  if (!reduceMotion) {
-    var clamp = function (x, a, b) { return Math.max(a, Math.min(b, x)); };
-    // Icons: 11 pictures of one turn. The one that fits the place on the screen is shown.
-    var turns = Array.prototype.map.call(document.querySelectorAll(".i3d"), function (el) { return { el: el, now: 5, want: 5, shown: 5, near: false, held: false }; });
-    var frame = 0;
-    var turn = function () {
-      frame = 0;
-      var busy = false;
-      turns.forEach(function (t) {
-        if (!t.near) return;
-        t.now += (t.want - t.now) * 0.16;
-        if (Math.abs(t.want - t.now) > 0.03) busy = true;
-        var pic = Math.round(t.now);
-        if (pic !== t.shown) { t.shown = pic; t.el.style.backgroundPositionX = pic * 10 + "%"; }
-      });
-      if (busy) frame = requestAnimationFrame(turn);
-    };
-    var aim = function () {
-      turns.forEach(function (t) {
-        if (!t.near || t.held) return;
-        var r = t.el.getBoundingClientRect();
-        t.want = clamp((r.top + r.height / 2) / window.innerHeight, 0, 1) * 10;
-      });
-      films.forEach(function (f) {
-        var r = f.parentNode.getBoundingClientRect();
-        f.style.setProperty("--stand", ((1 - clamp((window.innerHeight - r.top) / (window.innerHeight * 0.8), 0, 1)) * 30).toFixed(1) + "deg");
-      });
-      if (!frame) frame = requestAnimationFrame(turn);
-    };
-    var films = Array.prototype.slice.call(document.querySelectorAll(".video-frame"));
-    if ("IntersectionObserver" in window) {
-      var seen = new IntersectionObserver(function (entries) {
-        entries.forEach(function (e) { turns.forEach(function (t) { if (t.el === e.target) t.near = e.isIntersecting; }); });
-        aim();
-      }, { rootMargin: "80px" });
-      turns.forEach(function (t) { seen.observe(t.el); });
-    }
-    window.addEventListener("scroll", aim, { passive: true });
-    window.addEventListener("resize", aim);
-    aim();
-
-    // Cards lean towards the pointer, and their icon looks at it
-    if (window.matchMedia("(hover: hover)").matches) {
-      document.querySelectorAll(".card:not(.form-card):not(.toc):not(.share), .team-card").forEach(function (card) {
-        var icon = turns.filter(function (t) { return card.contains(t.el); })[0];
-        card.addEventListener("pointermove", function (e) {
-          var r = card.getBoundingClientRect(), x = clamp((e.clientX - r.left) / r.width, 0, 1), y = clamp((e.clientY - r.top) / r.height, 0, 1), k = Math.min(9, 2900 / r.width);
-          card.classList.add("is-tilting");
-          card.style.setProperty("--ry", ((x - 0.5) * 2 * k).toFixed(2) + "deg");
-          card.style.setProperty("--rx", ((0.5 - y) * 1.6 * k).toFixed(2) + "deg");
-          if (icon) { icon.held = true; icon.want = x * 10; if (!frame) frame = requestAnimationFrame(turn); }
-        }, { passive: true });
-        card.addEventListener("pointerleave", function () {
-          card.classList.remove("is-tilting");
-          card.style.setProperty("--ry", "0deg");
-          card.style.setProperty("--rx", "0deg");
-          if (icon) { icon.held = false; aim(); }
-        });
-      });
-    }
-  }
-
-  /* 8. VIDEO: big play button on the picture ------------------------- */
+  /* 7. VIDEO: big play button on the picture ------------------------- */
   document.querySelectorAll("[data-video-play]").forEach(function (btn) {
     var clip = btn.parentNode.querySelector("video");
     btn.hidden = false; // without this script, the browser's own controls are enough
