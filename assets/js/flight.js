@@ -165,12 +165,13 @@
 
   /* THE SCENE ----------------------------------------------------------- */
   // A graphics card that needs too long for one picture would hold up the whole page, the scrolling too. It is asked once, before the first 3D
-  // picture is shown; the answer is kept until the website changes. ?slow and ?fast in the address choose by hand, ?check shows what was found
-  var KEY = "pv-pictures", mark = (document.body && document.body.dataset.v) || "1"; PV.found = {};
-  PV.slow = function (yes) {
-    if (yes === undefined) { if (/[?&]slow/.test(location.search)) return true; if (/[?&]fast/.test(location.search)) return false; try { return localStorage.getItem(KEY) === "still " + mark; } catch (e) { return false; } }
-    PV.found.slow = yes; try { if (yes) localStorage.setItem(KEY, "still " + mark); else localStorage.removeItem(KEY); } catch (e) { /* private window */ } return yes;
-  };
+  // picture is shown; the answer is kept until the website changes. 0: the full live 3D. 1: the light live 3D (one point for one point of a
+  // Full HD screen, edges drawn once). 2: no live 3D; the walk runs as a film (film.js), other pictures stand still.
+  // ?fast, ?light and ?slow in the address choose by hand, ?check shows what was found
+  var KEY = "pv-pictures", mark = (document.body && document.body.dataset.v) || "1", hand = /[?&](fast|light|slow)/.exec(location.search), level = 0; PV.found = {};
+  try { level = hand ? { fast: 0, light: 1, slow: 2 }[hand[1]] : Number((/^level (\d) (.*)$/.exec(localStorage.getItem(KEY)) || [0, 0, ""]).slice(1).filter(function (x, i, a) { return a[1] === mark; })[0]) || 0; } catch (e) { /* private window */ }
+  PV.level = function (n) { if (n === undefined) return level; level = n; try { if (!hand) localStorage.setItem(KEY, "level " + n + " " + mark); } catch (e) { /* private window */ } return level; };
+  PV.slow = function () { return level > 1; };
   PV.supported = function () {
     try { return Boolean(window.WebGL2RenderingContext && window.DecompressionStream && window.createImageBitmap); } catch (e) { return false; }
   };
@@ -179,7 +180,7 @@
   function range(a, b) { return [(b + a) / (b - a), 2 * a * b / (b - a)]; }
 
   PV.Scene = function (canvas, opt) {
-    var gl = canvas.getContext("webgl2", opt.context || CONTEXT);
+    var gl = canvas.getContext("webgl2", opt.context || Object.assign({}, CONTEXT, { antialias: level < 1 }));
     if (!gl) throw new Error("no WebGL2");
     // a computer that draws without its graphics card would only stutter: it gets the still pictures (our own tests on this address may go on)
     var card = gl.getExtension("WEBGL_debug_renderer_info"); card = String(gl.getParameter(card ? card.UNMASKED_RENDERER_WEBGL : gl.RENDERER)); if (/swiftshader|llvmpipe|softpipe|basic render|software/i.test(card) && location.hostname !== "127.0.0.1") throw new Error("no graphics card: " + card);
@@ -392,7 +393,7 @@
       if (/[?&]fast/.test(location.search) || location.hostname === "127.0.0.1" && !/[?&]ask/.test(location.search)) return false;
       var px = new Uint8Array(4), best = 1e9, i, t, W = canvas.width, H = canvas.height; canvas.width = w; canvas.height = h;
       for (i = 0; i < 4 && best > most * 0.5; i++) { t = performance.now(); S.draw({ a: name, cam: cam, w: w, h: h }); gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px); t = performance.now() - t; if (i) best = Math.min(best, t); if (i && t > most * 4) break; }
-      canvas.width = W; canvas.height = H; PV.found.card = card; PV.found.ms = Math.round(best * 10) / 10; PV.found.size = w + "x" + h; return PV.slow(best > most);
+      canvas.width = W; canvas.height = H; PV.found.card = card; PV.found.ms = Math.round(best * 10) / 10; PV.found.size = w + "x" + h; return best > most;
     };
     // d: { a, b, c, p, mode, cam, camB, info, time, zoom, vig, w, h }
     S.draw = function (d) {
@@ -468,7 +469,7 @@
     var note = document.createElement("pre"), beats = []; note.style.cssText = "position:fixed;left:8px;bottom:8px;z-index:99;margin:0;padding:8px 10px;font:13px/1.5 monospace;color:#fff;background:#071321;white-space:pre-wrap;max-width:90vw"; document.body.appendChild(note);
     requestAnimationFrame(function step(ms) {
       beats.push(ms); while (beats[0] < ms - 1000) beats.shift(); var worst = 0; beats.forEach(function (b, i) { if (i) worst = Math.max(worst, b - beats[i - 1]); });
-      if (Math.floor(ms / 250) !== Math.floor((beats[beats.length - 2] || 0) / 250)) note.textContent = "frames " + beats.length + "  longest " + Math.round(worst) + " ms\n" + (PV.found.card || "no 3D asked") + "\n" + (PV.found.ms ? PV.found.ms + " ms a picture, " + PV.found.size : "") + "\n" + (PV.slow() ? "still pictures" : "3D") + "  " + window.innerWidth + "x" + window.innerHeight + " @" + window.devicePixelRatio;
+      if (Math.floor(ms / 250) !== Math.floor((beats[beats.length - 2] || 0) / 250)) note.textContent = "frames " + beats.length + "  longest " + Math.round(worst) + " ms\n" + (PV.found.card || "no 3D asked") + "\n" + (PV.found.ms ? PV.found.ms + " ms a picture, " + PV.found.size : "") + "\n" + ["3D", "3D, light", "film"][level] + "  " + window.innerWidth + "x" + window.innerHeight + " @" + window.devicePixelRatio;
       requestAnimationFrame(step);
     });
   }

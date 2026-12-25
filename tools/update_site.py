@@ -145,7 +145,7 @@ def slugify(text):
 # 0. Cache busting: add ?v=<content hash> to CSS, JS, the icon sprite and
 #    the content images so browsers always load the new file after a change.
 # --------------------------------------------------------------------------
-VERSIONED = ["assets/css/style.css", "assets/js/main.js", "assets/js/roll.js", "assets/js/deck.js", "assets/js/flight.js", "assets/js/people.js", "assets/js/home.js", "assets/js/photo3d.js", "assets/images/icons.svg", "assets/images/pitch-video-poster.webp"]
+VERSIONED = ["assets/css/style.css", "assets/js/main.js", "assets/js/roll.js", "assets/js/deck.js", "assets/js/flight.js", "assets/js/people.js", "assets/js/film.js", "assets/js/home.js", "assets/js/photo3d.js", "assets/images/icons.svg", "assets/images/pitch-video-poster.webp"]
 VERSIONED_IMAGES = ["assets/images/blog/cover-*.webp", "assets/images/blog/photo-*.webp"]
 SCENE = "assets/scene"
 POST_DATA = re.compile(r'(<script type="application/json" id="post-data">.*?</script>)', re.S)
