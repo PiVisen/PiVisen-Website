@@ -4,8 +4,9 @@
    <div class="pic" data-depth="card/vision"><img ... /></div>
      The picture is a real 3D place (flight.js). It turns a little with
      the pointer and while you scroll, and stands still otherwise.
-     data-film="hall"  a person walks through it (with a pause button)
-     data-boxes        marks the people in it, as our software does
+     data-live         people live in it (people.js; with a pause button)
+     data-marks        ... each in a frame with what he or she is doing
+     data-boxes        marks the people of a still picture
    <div class="turn" data-turn="orb" data-count="15"><img ... /></div>
      The PiLENS box, photographed all around: drag it to turn it.
    The plain <img> stays where it is for visitors who prefer less motion,
@@ -23,14 +24,14 @@
   var data = {}, S, items = [], fine = 2, frame = 0, last = 0, mouse = { x: 0, y: 0, on: false }, sheet = document.createElement("canvas"), speed = [], slow = 0;
 
   // the square pictures are for phones and tablets held upright: a place takes the same file as the still picture that lies under it
-  function square(el) { var s = el.querySelector("source"); return s ? window.matchMedia(s.media).matches : window.matchMedia("(max-width: 899px), (max-width: 1100px) and (orientation: portrait)").matches && el.clientWidth <= el.clientHeight; }
+  function square(el) { var s = el.querySelector('source[media]:not([media*="reduced"])'); return s ? window.matchMedia(s.media).matches : window.matchMedia("(max-width: 899px), (max-width: 1100px) and (orientation: portrait)").matches && el.clientWidth <= el.clientHeight; }
   function shape() { return pics.concat(turns).filter(function (e) { return !e.classList.contains("pic"); }).map(square).join(); }
   function json(name) { return fetch(base + name + end).then(function (r) { if (!r.ok) throw new Error(r.status + " " + name); return r.json(); }); }
 
   /* one picture --------------------------------------------------------- */
   function Item(el) {
     var c = document.createElement("canvas"), img = el.querySelector("img"); c.setAttribute("aria-hidden", "true"); el.insertBefore(c, img ? img.closest("picture") ? img.closest("picture").nextSibling : img.nextSibling : null);
-    var t = { el: el, c: c, pen: c.getContext("2d"), name: el.dataset.depth || "", turn: el.dataset.turn || "", big: !el.classList.contains("pic"), boxes: el.hasAttribute("data-boxes"), film: el.dataset.film || "", x: 0, y: 0, near: 0, view: false, asked: false, drawn: "" };
+    var t = { el: el, c: c, pen: c.getContext("2d"), name: el.dataset.depth || "", turn: el.dataset.turn || "", big: !el.classList.contains("pic"), boxes: el.hasAttribute("data-boxes"), live: el.hasAttribute("data-live") && Boolean(PV.Crowd), marks: el.hasAttribute("data-marks"), x: 0, y: 0, near: 0, turned: {}, view: false, asked: false, drawn: "" };
     if (t.turn) setUpTurn(t);
     return t;
   }
@@ -38,13 +39,17 @@
     // point for point as sharp as the screen shows it
     var d = Math.min(Math.max(window.devicePixelRatio || 1, 1), fine), w = t.el.clientWidth, h = t.el.clientHeight, k = Math.min(d, 2880 / Math.max(w, h, 1)); t.k = k;
     w = Math.max(2, Math.round(w * k)); h = Math.max(2, Math.round(h * k)); if (t.c.width !== w || t.c.height !== h) { t.c.width = w; t.c.height = h; t.drawn = ""; }
+    // where words stand in front of the picture, no frame is drawn
+    if (t.marks) { var o = t.el.getBoundingClientRect(); t.words = all(".hero-copy > *, .invite-copy > *", t.el.parentNode).map(function (e) { var g = document.createRange(), r; g.selectNodeContents(e); r = g.getBoundingClientRect(); return [r.left - o.left, r.top - o.top, r.right - o.left, r.bottom - o.top]; }); }
   }
   function ask(t) {
     if (t.asked) return; t.asked = true;
     if (t.turn) { askTurn(t); return; }
     if (!data[t.name]) return;
-    S.load(t.name, square(t.el)).then(function () { wake(); if (t.film) S.people(t.name, t.film).then(function (f) { if (!f) return; t.people = f; f.k = 0; setUpPause(t); wake(); }, function () {}); }, function () {});
+    S.load(t.name, square(t.el)).then(function () { wake(); if (!t.live) return; var place = data[t.name].live || data[t.name].o; return crowd().load(place).then(function () { t.place = place; setUpPause(t); wake(); }); }).catch(function () {});
   }
+  // the people of the places on this page
+  function crowd() { return S.crowd || (S.crowd = PV.Crowd(S, { base: base, v: version, onload: function () { items.forEach(function (t) { if (t.place) t.drawn = ""; }); wake(); } })); }
   // where the eye is: it follows the pointer, and the page while it scrolls
   function aim(t) {
     var r = t.el.getBoundingClientRect(), H = window.innerHeight, W = window.innerWidth, sy = clamp(((r.top + r.height / 2) / H - 0.5) * 2, -1.3, 1.3), px = 0, py = 0;
@@ -60,6 +65,15 @@
     });
     PV.names(p);
   }
+  // the frames round the people who live in the place
+  function frames(t, cam, zoom) {
+    var p = t.pen, k = t.k, W = t.c.width, H = t.c.height;
+    S.crowd.marks(t.place, cam, zoom, W / H).forEach(function (m) {
+      var e = m.k; (t.words || []).forEach(function (r) { e *= PV.smooth(-4, 20, Math.max(m.x0 * W / k - r[2], r[0] - m.x1 * W / k, m.y0 * H / k - 26 - r[3], r[1] - m.y1 * H / k)); });
+      if (e > 0.01) PV.box(p, m.x0 * W, m.y0 * H, m.x1 * W, m.y1 * H, k, S.crowd.colours[m.level], m.text, e, m.far - m.level * 100);
+    });
+    PV.names(p);
+  }
   function paint(t, dt) {
     var W = t.c.width, H = t.c.height, d, cam, zoom, name = t.name, key;
     if (t.turn) { d = turned(t, dt); if (!d) return false; name = d.a; }
@@ -67,13 +81,13 @@
       if (!S.ready(name)) return false;
       var want = aim(t), e = 1 - Math.exp(-dt * 0.007); if (!t.drawn) e = 1; t.x += (want.x - t.x) * e; t.y += (want.y - t.y) * e; t.near += (want.near - t.near) * e;
       t.busy = Math.abs(want.x - t.x) + Math.abs(want.y - t.y) + Math.abs(want.near - t.near) > 0.002;
-      if (t.people) { var f = t.people; f.k = Math.min(1, f.k + dt / 500); if (!f.v.paused || f.fresh) t.busy = true; }
-      key = [t.x.toFixed(3), t.y.toFixed(3), t.near.toFixed(3), W, H].join(); if (key === t.drawn && !(t.people && (t.people.fresh || t.people.k < 1 || !t.people.callback))) return false;
-      cam = PV.pose(data[name]); if (S.pics[name].square) { var q = data[name].m.w; cam.win = [q[0], q[1], 0, 1]; } var r = S.room(name) * (t.big ? 1 : 1.25); zoom = 1.05 + t.near * 0.12; cam.j = S.hold(cam, name, [r * t.x, r * t.y], zoom, W / H); d = { a: name, cam: cam, zoom: zoom, vig: t.big ? 0.3 : 0.12 }; t.drawn = key;
+      if (t.place && !t.stopped) { S.crowd.time[t.place] = (S.crowd.time[t.place] || 0) + dt / 1000; t.busy = true; }
+      key = [t.x.toFixed(3), t.y.toFixed(3), t.near.toFixed(3), W, H, t.place ? S.crowd.time[t.place] : 0].join(); if (key === t.drawn) return false;
+      zoom = 1.05 + t.near * 0.12; cam = PV.pose(data[name]); if (S.pics[name].square) { var q = data[name].m.w; cam.win = [q[0], q[1], 0, 1]; } else if (data[name].who != null && W < H) S.follow(cam, name, t.turned, dt, W / H, zoom); var r = S.room(name) * (t.big ? 1 : 1.25); cam.j = S.hold(cam, name, [r * t.x, r * t.y], zoom, W / H); d = { a: name, cam: cam, zoom: zoom, vig: t.big ? 0.3 : 0.12 }; t.drawn = key;
     }
     if (sheet.width < W || sheet.height < H) { sheet.width = Math.max(sheet.width, W); sheet.height = Math.max(sheet.height, H); }
     d.w = W; d.h = H; S.draw(d); t.pen.drawImage(sheet, 0, sheet.height - H, W, H, 0, 0, W, H);
-    if (t.boxes) boxes(t, d.cam, d.zoom);
+    if (t.boxes) boxes(t, d.cam, d.zoom); if (t.marks && t.place) frames(t, d.cam, d.zoom);
     if (!t.shown) { t.shown = true; t.el.classList.add("is-drawn"); }
     return true;
   }
@@ -113,20 +127,21 @@
     var e = S.between(t.way, t.at); return { a: e.a, b: e.b, c: e.c, p: e.p, cam: t.way.path.at(t.at), zoom: 1.02, vig: 0.2 };
   }
 
-  /* films in a page hero --------------------------------------------------- */
+  /* people in a page hero: they can be stopped ------------------------------ */
+  // one button may stand for all living pictures of a section (data-pause-all)
   function setUpPause(t) {
-    var b = document.querySelector("[data-pause]"); if (!b || t.pause) return; t.pause = b; b.hidden = false;
-    b.addEventListener("click", function () { t.stopped = !t.stopped; b.setAttribute("aria-pressed", String(t.stopped)); b.setAttribute("aria-label", t.stopped ? "Play the moving picture" : "Pause the moving picture"); wake(); });
-  }
-  function run(t) {
-    var f = t.people, on = t.view && !t.stopped && !document.hidden; if (!f || f.busy) return;
-    if (on && f.v.paused) { f.busy = true; var go = f.v.play(); if (go) go.then(function () { f.busy = false; }, function () { f.busy = false; t.stopped = true; }); else f.busy = false; } else if (!on && !f.v.paused) f.v.pause();
+    var part = t.el.closest("section"), b = t.el.parentNode.querySelector("[data-pause]") || part && part.querySelector("[data-pause-all]"); if (!b || t.pause) return; t.pause = b;
+    if (b.pics) { b.pics.push(t); t.stopped = b.pics[0].stopped; return; } b.pics = [t]; b.hidden = false; var word = b.querySelector("span");
+    b.addEventListener("click", function () {
+      var stop = !b.pics[0].stopped; b.pics.forEach(function (p) { p.stopped = stop; }); b.setAttribute("aria-pressed", String(stop));
+      if (word) word.textContent = stop ? "Play the scenes" : "Pause the scenes"; else b.setAttribute("aria-label", stop ? "Play the moving picture" : "Pause the moving picture"); wake();
+    });
   }
 
   /* the clock: it runs only while something moves ---------------------------- */
   function tick(ms) {
     frame = 0; var dt = clamp(ms - last, 1, 64), busy = false; last = ms; if (S.lost) return;
-    items.forEach(function (t) { if (t.people) run(t); if (!t.view) return; t.busy = false; paint(t, dt); if (t.busy) busy = true; });
+    items.forEach(function (t) { if (!t.view || document.hidden) return; t.busy = false; paint(t, dt); if (t.busy) busy = true; });
     if (busy) { watch(dt); frame = requestAnimationFrame(tick); }
   }
   function watch(dt) { speed.push(dt); if (speed.length < 40) return; var late = PV.late(speed); speed = []; if (late && slow < 2) { slow++; fine = slow === 1 ? 1.4 : 1; items.forEach(size); } }
@@ -135,7 +150,7 @@
   // a phone was turned: the other set of pictures
   function turnedPhone() {
     shapes = shape(); S.restart(false);
-    items.forEach(function (t) { t.asked = t.shown = false; t.people = t.way = null; t.drawn = ""; t.el.classList.remove("is-drawn"); if (t.turn) t.names = t.all; if (t.close) ask(t); });
+    items.forEach(function (t) { t.asked = t.shown = false; t.place = t.way = null; t.drawn = ""; t.el.classList.remove("is-drawn"); if (t.turn) t.names = t.all; if (t.close) ask(t); });
   }
   function begin() {
     shapes = shape();

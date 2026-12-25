@@ -64,21 +64,21 @@ AUTHORS = {
     },
     "Huzaifa Asad": {
         "type": "Person",
-        "image": "/assets/images/team-huzaifa-asad.webp",
+        "image": "/assets/images/team-huzaifa-asad-small.webp",
         "bio": "Founder & CEO of PiVisen AI. AI and ML engineer who leads product architecture and machine learning work.",
         "link": "https://www.linkedin.com/in/huzaifaasad10/",
         "link_text": "Huzaifa on LinkedIn",
     },
     "M Tauqeer Zafar": {
         "type": "Person",
-        "image": "/assets/images/team-tauqeer-zafar.webp",
+        "image": "/assets/images/team-tauqeer-zafar-small.webp",
         "bio": "Co-Founder & CTO of PiVisen AI. Python and full-stack engineer who leads cloud and backend systems.",
         "link": "https://www.linkedin.com/in/tauqeerzafar10/",
         "link_text": "Tauqeer on LinkedIn",
     },
     "Manaheel Hashim": {
         "type": "Person",
-        "image": "/assets/images/team-manaheel-hashim.webp",
+        "image": "/assets/images/team-manaheel-hashim-small.webp",
         "bio": "Co-Founder & CRO of PiVisen AI. Works on AI research and development, from testing new models to building prototypes.",
         "link": "https://www.linkedin.com/in/manaheel-hashim-319425422/",
         "link_text": "Manaheel on LinkedIn",
@@ -145,7 +145,7 @@ def slugify(text):
 # 0. Cache busting: add ?v=<content hash> to CSS, JS, the icon sprite and
 #    the content images so browsers always load the new file after a change.
 # --------------------------------------------------------------------------
-VERSIONED = ["assets/css/style.css", "assets/js/main.js", "assets/js/flight.js", "assets/js/home.js", "assets/js/photo3d.js", "assets/images/icons.svg", "assets/images/pitch-video-poster.webp"]
+VERSIONED = ["assets/css/style.css", "assets/js/main.js", "assets/js/flight.js", "assets/js/people.js", "assets/js/home.js", "assets/js/photo3d.js", "assets/images/icons.svg", "assets/images/pitch-video-poster.webp"]
 VERSIONED_IMAGES = ["assets/images/blog/cover-*.webp", "assets/images/blog/photo-*.webp"]
 SCENE = "assets/scene"
 POST_DATA = re.compile(r'(<script type="application/json" id="post-data">.*?</script>)', re.S)
@@ -182,7 +182,7 @@ def apply_versions(text):
     for i in range(0, len(parts), 2):
         for path, ver in versions.items():
             parts[i] = re.sub(re.escape(path) + r"(\?v=[0-9a-f]+)?", path + "?v=" + ver, parts[i])
-        parts[i] = re.sub(r"(/assets/scene/[\w/-]+\.webp)(\?v=[0-9a-f]+)?", lambda m: m.group(1) + "?v=" + scene_version(), parts[i])
+        parts[i] = re.sub(r"(/assets/scene/[\w/-]+\.(?:webp|avif))(\?v=[0-9a-f]+)?", lambda m: m.group(1) + "?v=" + scene_version(), parts[i])
         parts[i] = re.sub(r'(<body[^>]* data-v=")[^"]*"', lambda m: m.group(1) + scene_version() + '"', parts[i])
     return "".join(parts)
 
@@ -258,6 +258,18 @@ def add_heading_ids(body):
     return body, toc
 
 
+def widths(cover):
+    """The srcset of a cover: 640 and 1200 wide, and a large one for big or very sharp screens where it exists."""
+    out = "{0} 640w, {1} 1200w".format(cover.replace(".webp", "-640.webp"), cover)
+    large = cover.replace(".webp", "-2400.webp")
+    f = ROOT / large.lstrip("/")
+    if f.exists():
+        head = f.read_bytes()[:30]
+        wide = int.from_bytes(head[26:28], "little") & 0x3FFF if head[12:16] == b"VP8 " else 2400
+        out += ", {0} {1}w".format(large, wide)
+    return out
+
+
 def post_card(p, heading="h3", lazy=True, featured=False):
     """One article card. On the blog page the featured article already has its own big card,
     so its small card starts hidden; main.js shows it when a visitor searches or filters."""
@@ -266,7 +278,7 @@ def post_card(p, heading="h3", lazy=True, featured=False):
     cover = d["cover"]
     small = cover.replace(".webp", "-640.webp")
     return """            <article class="post-card" data-post{feat} data-category-name="{cat}" data-search="{search}">
-              <div class="post-cover"><img src="{small}" width="640" height="360" alt="{alt}"{lazy} /></div>
+              <div class="post-cover"><img src="{small}" srcset="{set}" sizes="(min-width: 1000px) 400px, (min-width: 640px) 50vw, 100vw" width="640" height="360" alt="{alt}"{lazy} /></div>
               <div class="post-card-body">
                 <span class="tag">{cat}</span>
                 <{h}><a class="stretched" href="/blog/{slug}">{title}</a></{h}>
@@ -274,7 +286,7 @@ def post_card(p, heading="h3", lazy=True, featured=False):
                 <div class="post-meta"><span><time datetime="{iso}">{date}</time></span><span>{rt} min read</span></div>
               </div>
             </article>""".format(
-        cat=esc(d["category"]), search=esc(search), small=small, alt=esc(d["coverAlt"]),
+        cat=esc(d["category"]), search=esc(search), small=small, set=widths(cover), alt=esc(d["coverAlt"]),
         feat=" data-featured-copy hidden" if featured else "", lazy=' loading="lazy"' if lazy else "", h=heading, slug=p["slug"], title=esc(d["title"]),
         summary=esc(d["summary"]), iso=p["date"].isoformat(), date=human_date(p["date"]), rt=d["readingTime"])
 
@@ -417,18 +429,18 @@ def build_blog_index(posts):
     if featured:
         d = featured["data"]
         feat = """          <article class="featured-post">
-            <div class="post-cover"><img src="{cover}" srcset="{small} 640w, {cover} 1200w" sizes="(min-width: 900px) 710px, 100vw" width="1200" height="675" alt="{alt}" fetchpriority="high" /></div>
+            <div class="post-cover"><img src="{cover}" srcset="{set}" sizes="(min-width: 900px) 710px, 100vw" width="1200" height="675" alt="{alt}" fetchpriority="high" /></div>
             <div class="post-card-body">
               <span class="tag">Featured · {cat}</span>
               <h2><a class="stretched" href="/blog/{slug}">{title}</a></h2>
               <p>{summary}</p>
               <div class="post-meta"><span><time datetime="{iso}">{date}</time></span><span>{rt} min read</span><span>By {author}</span></div>
             </div>
-          </article>""".format(cover=d["cover"], small=d["cover"].replace(".webp", "-640.webp"), alt=esc(d["coverAlt"]),
+          </article>""".format(cover=d["cover"], set=widths(d["cover"]), alt=esc(d["coverAlt"]),
                                cat=esc(d["category"]), slug=featured["slug"], title=esc(d["title"]), summary=esc(d["summary"]),
                                iso=featured["date"].isoformat(), date=human_date(featured["date"]), rt=d["readingTime"], author=esc(d["author"]))
         text = replace_region(text, "featured", feat, path)
-        text = replace_region(text, "featured-preload", '    <link rel="preload" as="image" href="{0}" imagesrcset="{1} 640w, {0} 1200w" imagesizes="(min-width: 900px) 710px, 100vw" fetchpriority="high" />'.format(d["cover"], d["cover"].replace(".webp", "-640.webp")), path)
+        text = replace_region(text, "featured-preload", '    <link rel="preload" as="image" href="{0}" imagesrcset="{1}" imagesizes="(min-width: 900px) 710px, 100vw" fetchpriority="high" />'.format(d["cover"], widths(d["cover"])), path)
     text = replace_region(text, "posts", "\n".join(post_card(p, featured=p is featured) for p in published), path)
     blog_ld = {
         "@context": "https://schema.org",

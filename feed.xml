@@ -40,7 +40,7 @@
       <category>Security</category>
       <dc:creator>PiVisen AI Team</dc:creator>
       <description>What happens between a camera seeing something and your phone buzzing, in plain English, and what to ask before you buy an AI camera for your shop.</description>
-      <enclosure url="https://pivisen.com/assets/images/blog/cover-ai-camera-alerts.webp" type="image/webp" length="149480" />
+      <enclosure url="https://pivisen.com/assets/images/blog/cover-ai-camera-alerts.webp" type="image/webp" length="73766" />
     </item>
     <item>
       <title>Edge AI vs cloud AI: when to use which</title>
@@ -70,7 +70,7 @@
       <category>Computer Vision</category>
       <dc:creator>PiVisen AI Team</dc:creator>
       <description>Computer vision lets software understand images and video. Here is how it works, what it can do for a business, where it struggles and how to start small.</description>
-      <enclosure url="https://pivisen.com/assets/images/blog/cover-computer-vision.webp" type="image/webp" length="225204" />
+      <enclosure url="https://pivisen.com/assets/images/blog/cover-computer-vision.webp" type="image/webp" length="108104" />
     </item>
     <item>
       <title>Building an AI product from idea to prototype: the PiLENS story</title>
@@ -80,7 +80,7 @@
       <category>Company News</category>
       <dc:creator>PiVisen AI Team</dc:creator>
       <description>How we approached PiLENS, our first product: the problem, the limits we set ourselves, how the system works and what our tests showed.</description>
-      <enclosure url="https://pivisen.com/assets/images/blog/cover-pilens-story.webp" type="image/webp" length="27382" />
+      <enclosure url="https://pivisen.com/assets/images/blog/cover-pilens-story.webp" type="image/webp" length="16728" />
     </item>
   </channel>
 </rss>
