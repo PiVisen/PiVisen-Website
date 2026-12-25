@@ -40,8 +40,7 @@
     <link rel="icon" href="/assets/images/favicon-32x32.png" type="image/png" sizes="32x32" />
     <link rel="apple-touch-icon" href="/assets/images/apple-touch-icon.png" />
     <link rel="manifest" href="/site.webmanifest" />
-    <link rel="preload" href="/assets/fonts/fira-sans-600.woff2" as="font" type="font/woff2" crossorigin />
-    <link rel="preload" href="/assets/fonts/fira-sans-400.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/assets/fonts/geist.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="preload" as="image" href="{{cover}}" fetchpriority="high" />
     <link rel="stylesheet" href="/assets/css/style.css" />
     <script>document.documentElement.classList.add("js");</script>
@@ -64,7 +63,7 @@
                 <li><span aria-current="page">{{title}}</span></li>
               </ol>
             </nav>
-            <a class="tag tag-accent" href="/blog?category={{category_url}}">{{category}}</a>
+            <a class="tag" href="/blog?category={{category_url}}">{{category}}</a>
             <h1>{{title}}</h1>
             <p class="lead">{{summary}}</p>
             <div class="post-meta">
@@ -76,17 +75,17 @@
         </header>
         <div class="container">
           <figure class="post-cover-lg">
-            <img src="{{cover}}" srcset="{{cover_small}} 640w, {{cover}} 1200w" sizes="(min-width: 1260px) 1200px, 100vw" width="1200" height="675" alt="{{cover_alt_attr}}" fetchpriority="high" />
+            <img src="{{cover}}" srcset="{{cover_small}} 640w, {{cover}} 1200w" sizes="(min-width: 1368px) 1240px, 100vw" width="1200" height="675" alt="{{cover_alt_attr}}" fetchpriority="high" />
           </figure>
           <div class="post-layout">
             <aside class="post-aside">
-              <nav class="card toc" aria-label="On this page" data-toc>
+              <nav class="toc" aria-label="On this page" data-toc>
                 <h2>On this page</h2>
                 <ol>
 {{toc}}
                 </ol>
               </nav>
-              <div class="card share">
+              <div class="share">
                 <h2>Share this article</h2>
                 <div class="share-buttons">
                   <button class="social-btn" type="button" data-copy-link data-url="{{url}}" aria-label="Copy link to this article"><svg class="icon" aria-hidden="true"><use href="/assets/images/icons.svg#link"></use></svg></button>
@@ -104,7 +103,7 @@
 <!-- /@body -->
               </div>
 
-              <section class="card author-box" aria-labelledby="author-heading">
+              <section class="author-box" aria-labelledby="author-heading">
                 <img src="{{author_image}}" width="64" height="64" alt="" loading="lazy" />
                 <div>
                   <h2 id="author-heading">Written by {{author}}</h2>
@@ -113,8 +112,7 @@
                 </div>
               </section>
 
-              <section class="cta-band post-cta" aria-labelledby="post-cta-heading">
-                <p class="eyebrow">Work with PiVisen AI</p>
+              <section class="post-cta on-dark" aria-labelledby="post-cta-heading">
                 <h2 id="post-cta-heading">{{cta_title}}</h2>
                 <p>{{cta_text}}</p>
                 <div class="btn-group">
@@ -130,11 +128,10 @@
         </div>
       </article>
 
-      <section class="section section-tight" aria-labelledby="related-heading">
+      <section class="section" aria-labelledby="related-heading">
         <div class="container">
-          <div class="section-head">
-            <p class="eyebrow">Keep reading</p>
-            <h2 id="related-heading">Related articles</h2>
+          <div class="head">
+            <h2 id="related-heading">Keep reading</h2>
           </div>
           <div class="post-grid">
 {{related}}

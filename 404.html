@@ -11,13 +11,14 @@
     <link rel="icon" href="/assets/images/favicon-32x32.png" type="image/png" sizes="32x32" />
     <link rel="apple-touch-icon" href="/assets/images/apple-touch-icon.png" />
     <link rel="manifest" href="/site.webmanifest" />
-    <link rel="preload" href="/assets/fonts/fira-sans-600.woff2" as="font" type="font/woff2" crossorigin />
-    <link rel="stylesheet" href="/assets/css/style.css?v=0fb9666394" />
+    <link rel="preload" href="/assets/fonts/geist.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="/assets/css/style.css?v=429197130b" />
     <script>document.documentElement.classList.add("js");</script>
-    <script src="/assets/js/main.js?v=2b60b05044" defer></script>
-    <script src="/assets/js/town.js?v=56245f02ac" defer></script>
+    <script src="/assets/js/main.js?v=311c2c3401" defer></script>
+    <script src="/assets/js/flight.js?v=61f0d2f57d" defer></script>
+    <script src="/assets/js/photo3d.js?v=a837267a8d" defer></script>
   </head>
-  <body class="has-town" data-page="404">
+  <body class="has-hero" data-page="404" data-v="b4cc48e81d">
     <!-- @header -->
 <a class="skip-link" href="#main">Skip to content</a>
 <header class="site-header" data-header>
@@ -47,35 +48,24 @@
 </header>
 <!-- /@header -->
     <main id="main">
-      <section class="town town--page" data-town data-chapter="cat" data-light="night" aria-labelledby="page-title">
-        <div class="town-stage">
-          <img class="town-still" src="/assets/images/town/lost.webp?v=d5b15fa89b" width="1600" height="900" alt="3D illustration: a cat walks along a quiet street at night, and a camera looks at it" fetchpriority="high" />
-          <canvas aria-hidden="true"></canvas>
-          <div class="town-labels" aria-hidden="true"></div>
-          <div class="town-tools">
-            <button class="btn btn-sm" type="button" data-town-start hidden>Start the 3D town</button>
-            <button class="town-pause" type="button" data-town-pause aria-pressed="false" aria-label="Pause the 3D town" hidden></button>
+      <section class="hero hero--full" aria-labelledby="page-title">
+        <div class="hero-media" data-depth="night" data-film="night"><picture class="hero-still"><source media="(max-width: 599px), (max-width: 1100px) and (orientation: portrait)" srcset="/assets/scene/night-m.webp?v=b4cc48e81d" width="900" height="900" /><img src="/assets/scene/night.webp?v=b4cc48e81d" width="1600" height="900" alt="3D scene: a dark store room at night, lit through its open door" fetchpriority="high" /></picture></div>
+        <div class="container hero-copy">
+          <h1 id="page-title">We couldn't find that page</h1>
+          <p class="lead">The link may be old, or the page may have moved. These pages are a good place to start:</p>
+          <div class="btn-group">
+            <a class="btn btn-primary btn-lg" href="/">Go to the home page <svg class="icon" aria-hidden="true"><use href="/assets/images/icons.svg?v=e8166be494#arrow-right"></use></svg></a>
           </div>
+          <ul class="error-links">
+            <li><a href="/services">Services</a></li>
+            <li><a href="/projects">PiLENS</a></li>
+            <li><a href="/technologies">Technology</a></li>
+            <li><a href="/about">About us</a></li>
+            <li><a href="/blog">Blog</a></li>
+            <li><a href="/contact">Contact</a></li>
+          </ul>
         </div>
-        <div class="town-words">
-          <div class="container">
-            <div class="chapter-copy">
-              <h1 id="page-title">We couldn't <span class="gradient-text">find that page</span></h1>
-              <p class="lead">The link may be old, or the page may have moved. These pages are a good place to start:</p>
-              <div class="btn-group">
-                <a class="btn btn-primary btn-lg" href="/">Go to the home page <svg class="icon" aria-hidden="true"><use href="/assets/images/icons.svg?v=e8166be494#arrow-right"></use></svg></a>
-              </div>
-              <ul class="fact-strip error-links">
-                <li><a class="tag" href="/services">Services</a></li>
-                <li><a class="tag" href="/projects">PiLENS</a></li>
-                <li><a class="tag" href="/technologies">Technology</a></li>
-                <li><a class="tag" href="/about">About us</a></li>
-                <li><a class="tag" href="/blog">Blog</a></li>
-                <li><a class="tag" href="/contact">Contact</a></li>
-              </ul>
-            </div>
-          </div>
-        </div>
+        <button class="flight-pause" type="button" data-pause aria-pressed="false" aria-label="Pause the moving picture" hidden></button>
       </section>
     </main>
     <!-- @footer -->

@@ -16,7 +16,7 @@
     <meta property="og:image" content="https://pivisen.com/assets/images/pivisen-share.jpg" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
-    <meta property="og:image:alt" content="PiVisen AI: cameras record, PiLENS understands. A small AI security box with a green light ring" />
+    <meta property="og:image:alt" content="PiVisen AI: we give cameras a brain. People walk past a lit shop in the evening, a security camera above them" />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content="Our Technology: Edge AI, Cloud AI & Python | PiVisen AI" />
     <meta name="twitter:description" content="Edge AI on small devices, cloud AI for heavy work, and Python software that connects them." />
@@ -25,12 +25,12 @@
     <link rel="icon" href="/assets/images/favicon-32x32.png" type="image/png" sizes="32x32" />
     <link rel="apple-touch-icon" href="/assets/images/apple-touch-icon.png" />
     <link rel="manifest" href="/site.webmanifest" />
-    <link rel="preload" href="/assets/fonts/fira-sans-600.woff2" as="font" type="font/woff2" crossorigin />
-    <link rel="preload" href="/assets/fonts/fira-sans-400.woff2" as="font" type="font/woff2" crossorigin />
-    <link rel="stylesheet" href="/assets/css/style.css?v=0fb9666394" />
+    <link rel="preload" href="/assets/fonts/geist.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="/assets/css/style.css?v=429197130b" />
     <script>document.documentElement.classList.add("js");</script>
-    <script src="/assets/js/main.js?v=2b60b05044" defer></script>
-    <script src="/assets/js/town.js?v=56245f02ac" defer></script>
+    <script src="/assets/js/main.js?v=311c2c3401" defer></script>
+    <script src="/assets/js/flight.js?v=61f0d2f57d" defer></script>
+    <script src="/assets/js/photo3d.js?v=a837267a8d" defer></script>
     <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -42,7 +42,7 @@
 }
     </script>
   </head>
-  <body class="has-town" data-page="technologies">
+  <body class="has-hero" data-page="technologies" data-v="b4cc48e81d">
     <!-- @header -->
 <a class="skip-link" href="#main">Skip to content</a>
 <header class="site-header" data-header>
@@ -72,124 +72,99 @@
 </header>
 <!-- /@header -->
     <main id="main">
-      <section class="town town--page" data-town data-chapter="pilens" data-light="night" aria-labelledby="page-title">
-        <div class="town-stage">
-          <img class="town-still" src="/assets/images/town/technology.webp?v=7e928db12f" width="1600" height="900" alt="3D illustration: a shop at night with its roof lifted off. Three cameras send what they see to one small box on the counter." fetchpriority="high" />
-          <canvas aria-hidden="true"></canvas>
-          <div class="town-labels" aria-hidden="true"></div>
-          <div class="town-tools">
-            <button class="btn btn-sm" type="button" data-town-start hidden>Start the 3D town</button>
-            <button class="town-pause" type="button" data-town-pause aria-pressed="false" aria-label="Pause the 3D town" hidden></button>
+      <section class="hero" aria-labelledby="page-title">
+        <div class="hero-media" data-depth="server"><picture class="hero-still"><source media="(max-width: 599px), (max-width: 1100px) and (orientation: portrait)" srcset="/assets/scene/server-m.webp?v=b4cc48e81d" width="900" height="900" /><img src="/assets/scene/server.webp?v=b4cc48e81d" width="1600" height="900" alt="3D scene: a dark server room with rows of cabinets and small green lights" fetchpriority="high" /></picture></div>
+        <div class="container hero-copy">
+          <nav class="breadcrumbs" aria-label="Breadcrumb"><ol><li><a href="/">Home</a></li><li><span aria-current="page">Technology</span></li></ol></nav>
+          <h1 id="page-title">The right AI in the right place: on the device, in the cloud, or both</h1>
+          <p class="lead">Every system we build answers one question first: where should the AI run? The answer shapes cost, speed and privacy. Here is how we decide, and the tools we use.</p>
+          <div class="btn-group">
+            <a class="btn btn-primary btn-lg" href="/contact#contact-form">Start a project <svg class="icon" aria-hidden="true"><use href="/assets/images/icons.svg?v=e8166be494#arrow-right"></use></svg></a>
           </div>
-        </div>
-        <div class="town-words">
-          <div class="container">
-            <div class="chapter-copy">
-              <nav class="breadcrumbs" aria-label="Breadcrumb">
-                <ol><li><a href="/">Home</a></li><li><span aria-current="page">Technology</span></li></ol>
-              </nav>
-              <h1 id="page-title">The right AI in <span class="gradient-text">the right place:</span> on the device, in the cloud, or both</h1>
-              <p class="lead">Every system we build answers one question first: where should the AI run? The answer shapes cost, speed and privacy. Here is how we decide, and the tools we use.</p>
-              <div class="btn-group">
-                <a class="btn btn-primary btn-lg" href="/contact#contact-form">Start a project <svg class="icon" aria-hidden="true"><use href="/assets/images/icons.svg?v=e8166be494#arrow-right"></use></svg></a>
-              </div>
-            </div>
-          </div>
+          <p class="hero-note">The pictures on this page are 3D scenes we built ourselves. They show how our systems work, not a customer’s site.</p>
         </div>
       </section>
 
-      <div class="sheet">
-      <section class="section section-tight" aria-labelledby="where-title">
+      <section class="section" aria-labelledby="where-title">
         <div class="container">
-          <div class="section-head reveal">
-            <h2 id="where-title">Edge, cloud <span class="gradient-text">or hybrid</span></h2>
+          <div class="head reveal">
+            <h2 id="where-title">Edge, cloud or hybrid</h2>
+            <p>Want the long version? Read <a href="/blog/edge-ai-vs-cloud-ai">Edge AI vs cloud AI: when to use which</a>.</p>
           </div>
-          <div class="compare reveal-stagger">
-            <div class="card">
-              <h3><span class="i3d i3d-sm i3d-chip" aria-hidden="true"></span>Edge AI</h3>
+          <div class="cols cols-3">
+            <article class="shotcard shotcard--plain">
+              <div class="pic" data-depth="card/edge"><img src="/assets/scene/card/edge.webp?v=b4cc48e81d" width="960" height="720" alt="3D scene: the PiLENS box beside a camera on a workbench" loading="lazy" /></div>
+              <h3>Edge AI</h3>
               <p>The model runs on a small device next to the camera or sensor. Good for fast reactions, sites with weak internet, and video that must stay private.</p>
-              <ul class="check-list mt-6">
+              <ul class="check-list">
                 <li><svg class="icon" aria-hidden="true"><use href="/assets/images/icons.svg?v=e8166be494#check"></use></svg>Low running cost per site</li>
                 <li><svg class="icon" aria-hidden="true"><use href="/assets/images/icons.svg?v=e8166be494#check"></use></svg>Works when the internet is down</li>
                 <li><svg class="icon" aria-hidden="true"><use href="/assets/images/icons.svg?v=e8166be494#check"></use></svg>Footage stays on the premises</li>
               </ul>
-            </div>
-            <div class="card">
-              <h3><span class="i3d i3d-sm i3d-cloud" aria-hidden="true"></span>Cloud AI</h3>
+            </article>
+            <article class="shotcard shotcard--plain">
+              <div class="pic" data-depth="card/servers"><img src="/assets/scene/card/servers.webp?v=b4cc48e81d" width="960" height="720" alt="3D scene: server cabinets with small green lights" loading="lazy" /></div>
+              <h3>Cloud AI</h3>
               <p>The model runs on cloud servers. Good for training models, analysing large archives and serving many users from one place.</p>
-              <ul class="check-list mt-6">
+              <ul class="check-list">
                 <li><svg class="icon" aria-hidden="true"><use href="/assets/images/icons.svg?v=e8166be494#check"></use></svg>Power on demand for heavy jobs</li>
                 <li><svg class="icon" aria-hidden="true"><use href="/assets/images/icons.svg?v=e8166be494#check"></use></svg>One place to update models</li>
                 <li><svg class="icon" aria-hidden="true"><use href="/assets/images/icons.svg?v=e8166be494#check"></use></svg>Easy to connect to web and mobile apps</li>
               </ul>
-            </div>
-            <div class="card">
-              <h3><span class="i3d i3d-sm i3d-layers" aria-hidden="true"></span>Hybrid</h3>
+            </article>
+            <article class="shotcard shotcard--plain">
+              <div class="pic" data-depth="card/both"><img src="/assets/scene/card/both.webp?v=b4cc48e81d" width="960" height="720" alt="3D scene: a desk with a dashboard on the screen" loading="lazy" /></div>
+              <h3>Hybrid</h3>
               <p>Devices handle the urgent, private work on site. The cloud handles training, reports and dashboards. Many real systems end up here.</p>
-              <ul class="check-list mt-6">
+              <ul class="check-list">
                 <li><svg class="icon" aria-hidden="true"><use href="/assets/images/icons.svg?v=e8166be494#check"></use></svg>Fast local alerts</li>
                 <li><svg class="icon" aria-hidden="true"><use href="/assets/images/icons.svg?v=e8166be494#check"></use></svg>Central reporting</li>
                 <li><svg class="icon" aria-hidden="true"><use href="/assets/images/icons.svg?v=e8166be494#check"></use></svg>Only small summaries leave the site</li>
               </ul>
-            </div>
+            </article>
           </div>
-          <p class="mt-6 muted">Want the long version? Read <a href="/blog/edge-ai-vs-cloud-ai">Edge AI vs cloud AI: when to use which</a>.</p>
         </div>
       </section>
 
-      <section class="section section-alt" aria-labelledby="stack-title">
+      <section class="section is-mist" aria-labelledby="stack-title">
         <div class="container">
-          <div class="section-head reveal">
-            <h2 id="stack-title">A practical, <span class="gradient-text">proven toolset</span></h2>
+          <div class="head reveal">
+            <h2 id="stack-title">A practical, proven toolset</h2>
             <p>We choose widely used, well-supported tools, so the systems we build are easy for you to run and maintain.</p>
           </div>
-          <div class="grid grid-2 reveal-stagger">
-            <div class="card stack-group">
-              <h3><span class="i3d i3d-sm i3d-brain" aria-hidden="true"></span>AI and deep learning</h3>
-              <ul class="chip-list"><li>PyTorch</li><li>TensorFlow</li><li>Convolutional neural networks</li><li>Transformer-based models</li></ul>
-            </div>
-            <div class="card stack-group">
-              <h3><span class="i3d i3d-sm i3d-chip" aria-hidden="true"></span>Edge devices</h3>
-              <ul class="chip-list"><li>Raspberry Pi 5</li><li>CPU-only inference</li><li>Security cameras</li><li>Infrared lighting</li></ul>
-            </div>
-            <div class="card stack-group">
-              <h3><span class="i3d i3d-sm i3d-code" aria-hidden="true"></span>Software and back-end</h3>
-              <ul class="chip-list"><li>Python</li><li>REST APIs</li><li>Async Python services</li><li>Automation scripts</li></ul>
-            </div>
-            <div class="card stack-group">
-              <h3><span class="i3d i3d-sm i3d-database" aria-hidden="true"></span>Data and cloud</h3>
-              <ul class="chip-list"><li>PostgreSQL</li><li>Caching</li><li>Cloud model training</li><li>Cloud model hosting</li></ul>
-            </div>
+          <div class="cols cols-4 reveal-stagger">
+            <div class="stack-group"><h3>AI and deep learning</h3><ul><li>PyTorch</li><li>TensorFlow</li><li>Convolutional neural networks</li><li>Transformer-based models</li></ul></div>
+            <div class="stack-group"><h3>Edge devices</h3><ul><li>Raspberry Pi 5</li><li>CPU-only inference</li><li>Security cameras</li><li>Infrared lighting</li></ul></div>
+            <div class="stack-group"><h3>Software and back-end</h3><ul><li>Python</li><li>REST APIs</li><li>Async Python services</li><li>Automation scripts</li></ul></div>
+            <div class="stack-group"><h3>Data and cloud</h3><ul><li>PostgreSQL</li><li>Caching</li><li>Cloud model training</li><li>Cloud model hosting</li></ul></div>
           </div>
         </div>
       </section>
 
       <section class="section" aria-labelledby="principles-title">
         <div class="container">
-          <div class="section-head reveal">
-            <h2 id="principles-title">How we keep systems useful <span class="gradient-text">after launch day</span></h2>
+          <div class="head head--wide reveal">
+            <h2 id="principles-title">How we keep systems useful after launch day</h2>
           </div>
-          <div class="principles reveal-stagger">
-            <div class="principle"><h3>Privacy by design</h3><p>If video does not need to leave the site, it doesn't. We keep raw footage on the device wherever possible.</p></div>
-            <div class="principle"><h3>Measure before we promise</h3><p>We test on real conditions and report what we measured, including the cases where the system struggles.</p></div>
-            <div class="principle"><h3>Design for the budget</h3><p>We aim for the cheapest hardware that does the job well, so a system can grow from one site to many.</p></div>
-            <div class="principle"><h3>Built to be handed over</h3><p>Clear code, documentation and simple deployment, so your team is never locked in.</p></div>
-          </div>
+          <ul class="points cols cols-4 reveal-stagger">
+            <li class="point"><h3>Privacy by design</h3><p>If video does not need to leave the site, it doesn't. We keep raw footage on the device wherever possible.</p></li>
+            <li class="point"><h3>Measure before we promise</h3><p>We test on real conditions and report what we measured, including the cases where the system struggles.</p></li>
+            <li class="point"><h3>Design for the budget</h3><p>We aim for the cheapest hardware that does the job well, so a system can grow from one site to many.</p></li>
+            <li class="point"><h3>Built to be handed over</h3><p>Clear code, documentation and simple deployment, so your team is never locked in.</p></li>
+          </ul>
         </div>
       </section>
 
-      <section class="section section-tight" aria-labelledby="cta-title">
-        <div class="container">
-          <div class="cta-band reveal">
-            <h2 id="cta-title">Not sure where your AI <span class="gradient-text">should run?</span></h2>
-            <p>Tell us about your site, your data and your budget. We'll recommend an architecture and explain why.</p>
-            <div class="btn-group">
-              <a class="btn btn-primary btn-lg" href="/contact#contact-form">Start a project <svg class="icon" aria-hidden="true"><use href="/assets/images/icons.svg?v=e8166be494#arrow-right"></use></svg></a>
-            </div>
+      <section class="invite" aria-labelledby="cta-title">
+        <div class="hero-media" data-depth="bench"><picture class="hero-still"><source media="(max-width: 599px), (max-width: 1100px) and (orientation: portrait)" srcset="/assets/scene/bench-m.webp?v=b4cc48e81d" width="900" height="900" /><img src="/assets/scene/bench.webp?v=b4cc48e81d" width="1600" height="900" alt="3D scene: a workbench with the PiLENS box, a camera and tools" loading="lazy" /></picture></div>
+        <div class="container invite-copy">
+          <h2 id="cta-title">Not sure where your AI should run?</h2>
+          <p>Tell us about your site, your data and your budget. We'll recommend an architecture and explain why.</p>
+          <div class="btn-group">
+            <a class="btn btn-primary btn-lg" href="/contact#contact-form">Start a project <svg class="icon" aria-hidden="true"><use href="/assets/images/icons.svg?v=e8166be494#arrow-right"></use></svg></a>
           </div>
         </div>
       </section>
-      </div>
     </main>
     <!-- @footer -->
 <footer class="site-footer">

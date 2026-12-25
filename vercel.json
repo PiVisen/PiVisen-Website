@@ -24,7 +24,7 @@
       ]
     },
     {
-      "source": "/assets/town/(.*)",
+      "source": "/assets/scene/(.*)",
       "headers": [
         {
           "key": "Cache-Control",

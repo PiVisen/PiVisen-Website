@@ -14,9 +14,10 @@ copy-and-paste work when you change shared parts or add a blog post:
      (SEO tags, JSON-LD, contents list, related posts, previous/next).
   3. Rebuilds the post list on blog.html, the "Latest articles" on the home
      page, feed.xml (RSS) and sitemap.xml.
-  4. Adds a version (?v=...) to style.css, main.js, town.js, home.js,
-     icons.svg and the service and blog image links, so visitors
-     always get the latest files after a change.
+  4. Adds a version (?v=...) to the CSS, the scripts, icons.svg, the blog
+     images and the 3D pictures (assets/scene/ has one version for the
+     whole folder; the scripts read it from <body data-v="...">), so
+     visitors always get the latest files after a change.
   5. Checks every page against the Content-Security-Policy in vercel.json:
      an inline <script> must have its hash listed there, and inline
      style="..." attributes are not allowed (the browser would block them).
@@ -144,9 +145,24 @@ def slugify(text):
 # 0. Cache busting: add ?v=<content hash> to CSS, JS, the icon sprite and
 #    the content images so browsers always load the new file after a change.
 # --------------------------------------------------------------------------
-VERSIONED = ["assets/css/style.css", "assets/js/main.js", "assets/js/town.js", "assets/js/home.js", "assets/images/icons.svg"]
-VERSIONED_IMAGES = ["assets/images/services/*.webp", "assets/images/town/*.webp", "assets/images/blog/cover-*.webp", "assets/images/blog/photo-*.webp"]
+VERSIONED = ["assets/css/style.css", "assets/js/main.js", "assets/js/flight.js", "assets/js/home.js", "assets/js/photo3d.js", "assets/images/icons.svg", "assets/images/pitch-video-poster.webp"]
+VERSIONED_IMAGES = ["assets/images/blog/cover-*.webp", "assets/images/blog/photo-*.webp"]
+SCENE = "assets/scene"
 POST_DATA = re.compile(r'(<script type="application/json" id="post-data">.*?</script>)', re.S)
+
+
+_scene = []
+
+
+def scene_version():
+    """One version for all 3D pictures: they belong together."""
+    if not _scene:
+        h = hashlib.sha1()
+        for f in sorted((ROOT / SCENE).rglob("*")):
+            if f.is_file():
+                h.update(f.relative_to(ROOT).as_posix().encode() + hashlib.sha1(f.read_bytes()).digest())
+        _scene.append(h.hexdigest()[:10])
+    return _scene[0]
 
 
 def asset_versions():
@@ -166,6 +182,8 @@ def apply_versions(text):
     for i in range(0, len(parts), 2):
         for path, ver in versions.items():
             parts[i] = re.sub(re.escape(path) + r"(\?v=[0-9a-f]+)?", path + "?v=" + ver, parts[i])
+        parts[i] = re.sub(r"(/assets/scene/[\w/-]+\.webp)(\?v=[0-9a-f]+)?", lambda m: m.group(1) + "?v=" + scene_version(), parts[i])
+        parts[i] = re.sub(r'(<body[^>]* data-v=")[^"]*"', lambda m: m.group(1) + scene_version() + '"', parts[i])
     return "".join(parts)
 
 
@@ -247,10 +265,10 @@ def post_card(p, heading="h3", lazy=True, featured=False):
     search = " ".join([d["title"], d["summary"], d["category"]]).lower()
     cover = d["cover"]
     small = cover.replace(".webp", "-640.webp")
-    return """            <article class="card card-link post-card" data-post{feat} data-category-name="{cat}" data-search="{search}">
+    return """            <article class="post-card" data-post{feat} data-category-name="{cat}" data-search="{search}">
               <div class="post-cover"><img src="{small}" width="640" height="360" alt="{alt}"{lazy} /></div>
               <div class="post-card-body">
-                <span class="tag tag-accent">{cat}</span>
+                <span class="tag">{cat}</span>
                 <{h}><a class="stretched" href="/blog/{slug}">{title}</a></{h}>
                 <p>{summary}</p>
                 <div class="post-meta"><span><time datetime="{iso}">{date}</time></span><span>{rt} min read</span></div>
@@ -287,13 +305,13 @@ def render_post(p, posts):
     prev_next = []
     if idx is not None and idx + 1 < len(published):
         q = published[idx + 1]
-        prev_next.append('                <a class="card card-link prev" href="/blog/%s"><span class="label">%s Previous article</span><span class="title">%s</span></a>'
+        prev_next.append('                <a class="prev" href="/blog/%s"><span class="label">%s Previous article</span><span class="title">%s</span></a>'
                          % (q["slug"], ICON.format("arrow-left"), esc(q["data"]["title"])))
     else:
         prev_next.append("                <span></span>")
     if idx is not None and idx > 0:
         q = published[idx - 1]
-        prev_next.append('                <a class="card card-link next" href="/blog/%s"><span class="label">Next article %s</span><span class="title">%s</span></a>'
+        prev_next.append('                <a class="next" href="/blog/%s"><span class="label">Next article %s</span><span class="title">%s</span></a>'
                          % (q["slug"], ICON.format("arrow-right"), esc(q["data"]["title"])))
 
     others = [q for q in published if q["slug"] != p["slug"]]
@@ -398,10 +416,10 @@ def build_blog_index(posts):
     featured = next((p for p in published if p["data"].get("featured")), published[0] if published else None)
     if featured:
         d = featured["data"]
-        feat = """          <article class="card card-link featured-post">
-            <div class="post-cover"><img src="{cover}" srcset="{small} 640w, {cover} 1200w" sizes="(min-width: 900px) 640px, 100vw" width="1200" height="675" alt="{alt}" fetchpriority="high" /></div>
+        feat = """          <article class="featured-post">
+            <div class="post-cover"><img src="{cover}" srcset="{small} 640w, {cover} 1200w" sizes="(min-width: 900px) 710px, 100vw" width="1200" height="675" alt="{alt}" fetchpriority="high" /></div>
             <div class="post-card-body">
-              <span class="tag tag-accent">Featured · {cat}</span>
+              <span class="tag">Featured · {cat}</span>
               <h2><a class="stretched" href="/blog/{slug}">{title}</a></h2>
               <p>{summary}</p>
               <div class="post-meta"><span><time datetime="{iso}">{date}</time></span><span>{rt} min read</span><span>By {author}</span></div>
@@ -410,7 +428,7 @@ def build_blog_index(posts):
                                cat=esc(d["category"]), slug=featured["slug"], title=esc(d["title"]), summary=esc(d["summary"]),
                                iso=featured["date"].isoformat(), date=human_date(featured["date"]), rt=d["readingTime"], author=esc(d["author"]))
         text = replace_region(text, "featured", feat, path)
-        text = replace_region(text, "featured-preload", '    <link rel="preload" as="image" href="{0}" imagesrcset="{1} 640w, {0} 1200w" imagesizes="(min-width: 900px) 640px, 100vw" fetchpriority="high" />'.format(d["cover"], d["cover"].replace(".webp", "-640.webp")), path)
+        text = replace_region(text, "featured-preload", '    <link rel="preload" as="image" href="{0}" imagesrcset="{1} 640w, {0} 1200w" imagesizes="(min-width: 900px) 710px, 100vw" fetchpriority="high" />'.format(d["cover"], d["cover"].replace(".webp", "-640.webp")), path)
     text = replace_region(text, "posts", "\n".join(post_card(p, featured=p is featured) for p in published), path)
     blog_ld = {
         "@context": "https://schema.org",
