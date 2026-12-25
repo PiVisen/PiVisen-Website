@@ -22,8 +22,8 @@
   var base = "/assets/scene/", version = document.body.dataset.v || "", end = version ? "?v=" + version : "";
   var data = {}, S, items = [], frame = 0, last = 0, mouse = { x: 0, y: 0, on: false }, sheet = document.createElement("canvas"), speed = [], slow = 0;
 
-  // the square pictures are for phones and tablets held upright; a wider place needs the full one
-  function square(el) { return window.matchMedia("(max-width: 899px), (max-width: 1100px) and (orientation: portrait)").matches && el.clientWidth <= el.clientHeight * 1.22; }
+  // the square pictures are for phones and tablets held upright: a place takes the same file as the still picture that lies under it
+  function square(el) { var s = el.querySelector("source"); return s ? window.matchMedia(s.media).matches : window.matchMedia("(max-width: 899px), (max-width: 1100px) and (orientation: portrait)").matches && el.clientWidth <= el.clientHeight; }
   function shape() { return pics.concat(turns).filter(function (e) { return !e.classList.contains("pic"); }).map(square).join(); }
   function json(name) { return fetch(base + name + end).then(function (r) { if (!r.ok) throw new Error(r.status + " " + name); return r.json(); }); }
 
@@ -35,7 +35,8 @@
     return t;
   }
   function size(t) {
-    var d = Math.min(window.devicePixelRatio || 1, 2), w = t.el.clientWidth, h = t.el.clientHeight, k = Math.min(d, (t.big || t.turn ? 1920 : 1200) / Math.max(w, 1)); t.k = k;
+    // drawn a little larger than shown, so that the outlines are smooth on every screen
+    var big = t.big || t.turn, d = Math.min(Math.max(window.devicePixelRatio || 1, big ? 1.5 : 2), 2), w = t.el.clientWidth, h = t.el.clientHeight, k = Math.min(d, (big ? 1920 : 1200) / Math.max(w, 1)); t.k = k;
     w = Math.max(2, Math.round(w * k)); h = Math.max(2, Math.round(h * k)); if (t.c.width !== w || t.c.height !== h) { t.c.width = w; t.c.height = h; t.drawn = ""; }
   }
   function ask(t) {
@@ -67,8 +68,8 @@
       var want = aim(t), e = 1 - Math.exp(-dt * 0.007); if (!t.drawn) e = 1; t.x += (want.x - t.x) * e; t.y += (want.y - t.y) * e; t.near += (want.near - t.near) * e;
       t.busy = Math.abs(want.x - t.x) + Math.abs(want.y - t.y) + Math.abs(want.near - t.near) > 0.002;
       if (t.people) { var f = t.people; f.k = Math.min(1, f.k + dt / 500); if (!f.v.paused || f.fresh) t.busy = true; }
-      key = [t.x.toFixed(3), t.y.toFixed(3), t.near.toFixed(3), W, H, S.step, S.scale].join(); if (key === t.drawn && !t.people) return false;
-      cam = PV.pose(data[name]); var r = S.room(name) * (t.big ? 1 : 1.25); zoom = 1.05 + t.near * 0.12; cam.j = S.hold(cam, name, [r * t.x, r * t.y], zoom, W / H); d = { a: name, cam: cam, zoom: zoom, vig: t.big ? 0.3 : 0.12 }; t.drawn = key;
+      key = [t.x.toFixed(3), t.y.toFixed(3), t.near.toFixed(3), W, H, S.step, S.scale].join(); if (key === t.drawn && !(t.people && (t.people.fresh || t.people.k < 1 || !t.people.callback))) return false;
+      cam = PV.pose(data[name]); if (S.pics[name].square) { var q = data[name].m.w; cam.win = [q[0], q[1], 0, 1]; } var r = S.room(name) * (t.big ? 1 : 1.25); zoom = 1.05 + t.near * 0.12; cam.j = S.hold(cam, name, [r * t.x, r * t.y], zoom, W / H); d = { a: name, cam: cam, zoom: zoom, vig: t.big ? 0.3 : 0.12 }; t.drawn = key;
     }
     if (sheet.width < W || sheet.height < H) { sheet.width = Math.max(sheet.width, W); sheet.height = Math.max(sheet.height, H); }
     d.w = W; d.h = H; S.draw(d); t.pen.drawImage(sheet, 0, sheet.height - H, W, H, 0, 0, W, H);
@@ -128,7 +129,7 @@
     items.forEach(function (t) { if (t.people) run(t); if (!t.view) return; t.busy = false; paint(t, dt); if (t.busy) busy = true; });
     if (busy) { watch(dt); frame = requestAnimationFrame(tick); }
   }
-  function watch(dt) { speed.push(dt); if (speed.length < 40) return; speed.sort(function (a, b) { return a - b; }); var m = speed[20]; speed = []; if (m > 26 && slow < 2) { slow++; if (slow === 1) S.step = 2; else S.scale = 0.7; } }
+  function watch(dt) { speed.push(dt); if (speed.length < 40) return; var late = PV.late(speed); speed = []; if (late && slow < 2) { slow++; S.scale = slow === 1 ? 0.7 : 0.5; } }
   function wake() { if (!frame && S) { last = performance.now() - 16; frame = requestAnimationFrame(tick); } }
 
   // a phone was turned: the other set of pictures

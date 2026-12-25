@@ -55,9 +55,9 @@
     <link rel="manifest" href="/site.webmanifest" />
     <link rel="preload" href="/assets/fonts/geist.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="preload" as="image" href="/assets/images/blog/cover-vision-language-models.webp?v=ad7a8866c0" fetchpriority="high" />
-    <link rel="stylesheet" href="/assets/css/style.css?v=a773193870" />
+    <link rel="stylesheet" href="/assets/css/style.css?v=580f137b93" />
     <script>document.documentElement.classList.add("js");</script>
-    <script src="/assets/js/main.js?v=aa250f5886" defer></script>
+    <script src="/assets/js/main.js?v=7e83618444" defer></script>
     <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -217,11 +217,11 @@
               <div class="prose" id="post-body">
 <!-- @body: write the article below this line, using h2 headings for sections -->
 <p>Until recently, teaching a camera to notice something new was a project. You collected a large pile of example pictures, somebody labelled them, and an engineer trained a model and tested it. If you then changed your mind about what to look for, most of that work started again.</p>
-<p>Now there is another way. You write one sentence, such as "Tell me if someone enters the store room after ten at night", and the system tries to do exactly that. The technology behind it is called a <strong>vision language model</strong>, or VLM. It is one of the busiest topics in AI research, and it is already reaching ordinary cameras.</p>
+<p>Now there is another way. You write one sentence, such as “Tell me if someone enters the store room after ten at night”, and the system tries to do exactly that. The technology behind it is called a <strong>vision language model</strong>, or VLM. It is one of the busiest topics in AI research, and it is already reaching ordinary cameras.</p>
 <p>This article explains in plain English how a VLM works, what it changes for a business, where it still fails, and what to ask before you pay for one.</p>
 
 <h2 id="what-is-a-vision-language-model">What is a vision language model?</h2>
-<p>A VLM takes in pictures and text together and answers in words. Show it a photo of a corridor, ask "Is anything blocking the fire exit?", and it can reply, "Yes, two cardboard boxes are in front of the door."</p>
+<p>A VLM takes in pictures and text together and answers in words. Show it a photo of a corridor, ask “Is anything blocking the fire exit?”, and it can reply, “Yes, two cardboard boxes are in front of the door.”</p>
 <p>Older <a href="/blog/what-is-computer-vision">computer vision</a> works from a fixed list of labels: person, car, fire. If something is not on the list, the model has no way to tell you about it.</p>
 <p>A big step came in 2021, when OpenAI introduced <a href="https://openai.com/index/clip/">CLIP</a>. It learned from 400 million pictures collected from the internet, each paired with a piece of text, so it picked up how words and images belong together. Researchers later connected this kind of model to large language models, the technology behind AI chat assistants. The result can look at a scene and talk about it.</p>
 
@@ -231,7 +231,7 @@
 </figure>
 
 <h2 id="why-so-many-people-are-working-on-it">Why so many people are working on it</h2>
-<p>CVPR is one of the main computer vision conferences in the world. In 2026 it received <a href="https://cvpr.thecvf.com/Conferences/2026/News/Closing">16,092 papers</a>, and the organisers listed "vision, language, and reasoning" among <a href="https://cvpr.thecvf.com/Conferences/2026/News/Technical_Program">the five areas with the most submissions</a>.</p>
+<p>CVPR is one of the main computer vision conferences in the world. In 2026 it received <a href="https://cvpr.thecvf.com/Conferences/2026/News/Closing">16,092 papers</a>, and the organisers listed “vision, language, and reasoning” among <a href="https://cvpr.thecvf.com/Conferences/2026/News/Technical_Program">the five areas with the most submissions</a>.</p>
 <p>You can also see it in products on sale today. Ring cameras can <a href="https://www.aboutamazon.com/news/devices/ring-video-descriptions-gen-ai">describe in a sentence</a> what set off a motion alert. Google has added <a href="https://blog.google/products/google-nest/gemini-for-home-launch/">AI descriptions</a> to its Nest cameras, and subscribers can search their video history by asking a question in normal words.</p>
 
 <h2 id="what-it-changes-for-security-cameras">What it changes for security cameras</h2>
@@ -251,9 +251,9 @@
 </div>
 <p>The first row is the one most businesses will feel. Every site has rules of its own, and they are often too specific for a ready-made product:</p>
 <ul>
-  <li>"Tell me if someone enters the store room after ten at night."</li>
-  <li>"Tell me if boxes are left in front of the fire exit."</li>
-  <li>"Tell me if the shutter is still open after we close."</li>
+  <li>“Tell me if someone enters the store room after ten at night.”</li>
+  <li>“Tell me if boxes are left in front of the fire exit.”</li>
+  <li>“Tell me if the shutter is still open after we close.”</li>
 </ul>
 <p>Few shops would pay for a separate model for each of these. With a VLM, the owner writes them down.</p>
 
@@ -282,7 +282,7 @@
 <h3>They need a lot of computing power</h3>
 <p>A VLM needs far more than a small detection model does. Running one on every frame from every camera, all day long, would be slow and expensive.</p>
 <h3>Vague rules give vague results</h3>
-<p>"Tell me if something strange happens" is hard for a person to follow, let alone a computer. "Tell me if someone is behind the counter while the shop is closed" can be checked.</p>
+<p>“Tell me if something strange happens” is hard for a person to follow, let alone a computer. “Tell me if someone is behind the counter while the shop is closed” can be checked.</p>
 
 <h2 id="how-to-use-one-well">How to use one well</h2>
 <p>A sensible system does not hand everything to one big model. It shares the job:</p>
@@ -296,7 +296,7 @@
 <p class="callout"><strong>From our PiLENS tests:</strong> A second AI check cut false alerts on normal test videos from 16.4% to 3.6%.</p>
 
 <h2 id="what-about-privacy">What about privacy?</h2>
-<p>"A person is in the store room after ten" describes a situation. It does not say who the person is, and for most rules nobody needs to know. A useful system can work without face recognition.</p>
+<p>“A person is in the store room after ten” describes a situation. It does not say who the person is, and for most rules nobody needs to know. A useful system can work without face recognition.</p>
 <p>It also matters where the model runs. If your video goes to a cloud service, ask where it is kept and for how long. Our guide to <a href="/blog/edge-ai-vs-cloud-ai">edge AI and cloud AI</a> covers that choice.</p>
 <p>Smaller models are making the local option easier. <a href="https://arxiv.org/abs/2504.05299">SmolVLM-256M</a>, published in 2025, needs less than 1 GB of GPU memory. The smaller the model, the more realistic it becomes to keep the video on a device at your own site.</p>
 
@@ -325,7 +325,7 @@
   <li>OpenAI, <a href="https://openai.com/index/clip/">CLIP: Connecting text and images</a>, 2021</li>
   <li>Rahmanzadehgervi and others, <a href="https://arxiv.org/abs/2407.06581">Vision language models are blind</a>, 2024</li>
   <li>Li and others, <a href="https://arxiv.org/abs/2305.10355">Evaluating object hallucination in large vision-language models</a>, 2023</li>
-  <li>Xie and others, <a href="https://arxiv.org/abs/2508.06530">What makes "good" distractors for object hallucination evaluation in large vision-language models?</a>, 2025</li>
+  <li>Xie and others, <a href="https://arxiv.org/abs/2508.06530">What makes “good” distractors for object hallucination evaluation in large vision-language models?</a>, 2025</li>
   <li>Zheng and others, <a href="https://arxiv.org/abs/2510.16290">Cerberus: Real-time video anomaly detection via cascaded vision-language models</a>, 2025</li>
   <li>Marafioti and others, <a href="https://arxiv.org/abs/2504.05299">SmolVLM: Redefining small and efficient multimodal models</a>, 2025</li>
   <li>Amazon, <a href="https://www.aboutamazon.com/news/devices/ring-video-descriptions-gen-ai">Ring video descriptions</a>, 2025</li>
@@ -405,7 +405,7 @@
           <img src="/assets/images/logo-mark-color.webp" width="36" height="36" alt="" loading="lazy" />
           <span class="brand-name">PiVisen <span>AI</span></span>
         </a>
-        <p>A technology start-up that builds AI products and software for businesses, from Bahawalpur, Pakistan.</p>
+        <p>A technology <span class="nb">start-up</span> that builds AI products and software for businesses, from Bahawalpur, Pakistan.</p>
         <p class="footer-tagline">Edge Vision • Unified Intelligence</p>
       </div>
       <div class="footer-col">
@@ -442,7 +442,7 @@
     </div>
     <div class="footer-bottom">
       <p>© <span id="year">2026</span> PiVisen AI (Private) Limited. All rights reserved. SECP CUIN 0370029.</p>
-      <p><a href="/privacy">Privacy notice</a> · <a href="/credits">Credits</a> · Edge Vision • Unified Intelligence</p>
+      <p><a href="/privacy">Privacy notice</a> · <a href="/credits">Credits</a><span class="footer-motto"> · Edge Vision • Unified Intelligence</span></p>
     </div>
   </div>
 </footer>
