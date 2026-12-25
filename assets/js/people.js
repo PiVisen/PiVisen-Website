@@ -44,7 +44,7 @@
     "  vW=vec3(dot(a.xyz,p)+a.w,dot(b.xyz,p)+b.w,dot(c.xyz,p)+c.w); vN=vec3(dot(a.xyz,n),dot(b.xyz,n),dot(c.xyz,n)); vT=aT; vK=int(aK+0.5); gl_Position=see(vW); vZ=gl_Position.w; }"
   ].join("\n");
   var FS = [
-    "in vec3 vW,vN; in vec2 vT; in float vZ; flat in int vK; uniform sampler2D uA,uG; uniform highp sampler3D uTone; uniform vec3 cP; uniform float uEx,uOn; uniform bool uHair,uCover; uniform vec2 uFade; out vec4 o;",
+    "in vec3 vW,vN; in vec2 vT; in float vZ; flat in int vK; uniform sampler2D uA,uG; uniform highp sampler3D uTone; uniform vec3 cP; uniform float uEx,uOn; uniform bool uHair,uCover; out vec4 o;",
     "void main(){ vec2 t=vec2(vT.x,1.0-vT.y); vec4 a=texture(uA,t); float al=1.0; if(uHair){ al=clamp((a.a-0.42)/max(fwidth(a.a),0.02)+0.5,0.0,1.0); if(uCover?al<0.02:al<0.5) discard; }",
     "  vec3 n=normalize(vN), V=normalize(cP-vW), x=dFdx(vW), y=dFdy(vW); vec2 u=dFdx(vT), w=dFdy(vT); vec3 T=x*w.y-y*u.y, B=y*u.x-x*w.x; float d=u.x*w.y-u.y*w.x, s=inversesqrt(max(max(dot(T,T),dot(B,B)),1e-20)); if(d<0.0) s=-s;",
     "  vec3 m=texture(uG,t).xyz*2.0-1.0; m.z=sqrt(max(1.0-dot(m.xy,m.xy),0.05)); vec3 g=normalize(T*s*m.x+B*s*m.y+n*m.z); if(!gl_FrontFacing){ g=-g; n=-n; }",
@@ -55,11 +55,11 @@
     // cloth has a soft shine at its edges; light goes a little way into skin; hair, shoes and eyes mirror more
     "  if(vK==1){ vec3 N=lit(vW,n); E=mix(E,N,vec3(0.55,0.25,0.18)); E*=vec3(1.03,1.0,0.985); }",
     "  float k=vK==1?0.55:vK==2?0.35:vK==3?0.9:vK==4?1.6:vK==5?1.1:0.16; S=lit(vW,normalize(mix(r,g,vK==0?0.5:vK==1?0.3:0.1)))*(0.04+(vK==0?0.12:vK==3?0.35:0.7)*f)*k; if(vK==0) S+=E*pow(1.0-c,3.0)*(0.008+0.30*a.rgb);",
-    "  vec3 q=(a.rgb*E+S)*uEx; q=clamp((log2(max(q,vec3(1e-6)))+8.5)/13.5,0.0,1.0); q=texture(uTone,(q*31.0+0.5)/32.0).rgb; float near=smoothstep(uFade.x,uFade.y,vZ)*uOn; if(near<0.999&&fract(sin(dot(floor(gl_FragCoord.xy),vec2(12.9898,78.233)))*43758.5453)>near) discard; o=last(q,1.0,vZ); if(uCover) o.a=al; }"
+    "  vec3 q=(a.rgb*E+S)*uEx; q=clamp((log2(max(q,vec3(1e-6)))+8.5)/13.5,0.0,1.0); q=texture(uTone,(q*31.0+0.5)/32.0).rgb; o=last(q,1.0,vZ)*uOn; if(uCover) o.a=al; }"
   ].join("\n");
   // the soft shade under a person: how much of the light from above the body takes away from the ground
   var GVS = "uniform vec4 uQ; uniform float uFl; out vec3 vW; out float vZ; void main(){ vec2 c=vec2(gl_VertexID%2,gl_VertexID/2)*2.0-1.0; vW=vec3(uQ.xy+c*uQ.z,uFl); gl_Position=see(vW); vZ=gl_Position.w; }";
-  var GFS = "in vec3 vW; in float vZ; uniform vec4 uP[16]; uniform vec4 uQ; uniform vec2 uGk; uniform float uOn; out vec4 o; void main(){ float k=1.0; for(int i=0;i<16;i++){ vec3 d=uP[i].xyz-vW; float l=max(dot(d,d),1e-5), r=uP[i].w, c=max(d.z,0.0)/sqrt(l); k*=1.0-clamp(uGk.x*c*c*r*r/max(l,r*r*0.6),0.0,0.86); } float e=1.0-smoothstep(0.55,1.0,length(vW.xy-uQ.xy)/uQ.z); o=vec4(0.0,0.0,0.0,(1.0-k)*e*uGk.y*uOn); }";
+  var GFS = "in vec3 vW; in float vZ; uniform vec4 uP[16]; uniform vec4 uQ; uniform vec2 uGk; uniform float uOn; out vec4 o; void main(){ float k=1.0; for(int i=0;i<16;i++){ vec3 d=uP[i].xyz-vW; float l=max(dot(d,d),1e-5), r=uP[i].w, c=max(d.z,0.0)/sqrt(l); k*=0.14+0.86*exp(-1.15*uGk.x*c*c*r*r/max(l,r*r*0.3)); } float e=1.0-smoothstep(0.55,1.0,length(vW.xy-uQ.xy)/uQ.z); o=vec4(0.0,0.0,0.0,(1.0-k)*e*uGk.y*uOn); }";
 
   /* the crowd of one scene ------------------------------------------------ */
   PV.Crowd = function (S, opt) {
@@ -105,7 +105,7 @@
     };
     function tracks(L, z) {
       var h = z.head; L.h = h; L.end = h.n / h.fps;
-      L.list = h.list.map(function (a) { var n = h.n, r = z.s16(n, 4), q = z.s16(n, 52), o = { who: a.who, id: a.id, says: a.says || [], R: new Float32Array(n * 4), Q: new Float32Array(n * 52), C: z.s8(n, 3) }, i; for (i = 0; i < r.length; i++) o.R[i] = sign(r[i]) * (i % 4 === 3 ? Math.PI / 8192 : 0.001); for (i = 0; i < q.length; i++) o.Q[i] = sign(q[i]) / h.q; return o; });
+      L.list = h.list.map(function (a) { var n = h.n, r = z.s16(n, 4), q = z.s16(n, 52), o = { who: a.who, id: a.id, says: a.says || [], seen: a.seen, away: a.away, near: a.near, R: new Float32Array(n * 4), Q: new Float32Array(n * 52), C: z.s8(n, 3) }, i; for (i = 0; i < r.length; i++) o.R[i] = sign(r[i]) * (i % 4 === 3 ? Math.PI / 8192 : 0.001); for (i = 0; i < q.length; i++) o.Q[i] = sign(q[i]) / h.q; return o; });
     }
     // the turns of the thirteen bones at a moment -> where every point of the body goes; a smooth curve through four of the written moments
     var qs = new Float32Array(52), ps = new Float32Array(39), rs = new Float32Array(117);
@@ -126,14 +126,21 @@
       if (h.thing) return { a: a, m: m, B: B, co: null, ball: [], x: X0, y: Y0, z: Z0, yaw: yaw };
       var b = h.h, up = function (a, b, t) { return [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t]; }, ball = [], put = function (b, v, r) { var e = at(b, v); e.push(r); ball.push(e); };
       put(2, [b[2][0], b[2][1] + 1.35, b[2][2] + 0.35], 0.115); put(1, up(b[1], b[2], 0.62), 0.16); put(1, up(b[1], b[2], 0.15), 0.15); put(0, b[0], 0.165);
-      [3, 8].forEach(function (l) { put(l, up(b[l], b[l + 1], 0.45), 0.09); put(l + 1, up(b[l + 1], b[l + 2], 0.12), 0.07); put(l + 1, up(b[l + 1], b[l + 2], 0.75), 0.055); var F = h.foot[l === 3 ? 0 : 1]; put(l + 2, [F[0][0], F[0][1] + 0.35, F[0][2]], 0.05); put(l + 2, [F[1][0], F[1][1] + 0.3, F[1][2]], 0.045); });
+      [3, 8].forEach(function (l) { put(l, up(b[l], b[l + 1], 0.45), 0.09); put(l + 1, up(b[l + 1], b[l + 2], 0.12), 0.07); put(l + 1, up(b[l + 1], b[l + 2], 0.75), 0.055); var F = h.foot[l === 3 ? 0 : 1]; [[0.34, 0.3, 0.056], [0.9, 0.26, 0.052]].forEach(function (e) { var v = up(F[0], F[1], e[0]); v[1] += e[1]; put(l + 2, v, e[2]); }); });
       [6, 11].forEach(function (l) { var v = [b[l + 1][0] - b[l][0], b[l + 1][1] - b[l][1], b[l + 1][2] - b[l][2]]; put(l + 1, [b[l + 1][0] + v[0] * 1.02, b[l + 1][1] + v[1] * 1.02, b[l + 1][2] + v[2] * 1.02], 0.065); });
       // the folds of the cloth: a step (0..1) and how much of it there is
       var co = null; if (h.K) { i = I[1]; var p0 = A[i * 3] / 256, p1 = A[j * 3] / 256; p1 -= Math.round(p1 - p0); var ph = (((p0 * g + p1 * f) % 1) + 1) % 1 * 32, am = (A[i * 3 + 1] * g + A[j * 3 + 1] * f) / 255, u0 = Math.floor(ph) % 32, u1 = (u0 + 1) % 32, uf = ph - Math.floor(ph); co = [0, 1, 2, 3, 4, 5, 6, 7].map(function (e) { return e < h.K ? (h.coef[u0][e] * (1 - uf) + h.coef[u1][e] * uf) * am + h.coef[32][e] * (1 - am) : 0; }); }
       return { a: a, m: m, B: B, co: co, ball: ball, x: X0, y: Y0, z: Z0, yaw: yaw, top: ball[0] };
     }
     C.at = function (place, t) { var L = C.places[place]; if (!L || !L.ready) return []; if (L.seen !== t) { L.seen = t; L.now = L.list.map(function (a) { return stand(L, a, t); }).filter(Boolean); } return L.now; };
-    function arrived(p) { p.on = clamp((performance.now() - p.m.since) / 600, 0, 1); return p; }
+    // the cashier has two places behind the counter: which one it is depends on where the eye is (it changes while neither is in the picture)
+    function within(b, p) { return p[0] > b[0] && p[0] < b[1] && p[1] > b[2] && p[1] < b[3]; }
+    function here(a, cam) { return !(a.away && within(a.away, cam.p)) && !(a.near && !within(a.near, cam.p)); }
+    // somebody whose figure has just been loaded comes in softly, and whoever is right in front of the lens lets the eye pass
+    function arrived(p, cam) {
+      var c = cam.p, q = 9; p.ball.forEach(function (e) { q = Math.min(q, Math.hypot(e[0] - c[0], e[1] - c[1], e[2] - c[2]) - e[3]); });
+      p.on = clamp((performance.now() - p.m.since) / 600, 0, 1) * smooth(0.2, 0.75, q); p.far = (p.x - c[0]) * cam.f[0] + (p.y - c[1]) * cam.f[1] + (1 - c[2]) * cam.f[2]; return p;
+    }
     /* what our software makes of it ------------------------------------------ */
     // what somebody is doing at a moment: the last note before it
     C.says = function (place, a, t) { var L = C.places[place], o = null, s = round(t, L.end); a.says.forEach(function (n) { if (s >= n[0]) o = n; }); return o || a.says[a.says.length - 1] || null; };
@@ -144,7 +151,7 @@
     C.marks = function (place, cam, zoom, aspect) {
       var L = C.places[place], out = [], t = C.time[place] || 0, i, j, a, b, f = cam.f; if (!L || !L.ready) return out;
       C.at(place, t).forEach(function (p) {
-        var k = p.ball.length && p.m.ready ? clear(L, p.a, t) : 0, n = C.says(place, p.a, t), m; if (k < 0.01 || !n) return; m = { x0: 9, y0: 9, x1: -9, y1: -9, far: (p.x - cam.p[0]) * f[0] + (p.y - cam.p[1]) * f[1] + (1 - cam.p[2]) * f[2], k: k, text: n[1], level: n[2] };
+        var k = p.ball.length && p.m.ready && here(p.a, cam) ? clear(L, p.a, t) : 0, n = C.says(place, p.a, t), m; if (k < 0.01 || !n) return; m = { x0: 9, y0: 9, x1: -9, y1: -9, far: (p.x - cam.p[0]) * f[0] + (p.y - cam.p[1]) * f[1] + (1 - cam.p[2]) * f[2], k: k, text: n[1], level: n[2] };
         p.ball.forEach(function (e) { [-1, 1].forEach(function (d) { var q = S.spot([0, 1, 2].map(function (o) { return e[o] + (cam.r[o] + cam.u[o]) * e[3] * 1.15 * d; }), cam, zoom, aspect); if (!q) { m.k = 0; return; } m.x0 = Math.min(m.x0, q[0]); m.x1 = Math.max(m.x1, q[0]); m.y0 = Math.min(m.y0, q[1]); m.y1 = Math.max(m.y1, q[1]); }); });
         // whoever is mostly beyond the edge of the picture has no frame, so no name stands alone at the edge
         m.k *= smooth(0.3, 0.5, inside(m.x0, m.x1)) * smooth(0.15, 0.35, inside(m.y0, m.y1)); if (m.k > 0) out.push(m);
@@ -163,19 +170,25 @@
     C.colours = ["#3BE0B8", "#FFB347", "#FF6B5E"];
 
     C.draw = function (place, cam, k, d, second) {
-      var L = C.places[place]; if (!L || !L.ready || !C.on) return; if (!P) boot(); if (!P.man.done() || !P.ground.done()) return; var list = C.at(place, C.time[place] || 0).filter(function (q) { return q.m.ready; }).map(arrived), u, i, h, q; if (!list.length) return;
+      var L = C.places[place]; if (!L || !L.ready || !C.on) return; if (!P) boot(); if (!P.man.done() || !P.ground.done()) return; var list = C.at(place, C.time[place] || 0).filter(function (q) { return q.m.ready && here(q.a, cam); }).map(function (q) { return arrived(q, cam); }).filter(function (q) { return q.on > 0.004; }), u, i, h, q; if (!list.length) return;
       if (!L.light.t) { h = L.light.h; L.light.t = cube(h.n[0], h.n[1], h.n[2] * 6, L.light.d); } if (!tone) tone = cube(32, 32, 32, L.tone);
       gl.enable(gl.DEPTH_TEST); gl.depthFunc(gl.LEQUAL); gl.enable(gl.BLEND); gl.blendFunc(gl.ZERO, gl.ONE_MINUS_SRC_ALPHA); gl.depthMask(false); gl.enable(gl.POLYGON_OFFSET_FILL); gl.polygonOffset(-2, -8);
       u = P.ground.u; gl.useProgram(P.ground.p); X.eye(u, cam, k, X.lens, cam.j); gl.bindVertexArray(empty);
       list.forEach(function (p) { if (!p.ball.length || (second && d.mode === 1 && d.info[2] < 0.05)) return; var b = []; p.ball.forEach(function (e) { b.push(e[0], e[1], e[2], e[3]); }); while (b.length < 64) b.push(0, 0, -9, 0); gl.uniform4fv(u.uP, b); gl.uniform4f(u.uQ, p.x, p.y, 1.15, 0); gl.uniform1f(u.uFl, (L.h.floor || 0) + 0.003); gl.uniform1f(u.uOn, p.on); gl.uniform2f(u.uGk, L.h.shade ? L.h.shade[0] : 1.2, L.h.shade ? L.h.shade[1] : 0.8); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); });
       gl.disable(gl.POLYGON_OFFSET_FILL); gl.depthMask(true); gl.disable(gl.BLEND);
-      u = P.man.u; h = L.light.h; gl.useProgram(P.man.p); X.eye(u, cam, k, X.lens, cam.j); X.over(u, d, second); X.bind3(6, L.light.t); X.bind3(7, tone); gl.uniform3fv(u.uLo, h.lo); gl.uniform3fv(u.uLs, h.step); gl.uniform4f(u.uLn, h.n[0], h.n[1], h.n[2], h.max); gl.uniform1f(u.uEx, Math.pow(2, L.h.exposure || 0)); gl.uniform2f(u.uFade, 0.35, 0.8);
+      u = P.man.u; h = L.light.h; gl.useProgram(P.man.p); X.eye(u, cam, k, X.lens, cam.j); X.over(u, d, second); X.bind3(6, L.light.t); X.bind3(7, tone); gl.uniform3fv(u.uLo, h.lo); gl.uniform3fv(u.uLs, h.step); gl.uniform4f(u.uLn, h.n[0], h.n[1], h.n[2], h.max); gl.uniform1f(u.uEx, Math.pow(2, L.h.exposure || 0));
       // hair: the edge of every strand becomes part of the smooth edges of the picture; inside the opening iris it is cut instead
+      function body(p, i) { var m = p.m, h = m.h, n = i ? h.ni - h.solid : h.solid; if (!n) return; gl.uniform1i(u.uHair, i); gl.uniform1f(u.uOn, p.on); X.bind(0, m.t[0]); X.bind(1, m.t[1]); X.bind(2, m.m); gl.uniform4fv(u.uB, p.B); gl.uniform3fv(u.uBo, h.lo); gl.uniform1f(u.uSt, h.step); gl.uniform1i(u.uCl, h.K ? h.cloth : 0); if (h.K) { gl.uniform1fv(u.uC, p.co); gl.uniform1fv(u.uS, h.vs.concat(h.ns)); } gl.bindVertexArray(m.a); gl.drawElements(gl.TRIANGLES, n, gl.UNSIGNED_SHORT, i ? h.solid * 2 : 0); }
       for (i = 0; i < 2; i++) {
-        var cover = i === 1 && !second; if (cover) gl.enable(gl.SAMPLE_ALPHA_TO_COVERAGE); gl.uniform1i(u.uHair, i); gl.uniform1i(u.uCover, cover ? 1 : 0); if (second) { gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); }
-        list.forEach(function (p) { var m = p.m, h = m.h, n = i ? h.ni - h.solid : h.solid; if (!n) return; gl.uniform1f(u.uOn, p.on); X.bind(0, m.t[0]); X.bind(1, m.t[1]); X.bind(2, m.m); gl.uniform4fv(u.uB, p.B); gl.uniform3fv(u.uBo, h.lo); gl.uniform1f(u.uSt, h.step); gl.uniform1i(u.uCl, h.K ? h.cloth : 0); if (h.K) { gl.uniform1fv(u.uC, p.co); gl.uniform1fv(u.uS, h.vs.concat(h.ns)); } gl.bindVertexArray(m.a); gl.drawElements(gl.TRIANGLES, n, gl.UNSIGNED_SHORT, i ? h.solid * 2 : 0); });
+        var cover = i === 1 && !second; if (cover) gl.enable(gl.SAMPLE_ALPHA_TO_COVERAGE); gl.uniform1i(u.uCover, cover ? 1 : 0); if (second) { gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); }
+        list.forEach(function (p) { if (p.on > 0.996) { p.on = 1; body(p, i); } });
         if (cover) gl.disable(gl.SAMPLE_ALPHA_TO_COVERAGE); gl.disable(gl.BLEND);
       }
+      // half seen: first only where this body stands, so that nothing of its far side shines through, then its colours. The nearest comes last
+      gl.uniform1i(u.uCover, 0); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+      list.filter(function (p) { return p.on < 1; }).sort(function (a, b) { return b.far - a.far; }).forEach(function (p) {
+        gl.colorMask(false, false, false, false); body(p, 0); body(p, 1); gl.colorMask(true, true, true, true); gl.enable(gl.BLEND); body(p, 0); body(p, 1); gl.disable(gl.BLEND);
+      });
       gl.bindVertexArray(null);
     };
     C.lost = function () { P = tone = null; Object.keys(who).forEach(function (n) { who[n].ready = false; }); Object.keys(C.places).forEach(function (n) { if (C.places[n].light) C.places[n].light.t = null; }); };

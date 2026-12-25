@@ -75,12 +75,13 @@
 
   /* pictures: the first one first, the others in the order of the walk --- */
   function loadAll() {
-    var order = ["k1", "k2", "k3"].concat(ways.street.names, ways.shop.names, ["o1", "k3a", "k3b", "k1c2", "k1b", "night", "nightshut", "gate", "clean"], PLACES), seen = {}, list = order.filter(function (n) { if (seen[n] || !data[n]) return false; seen[n] = 1; return true; }), i = 0;
-    // while walking, the next pictures of the way come first
+    var order = ["k1", "k2", "k3"].concat(ways.street.names, ways.shop.names, ["o1", "k3a", "k3b", "k1c2", "k1b", "night", "nightshut", "gate", "clean"], PLACES, ways.street.more, ways.lens.more, ways.shop.more), seen = {}, list = order.filter(function (n) { if (seen[n] || !data[n]) return false; seen[n] = 1; return true; }), i = 0;
+    // while walking, the next pictures of the way come first; those that only fill gaps come after the ones the view flies through
+    function turn(n) { return near(n) + (data[n].way ? 0.5 : 0); }
     function next() {
       if (i >= list.length) return; var best = 0, k;
-      for (k = 1; k < list.length - i; k++) if (near(list[i + k]) < near(list[i + best])) best = k;
-      var n = list.splice(i + best, 1)[0]; list.splice(i, 0, n); i++;
+      for (k = 1; k < list.length - i; k++) if (turn(list[i + k]) < turn(list[i + best])) best = k;
+      var n = list.splice(i + best, 1)[0]; list.splice(i, 0, n); i++; if (S.plain && data[n].way) { next(); return; } // a browser that cannot read AVIF does without these
       S.load(n).then(function () { film(n); if (crowd && LIVE.indexOf(data[n].o) >= 0) crowd.load(data[n].o).catch(function () {}); }).then(next, next);
     }
     for (var k = 0; k < (small ? 3 : 4); k++) next();
@@ -89,7 +90,9 @@
   var kept = "";
   function keepNear() {
     var list = Object.keys(S.pics); if (list.length < 8) return; var at = where();
-    list = list.map(function (n) { var x = near(n); return [x > 3 ? x - 3 : x, n]; }).sort(function (a, b) { return a[0] - b[0]; }).slice(0, small ? 8 : 11).map(function (a) { return a[1]; });
+    list = list.map(function (n) { var x = near(n); return [x > 3 ? x - 3 : x, n]; }).sort(function (a, b) { return a[0] - b[0]; }).map(function (a) { return a[1]; });
+    function nearest(more, count) { return list.filter(function (n) { return Boolean(data[n].way) === more; }).slice(0, count); }
+    list = nearest(false, small ? 8 : 11).concat(nearest(true, small ? 3 : 4));
     if (at > 3.4 && at < 4.6) list.push(RULES[rule.now].pic, RULES[rule.from].pic, "nightshut"); if (at > 4) list.push(PLACES[place.now], PLACES[place.from], PLACES[(place.now + 1) % PLACES.length]);
     var key = list.slice().sort().join(); if (key !== kept) { kept = key; S.keep(list); }
   }
@@ -116,11 +119,13 @@
     if (S.ready(r.still)) return r.still; if (!S.pics[r.still]) S.load(r.still).then(wake, function () {}); return r.pic;
   }
   function near(name) {
-    var at = where(), o = { s0: 0, k1: 1, k1c: 1.1, k1c2: 1.12, k1d: 1.15, k1b: 1.2, k2: 2, k3: 3, k3a: 3.1, k3b: 3.2, o1: 2.4, night: 4, nightshut: 4, gate: 4.4, clean: 4.7 }, j = ways.street.names.indexOf(name), k = ways.shop.names.indexOf(name), x;
-    if (name in o) x = o[name]; else if (j >= 0) x = j / (ways.street.names.length - 1); else if (k >= 0) x = 2 + k / (ways.shop.names.length - 1); else x = 5;
+    var at = spot(), o = { s0: 0, k1: 1, k1c: 1.1, k1c2: 1.12, k1d: 1.15, k1b: 1.2, k2: 2, k3: 3, k3a: 3.1, k3b: 3.2, o1: 2.4, night: 4, nightshut: 4, gate: 4.4, clean: 4.7 }, j = ways.street.names.indexOf(name), k = ways.shop.names.indexOf(name), x;
+    if (name in o) x = o[name]; else if (data[name] && data[name].way) x = { street: 0, lens: 1, shop: 2 }[data[name].way] + data[name].at * (data[name].way === "lens" ? 0.25 : 1); else if (j >= 0) x = ways.street.path.marks[j]; else if (k >= 0) x = 2 + ways.shop.path.marks[k]; else x = 5;
     var d = x - at; return d < -0.05 ? 3 + Math.abs(d) : d;
   }
 
+  // where the view itself is. On the two long ways it sets off slowly, arrives slowly, and glides on to a photograph when the visitor stops
+  function spot() { var at = where(), i = Math.floor(at), way = i === 0 ? ways.street : i === 2 ? ways.shop : null; return way && at > i && way.now != null ? i + way.now : at; }
   /* where the visitor is: 0 = first stop, 0.5 = halfway to the second ... */
   function where() {
     var y = now, i, n = shots.length;
@@ -145,7 +150,7 @@
   function stand(way, x) {
     var m = way.path.marks, best = 0, i, to; for (i = 1; i < m.length; i++) if (Math.abs(m[i] - x) < Math.abs(m[best] - x)) best = i;
     var on = now === want && glide.since > 120; to = on ? m[best] - x : 0; glide.x += (to - glide.x) * (1 - Math.exp(-glide.dt * (on ? 0.0045 : 0.011)));
-    glide.busy = on && Math.abs(to - glide.x) > 0.00005; if (!glide.busy && on) glide.x = to; return reach(way, clamp(x + glide.x, 0, 1));
+    glide.busy = on && Math.abs(to - glide.x) > 0.00005; if (!glide.busy && on) glide.x = to; return (way.now = reach(way, clamp(x + glide.x, 0, 1)));
   }
   // On a slow connection the camera waits at the last photograph that is here, and flies on as soon as the next one has come:
   // it never shows a place that nobody has photographed yet
@@ -179,15 +184,15 @@
   function draw() {
     var at = where(), i = Math.floor(at), t = at - i, d = null, cam, x, e, box = [];
     var names = shots.map(function (s) { return s.name; }), here = names[i]; if (!(t > 0)) glide.x = 0;
-    if (t > 0 && here === "hero") { x = stand(ways.street, soft(t)); cam = ways.street.path.at(x); e = S.between(ways.street, x); idle(cam, e.b && e.p > 0.5 ? e.b : e.a, (1 - smooth(0, 0.08, x)) + smooth(0.94, 1, x)); d = { a: e.a, b: e.b, c: e.c, p: e.p, cam: cam }; }
-    else if (t > 0 && here === "view") { x = stand(ways.shop, soft(t)); cam = aside(ways.shop.path.at(x), 1 - smooth(0, 0.3, x)); e = S.between(ways.shop, x); idle(cam, e.b && e.p > 0.5 ? e.b : e.a, (1 - smooth(0, 0.08, x)) + smooth(0.94, 1, x)); d = { a: e.a, b: e.b, c: e.c, p: e.p, cam: cam }; }
+    if (t > 0 && here === "hero") { x = stand(ways.street, soft(t)); cam = ways.street.path.at(x); e = S.between(ways.street, x); idle(cam, e.b && e.p > 0.5 ? e.b : e.a, (1 - smooth(0, 0.08, x)) + smooth(0.94, 1, x)); d = { a: e.a, b: e.b, c: e.c, e: e.e, p: e.p, cam: cam }; }
+    else if (t > 0 && here === "view") { x = stand(ways.shop, soft(t)); cam = aside(ways.shop.path.at(x), 1 - smooth(0, 0.3, x)); e = S.between(ways.shop, x); idle(cam, e.b && e.p > 0.5 ? e.b : e.a, (1 - smooth(0, 0.08, x)) + smooth(0.94, 1, x)); d = x < 0.3 ? { a: e.a, b: e.b, c: e.e || e.c, p: e.p, cam: cam } : { a: e.a, b: e.b, c: e.c, e: e.e, p: e.p, cam: cam }; }
     else if (t > 0 && here === "camera") d = lens(ways.lens, stand(ways.lens, soft(clamp(t / 0.62, 0, 1))), smooth(0.50, 1, t), LENS_CAMERA, "k2");
     else if (t > 0 && here === "box") d = lens(ways.push, stand(ways.push, soft(clamp(t / 0.62, 0, 1))), smooth(0.50, 1, t), LENS_BOX, picOf(rule.now));
     else if (t > 0 && here === "rule") { x = soft(t); var A = picOf(rule.now), B = PLACES[place.now]; d = wave(A, B, x); }
     else if (here === "rule") { d = change(rule, picOf); if (d.a === "night" && !d.b && S.ready("nightshut") && clock - rule.open < 800) d = { a: "nightshut", b: "night", p: smooth(120, 760, clock - rule.open), cam: d.cam }; }
     else if (here === "places") d = change(place, function (n) { return PLACES[n]; });
     else { x = { hero: "s0", camera: "k1", view: "k2", box: "k3" }[here]; d = arrive({ a: x, c: beside(x), cam: still(x) }); }
-    if (here === "view" && !d.mode && !d.away) d.e = "o1"; if (t > 0) leap = null;
+    if (!d.mode && !d.away && !d.e) d.e = here === "view" ? "o1" : here === "hero" ? "e13" : null; if (t > 0) leap = null;
     if ((here === "box" && t > 0.4) || here === "rule") { cast(RULES[rule.now].pic, 1); if (rule.t < 1) cast(RULES[rule.from].pic, 1); }
     runFilms();
     if (!d || !S.ready(d.a)) { if (S.ready("s0") && !started) d = { a: "s0", cam: still("s0") }; else return; }
@@ -198,9 +203,9 @@
   // through a lens: the camera moves up to the glass, then the picture behind it opens like an iris
   function lens(way, x, open, point, to) {
     var cam = way.path.at(x); if (tall) cam.q = upper; var e = S.between(way, x), c = S.spot(point, cam) || [0.5, 0.5], b = S.ready(to) ? to : null, a = canvas.width / canvas.height, full = Math.hypot(Math.max(c[0], 1 - c[0]) * a, Math.max(c[1], 1 - c[1])) + 0.25;
-    if (open <= 0 || !b) return { a: e.a, b: e.b, c: e.c, p: e.p, cam: cam };
+    if (open <= 0 || !b) return { a: e.a, b: e.b, c: e.c, e: e.e, p: e.p, cam: cam };
     // the first picture is joined only while the glass is still closed
-    return { a: e.p > 0.5 && e.b ? e.b : e.a, b: b, p: 1, mode: 1, cam: cam, camB: still(b, smooth(0.6, 1, open)), zoomB: mix(1.42, 1.04, open), info: [c[0], 1 - c[1], Math.pow(open, 1.7) * full, 0.05 + 0.10 * open] };
+    return { a: e.p > 0.5 && e.b ? e.b : e.a, b: b, c: e.p > 0.5 && e.b ? e.a : e.b, e: e.e, p: 1, mode: 1, cam: cam, camB: still(b, smooth(0.6, 1, open)), zoomB: mix(1.42, 1.04, open), info: [c[0], 1 - c[1], Math.pow(open, 1.7) * full, 0.05 + 0.10 * open] };
   }
   // a wave of light runs through the room and leaves the next place behind it
   function wave(a, b, x) {
@@ -345,6 +350,9 @@
     if (PV.Crowd) { crowd = S.crowd = PV.Crowd(S, { base: base, v: version, onload: function () { wake(); } }); LIVE.forEach(function (n) { crowd.time[n] = n === "world" ? 33.5 : 0; }); }
     function way(names, extra) { return { names: names, path: PV.path(names.map(function (n) { return data[n]; }).concat(extra || [])) }; }
     ways.street = way(street); ways.shop = way(shop); ways.lens = way(["k1", "k1c2", "k1b"].filter(function (n) { return data[n]; }));
+    // pictures that lie between those of a way (scene.json: way, at). Nobody stops in them: they show what the others do not see there, like
+    // the floor behind a plant or the wall behind the counter, and only those parts of them are sharp
+    ["street", "lens", "shop"].forEach(function (w) { ways[w].more = Object.keys(data).filter(function (n) { return data[n].way === w; }); });
     // from the box into its lens; while the close pictures are missing, the camera still moves up to the glass
     var k = data.k3, push = ["k3", "k3a", "k3b"].filter(function (n) { return data[n]; }), f = PV.vec.unit([0, 1, 2].map(function (o) { return LENS_BOX[o] - k.p[o]; })), r = PV.vec.unit(PV.vec.cross(f, [0, 0, 1])), u = PV.vec.cross(r, f);
     ways.push = way(push, push.length > 1 ? null : [{ p: [0, 1, 2].map(function (o) { return LENS_BOX[o] - f[o] * 0.12; }), r: r, u: u, f: f, fx: k.fx, d: 0.12, pan: 0 }]);
