@@ -20,6 +20,8 @@
   var clamp = (PV.clamp = function (x, a, b) { return x < a ? a : x > b ? b : x; });
   var mix = (PV.mix = function (a, b, t) { return a + (b - a) * t; });
   var smooth = (PV.smooth = function (a, b, x) { var t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); });
+  // is the machine too slow? (the time of the last frames in milliseconds). An even 30 a second is a screen that saves power: then nothing is wrong
+  PV.late = function (list) { list.sort(function (a, b) { return a - b; }); var n = list.length; return list[n >> 1] > 26 && !(list[Math.floor(n * 0.15)] > 30 && list[Math.floor(n * 0.85)] < 37); };
   PV.soft = function (t) { t = clamp(t, 0, 1); return t * t * t * (t * (t * 6 - 15) + 10); };
 
   /* CAMERAS ------------------------------------------------------------ */
@@ -106,6 +108,8 @@
     // a triangle that lies wholly on one of the two sides has no outline in it: it keeps its colour
     "        if(length(G)*uS.x*float(uG.z)<0.25*float(uG.x)) D=h<0.5?Zn:Zf; else {",
     "        float s=length(G)*uS.z*mn*v/max(length(gi),1e-9), T=w*s; if(s>1.5&&T>0.3&&h<0.99) discard; T=min(T,1.0); uv+=G/max(dot(G,G),1e-9)*(T-h)/uS.xy; m=mn; D=T<0.5?Zn:Zf; } } } }",
+    // a thin rest of a torn cell: the surface behind is the better picture
+    "  if(uBack<0.5&&vE>0.02&&m<0.12) discard;",
     "  float q=smoothstep(0.10,0.36,m); vec2 e=min(vUV,1.0-vUV); q*=mix(1.0,smoothstep(0.0,0.045,e.x)*smoothstep(0.0,0.06,e.y),uEdge);",
     "  vec3 col=textureGrad(uT,uv,gx/uS.xy,gy/uS.xy).rgb;",
     "  o=vec4(col,mix(0.008+0.992*q,0.004+0.296*q,uBack)); vec3 b3=fract(min(D/256.0,0.9999)*vec3(1.0,255.0,65025.0)); b3-=b3.yzz*vec3(1.0/255.0,1.0/255.0,0.0); d=vec4(b3,1.0);",
@@ -119,6 +123,8 @@
     "void main(){",
     "  ivec2 p=ivec2(gl_FragCoord.xy), e=textureSize(uZ,0)-1; float s=float(texelFetch(uZ,p,0).r), n=0.0, d=0.0; vec3 c=vec3(0.0);",
     "  if(uI==0){ o=vec4(textureLod(uC,(vec2(p)+0.5)/vec2(e+1),uL).rgb,1.0); z=uvec4(uint(s)); return; }",
+    // the last rounds: every new point is mixed with the points of the same surface around it, so the continued part shows no streaks
+    "  if(uI>99){ vec4 k=texelFetch(uC,p,0); c=k.rgb; n=1.0; if(k.a<0.5) for(int i=0;i<4;i++){ ivec2 q=clamp(p+ivec2(i<2?i*2-1:0,i<2?0:i*2-5),ivec2(0),e); float t=float(texelFetch(uZ,q,0).r); if(abs(t-s)<0.07*max(s,t)){ c+=texelFetch(uC,q,0).rgb; n+=1.0; } } o=vec4(c/n,k.a); z=uvec4(uint(s)); return; }",
     // alpha 0: this point keeps its value from now on. In the first round these are the points of the far side, right beside a near thing
     "  vec4 k=texelFetch(uC,p,0); float near=0.0; if(k.a>0.5) for(int i=0;i<4;i++){ ivec2 q=clamp(p+ivec2(i<2?i*2-1:0,i<2?0:i*2-5),ivec2(0),e); float t=float(texelFetch(uZ,q,0).r); if(t<s*0.93){ n+=1.0; d+=t; c+=texelFetch(uC,q,0).rgb; } else if(t*0.93>s) near=1.0; }",
     "  if(n>0.0){ o=vec4(c/n,0.0); z=uvec4(uint(d/n)); } else { o=vec4(k.rgb,uI==1&&near>0.5?0.0:k.a); z=uvec4(uint(s)); }",
@@ -135,9 +141,11 @@
     // how solid the picture is at this point: the mean of a small ring, so the outline of a near thing is a smooth line and not a stair
     "float solid(sampler2D t,float m){ vec2 r=vec2(1.0,uR.x/uR.y)*0.0019; float s=m*2.0; for(int i=0;i<10;i++){ float g=float(i)*0.6283+0.39; s+=texture(t,v+vec2(cos(g),sin(g))*r*(i%2==0?1.0:3.2)).a; } return s/12.0; }",
     // the picture without crumbs: a speck of the hidden side inside the photograph, or a lost bit of the photograph beside it, takes the colour of its surroundings
-    "vec4 calm(sampler2D t){ vec4 a=texture(t,v); vec2 r=1.7*max(1.0,uR.y/800.0)/uR; float n=0.0, w=0.0; vec3 p=vec3(0.0), h=vec3(0.0); bool in_=a.a>0.5;",
-    "  for(int i=0;i<16;i++){ if(i==8&&in_&&n>7.5) return a; float g=float(i)*0.7854+(i<8?0.0:0.39); vec4 k=texture(t,v+vec2(cos(g),sin(g))*r*(i<8?1.0:2.1)); if(k.a>0.5){ n+=1.0; p+=k.rgb; } else h+=k.rgb*(i<8?2.0:1.0), w+=i<8?2.0:1.0; }",
-    "  if(in_){ float l=smoothstep(6.0,3.0,n); return mix(a,vec4(h/max(w,1.0),0.3),l); } a.rgb=(a.rgb*2.0+h)/(w+2.0); float l=smoothstep(7.0,11.0,n); return mix(a,vec4(p/max(n,1.0),0.9),l); }",
+    // (an empty or badly stretched point has no colour of its own, so it never takes part)
+    "vec4 one(sampler2D t,vec2 q){ vec2 z=vec2(textureSize(t,0)); return texture(t,(floor(q*z)+0.5)/z); }",
+    "vec4 calm(sampler2D t){ vec4 a=one(t,v); vec2 r=1.7*max(1.0,uR.y/800.0)/uR; float n=0.0, w=0.0; vec3 p=vec3(0.0), h=vec3(0.0); bool in_=a.a>0.5; if(in_){ vec4 k=texture(t,v); if(k.a>0.5) a=k; }",
+    "  for(int i=0;i<16;i++){ if(i==8&&in_&&n>7.5) return a; float g=float(i)*0.7854+(i<8?0.0:0.39), u=i<8?2.0:1.0; vec4 k=one(t,v+vec2(cos(g),sin(g))*r*(i<8?1.0:2.1)); if(k.a>0.5){ n+=1.0; p+=k.rgb; } else if(k.a>0.04){ h+=k.rgb*u; w+=u; } }",
+    "  if(in_){ float l=smoothstep(6.0,3.0,n); return mix(a,w>0.0?vec4(h/w,0.3):vec4(a.rgb,0.0),l); } if(a.a>0.04) a.rgb=(a.rgb*2.0+h)/(w+2.0); else if(w+n>0.0) a.rgb=w>0.0?h/w:p/n; float l=smoothstep(7.0,11.0,n); return mix(a,vec4(p/max(n,1.0),0.9),l); }",
     // how much a photograph counts here: clean places fully, ragged ones and the hidden side only where the other one is no better
     "float worth(float h,float s){ return smoothstep(0.30,0.95,h)*s*s*s+0.03*h; }",
     "void main(){",
@@ -244,7 +252,7 @@
         return { c: c, z: z, f: f };
       }), from = { c: p.t, z: p.z };
       gl.viewport(0, 0, w, h); gl.disable(gl.DEPTH_TEST); gl.useProgram(P.peel.p); gl.bindVertexArray(vao); gl.uniform1f(u.uL, Math.max(0, Math.log2(p.m.s[0] / w) - 0.6));
-      for (var i = 0; i < 20; i++) { var to = set[i % 2]; gl.bindFramebuffer(gl.FRAMEBUFFER, to.f); bind(0, from.c, u.uC); bind(1, from.z, u.uZ); gl.uniform1i(u.uI, i); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); from = to; }
+      for (var i = 0; i < 26; i++) { var to = set[i % 2]; gl.bindFramebuffer(gl.FRAMEBUFFER, to.f); bind(0, from.c, u.uC); bind(1, from.z, u.uZ); gl.uniform1i(u.uI, i < 20 ? i : 100); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); from = to; }
       set.forEach(function (o) { gl.deleteFramebuffer(o.f); if (o !== from) { gl.deleteTexture(o.c); gl.deleteTexture(o.z); } }); gl.bindFramebuffer(gl.FRAMEBUFFER, null); p.bt = from.c; p.bz = from.z;
     }
     // square: take the square picture (for upright screens), the full one, or, left out, what the whole scene uses

@@ -54,9 +54,9 @@
     <link rel="manifest" href="/site.webmanifest" />
     <link rel="preload" href="/assets/fonts/geist.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="preload" as="image" href="/assets/images/blog/cover-computer-vision.webp?v=79d7089751" fetchpriority="high" />
-    <link rel="stylesheet" href="/assets/css/style.css?v=a773193870" />
+    <link rel="stylesheet" href="/assets/css/style.css?v=580f137b93" />
     <script>document.documentElement.classList.add("js");</script>
-    <script src="/assets/js/main.js?v=aa250f5886" defer></script>
+    <script src="/assets/js/main.js?v=7e83618444" defer></script>
     <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -191,7 +191,7 @@
               <nav class="toc" aria-label="On this page" data-toc>
                 <h2>On this page</h2>
                 <ol>
-                  <li><a href="#how-a-computer-sees">How a computer &quot;sees&quot;</a></li>
+                  <li><a href="#how-a-computer-sees">How a computer “sees”</a></li>
                   <li><a href="#what-computer-vision-can-do">What computer vision can do</a></li>
                   <li><a href="#where-businesses-use-it">Where businesses use it</a></li>
                   <li><a href="#what-it-needs-to-work-well">What it needs to work well</a></li>
@@ -217,10 +217,10 @@
 <p>Computer vision is the part of artificial intelligence that lets software understand images and video. It is how a phone unlocks when it sees your face, how a car park reads number plates and how a camera can tell a person from a passing shadow.</p>
 <p>You do not need to understand the mathematics to use it well. You do need a clear picture of what it can and cannot do. This guide gives you that.</p>
 
-<h2 id="how-a-computer-sees">How a computer "sees"</h2>
+<h2 id="how-a-computer-sees">How a computer “sees”</h2>
 <p>To a computer, a picture is a grid of numbers. Each tiny dot, or pixel, has values for how red, green and blue it is. A single camera frame contains a very large number of them, and a video adds many frames every second.</p>
-<p>A computer vision model learns to find patterns in those numbers. It is trained by showing it many examples with the right answer attached: "this is a person", "this box is damaged", "this is a car". Over time, it learns which patterns of pixels match which answers. When it sees a new image, it uses what it learned to make its best guess, along with a score for how confident it is.</p>
-<p>That last point is important. Computer vision does not "know" things the way people do. It recognises patterns similar to what it has seen before. When reality looks very different from its training examples, it can be confidently wrong.</p>
+<p>A computer vision model learns to find patterns in those numbers. It is trained by showing it many examples with the right answer attached: “this is a person”, “this box is damaged”, “this is a car”. Over time, it learns which patterns of pixels match which answers. When it sees a new image, it uses what it learned to make its best guess, along with a score for how confident it is.</p>
+<p>That last point is important. Computer vision does not “know” things the way people do. It recognises patterns similar to what it has seen before. When reality looks very different from its training examples, it can be confidently wrong.</p>
 
 <h2 id="what-computer-vision-can-do">What computer vision can do</h2>
 <p>Most business uses are built from a handful of basic tasks:</p>
@@ -248,7 +248,7 @@
 <h2 id="what-it-needs-to-work-well">What it needs to work well</h2>
 <p>Successful computer vision projects tend to have four things in common:</p>
 <ol>
-  <li><strong>A clear, narrow question.</strong> "Alert me when someone enters the stockroom after 10 pm" is a good question. "Make my shop safer" is not, yet.</li>
+  <li><strong>A clear, narrow question.</strong> “Alert me when someone enters the stockroom after 10 pm” is a good question. “Make my shop safer” is not, yet.</li>
   <li><strong>Good images.</strong> The right camera position and enough light matter more than expensive hardware.</li>
   <li><strong>The right examples.</strong> The model must have learned from situations that look like yours.</li>
   <li><strong>Honest testing.</strong> It should be tested on footage from the real site, including ordinary moments where nothing happens.</li>
@@ -339,7 +339,7 @@
           <img src="/assets/images/logo-mark-color.webp" width="36" height="36" alt="" loading="lazy" />
           <span class="brand-name">PiVisen <span>AI</span></span>
         </a>
-        <p>A technology start-up that builds AI products and software for businesses, from Bahawalpur, Pakistan.</p>
+        <p>A technology <span class="nb">start-up</span> that builds AI products and software for businesses, from Bahawalpur, Pakistan.</p>
         <p class="footer-tagline">Edge Vision • Unified Intelligence</p>
       </div>
       <div class="footer-col">
@@ -376,7 +376,7 @@
     </div>
     <div class="footer-bottom">
       <p>© <span id="year">2026</span> PiVisen AI (Private) Limited. All rights reserved. SECP CUIN 0370029.</p>
-      <p><a href="/privacy">Privacy notice</a> · <a href="/credits">Credits</a> · Edge Vision • Unified Intelligence</p>
+      <p><a href="/privacy">Privacy notice</a> · <a href="/credits">Credits</a><span class="footer-motto"> · Edge Vision • Unified Intelligence</span></p>
     </div>
   </div>
 </footer>

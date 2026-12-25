@@ -75,6 +75,7 @@ button { cursor: pointer; }
 [hidden] { display: none !important; }
 ::selection { background: var(--lens); color: var(--night); }
 .icon { width: 20px; height: 20px; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.nb { white-space: nowrap; }
 .visually-hidden { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
 .skip-link { position: fixed; left: 16px; top: -80px; z-index: 100; padding: 12px 20px; border-radius: var(--radius-sm); background: var(--white); color: var(--ink); font-weight: 600; transition: top 0.2s; }
 .skip-link:focus { top: 14px; }
@@ -196,6 +197,9 @@ a.tag:hover { text-decoration: underline; text-underline-offset: 4px; }
 .footer-col .icon { width: 17px; height: 17px; color: var(--lens-light); }
 .footer-bottom { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px 32px; margin-top: clamp(44px, 5vw, 72px); padding-top: 24px; border-top: 1px solid var(--line-dark); font-size: var(--tiny); }
 .footer-bottom a { text-decoration: underline; text-underline-offset: 4px; }
+/* room for the round button, so it never covers the last line */
+@media (max-width: 1400px) { .footer-bottom { padding-right: 76px; } }
+@media (max-width: 767px) { .footer-motto { display: none; } }
 .footer-bottom a:hover { color: var(--white); }
 @media (min-width: 640px) { .footer-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (min-width: 1000px) { .footer-grid { grid-template-columns: repeat(12, minmax(0, 1fr)); } .footer-brand { grid-column: span 4; } .footer-col { grid-column: span 2; } .footer-col:nth-child(3) { grid-column: span 3; } .footer-col:nth-child(4) { grid-column: span 3; } }
@@ -315,11 +319,11 @@ a.tag:hover { text-decoration: underline; text-underline-offset: 4px; }
 .places { display: grid; gap: 0; margin: 26px 0 0; padding: 0; list-style: none; }
 .place { display: block; width: 100%; padding: 12px 0; border: 0; border-top: 1px solid var(--line-dark); background: none; color: #ccd7e2; text-align: left; }
 .place b { display: block; font-size: 1.1875rem; font-weight: 600; letter-spacing: -0.02em; transition: color 0.2s; }
-.place span { display: block; max-height: 0; overflow: hidden; font-size: var(--small); line-height: 1.5; opacity: 0; transition: max-height 0.4s var(--ease), opacity 0.3s; }
+.place > span { display: block; max-height: 0; overflow: hidden; font-size: var(--small); line-height: 1.5; opacity: 0; transition: max-height 0.4s var(--ease), opacity 0.3s; }
 .place:hover b, .place[aria-pressed="true"] b { color: var(--white); }
-.place[aria-pressed="true"] span { max-height: 4.8em; opacity: 1; }
+.place[aria-pressed="true"] > span { max-height: 4.8em; opacity: 1; }
 .place[aria-pressed="true"] { border-top-color: var(--lens); }
-.flight:not(.is-live) .place span { max-height: none; opacity: 1; }
+.flight:not(.is-live) .place > span { max-height: none; opacity: 1; }
 
 @media (max-width: 1100px) and (orientation: portrait) {
   /* the picture fills the upper part, the words stand below it; while the camera flies it fills the screen (home.js sets --cut) */
@@ -360,9 +364,9 @@ a.tag:hover { text-decoration: underline; text-underline-offset: 4px; }
   .shot-copy > .container > .places { max-width: none; }
   .places li { flex: 0 0 min(72vw, 270px); scroll-snap-align: center; }
   .place { display: grid; align-content: start; height: 100%; padding: 14px 16px; border: 1px solid var(--line-dark); border-radius: 12px; background: rgba(255, 255, 255, 0.05); }
-  .place span { max-height: none; margin-top: 4px; opacity: 1; }
+  .place > span { max-height: none; margin-top: 4px; opacity: 1; }
   .place[aria-pressed="true"] { border-color: var(--lens); background: rgba(34, 179, 148, 0.14); }
-  .place[aria-pressed="true"] span { max-height: none; }
+  .place[aria-pressed="true"] > span { max-height: none; }
 }
 /* a tablet held upright has room for all six places at once */
 @media (min-width: 600px) and (max-width: 1100px) and (orientation: portrait) {
@@ -407,11 +411,12 @@ a.tag:hover { text-decoration: underline; text-underline-offset: 4px; }
   .watching li { font-size: 0.8125rem; }
   .toast { top: calc(var(--header-h) + 6px); right: 14px; gap: 10px; width: 238px; padding: 8px 12px 8px 8px; border-radius: 14px; }
   .toast.is-low { top: auto; bottom: 76px; }
+  .toast:not(.is-on) { transform: translate3d(0, -12px, 0); }
   .toast img { width: 34px; height: 34px; border-radius: 9px; }
   .places { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 20px; margin-top: 12px; }
   .place { padding: 8px 0; }
   .place b { font-size: 1rem; }
-  .flight.is-live .place span { display: none; }
+  .flight.is-live .place > span { display: none; }
 }
 
 /* 10. PAGE HEROES ------------------------------------------------------ */

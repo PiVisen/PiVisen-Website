@@ -240,11 +240,11 @@
     var before = performance.now(); draw(); measureSpeed(performance.now() - before, dt);
     if (visible && (!paused || now !== want || glide.busy || rule.t < 1 || place.t < 1)) frame = requestAnimationFrame(tick);
   }
-  // slow machines get a coarser surface and fewer points on the screen, never a stuttering walk
+  // slow machines get fewer points on the screen, then a coarser surface, never a stuttering walk
   function measureSpeed(cost, dt) {
     if (now === want || !started) return; times.push(dt); if (times.length < 40) return;
-    times.sort(function (a, b) { return a - b; }); var mid = times[20]; times.length = 0;
-    if (mid > 26 && slow < 3) { slow++; if (slow === 1) S.step = 2; else S.scale = slow === 2 ? 0.75 : 0.55; }
+    var late = PV.late(times); times.length = 0;
+    if (late && slow < 3) { slow++; S.scale = slow < 3 ? 0.75 : 0.55; if (slow > 1) S.step = 2; }
   }
   function wake() { if (!frame && visible && !S.lost) { last = performance.now(); frame = requestAnimationFrame(tick); } }
 

@@ -453,11 +453,13 @@
   /* 7. VIDEO: big play button on the picture ------------------------- */
   document.querySelectorAll("[data-video-play]").forEach(function (btn) {
     var clip = btn.parentNode.querySelector("video");
-    btn.hidden = false; // without this script, the browser's own controls are enough
-    clip.addEventListener("play", function () { btn.hidden = true; });
+    function wait(on) { btn.hidden = !on; clip.controls = !on; } // the browser's own bar would lie over the picture until the film runs
+    wait(true); // without this script, the browser's own controls are enough
+    clip.addEventListener("play", function () { wait(false); });
     btn.addEventListener("click", function () {
+      wait(false);
       var started = clip.play();
-      if (started) started.catch(function () { btn.hidden = false; });
+      if (started) started.catch(function () { wait(true); });
       clip.focus();
     });
   });
