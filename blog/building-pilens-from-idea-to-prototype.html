@@ -13,7 +13,7 @@
 {
   "title": "Building an AI product from idea to prototype: the PiLENS story",
   "seoTitle": "From Idea to Prototype: Building PiLENS | PiVisen AI",
-  "summary": "How we approached PiLENS, our first product: the problem, the limits we set ourselves, how the system works and the numbers we measured in our tests.",
+  "summary": "How we approached PiLENS, our first product: the problem, the limits we set ourselves, how the system works and what our tests showed.",
   "date": "2026-10-25T08:00:00+05:00",
   "author": "PiVisen AI Team",
   "category": "Company News",
@@ -27,14 +27,14 @@
     <!-- ======================= END OF POST DETAILS ====================== -->
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>From Idea to Prototype: Building PiLENS | PiVisen AI</title>
-    <meta name="description" content="How we approached PiLENS, our first product: the problem, the limits we set ourselves, how the system works and the numbers we measured in our tests." />
+    <meta name="description" content="How we approached PiLENS, our first product: the problem, the limits we set ourselves, how the system works and what our tests showed." />
     <meta name="robots" content="index, follow, max-image-preview:large" />
     <link rel="canonical" href="https://pivisen.com/blog/building-pilens-from-idea-to-prototype" />
     <meta name="theme-color" content="#071321" />
     <meta property="og:type" content="article" />
     <meta property="og:site_name" content="PiVisen AI" />
     <meta property="og:title" content="Building an AI product from idea to prototype: the PiLENS story" />
-    <meta property="og:description" content="How we approached PiLENS, our first product: the problem, the limits we set ourselves, how the system works and the numbers we measured in our tests." />
+    <meta property="og:description" content="How we approached PiLENS, our first product: the problem, the limits we set ourselves, how the system works and what our tests showed." />
     <meta property="og:url" content="https://pivisen.com/blog/building-pilens-from-idea-to-prototype" />
     <meta property="og:image" content="https://pivisen.com/assets/images/blog/cover-pilens-story.jpg" />
     <meta property="og:image:width" content="1200" />
@@ -45,7 +45,7 @@
     <meta property="article:section" content="Company News" />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content="Building an AI product from idea to prototype: the PiLENS story" />
-    <meta name="twitter:description" content="How we approached PiLENS, our first product: the problem, the limits we set ourselves, how the system works and the numbers we measured in our tests." />
+    <meta name="twitter:description" content="How we approached PiLENS, our first product: the problem, the limits we set ourselves, how the system works and what our tests showed." />
     <meta name="twitter:image" content="https://pivisen.com/assets/images/blog/cover-pilens-story.jpg" />
     <link rel="alternate" type="application/rss+xml" title="PiVisen AI Blog" href="/feed.xml" />
     <link rel="icon" href="/favicon.ico" sizes="48x48" />
@@ -65,7 +65,7 @@
       "@type": "BlogPosting",
       "@id": "https://pivisen.com/blog/building-pilens-from-idea-to-prototype#article",
       "headline": "Building an AI product from idea to prototype: the PiLENS story",
-      "description": "How we approached PiLENS, our first product: the problem, the limits we set ourselves, how the system works and the numbers we measured in our tests.",
+      "description": "How we approached PiLENS, our first product: the problem, the limits we set ourselves, how the system works and what our tests showed.",
       "image": {
         "@type": "ImageObject",
         "url": "https://pivisen.com/assets/images/blog/cover-pilens-story.webp?v=4104b7c1e0",
@@ -97,7 +97,7 @@
         "@id": "https://pivisen.com/blog/building-pilens-from-idea-to-prototype"
       },
       "articleSection": "Company News",
-      "wordCount": 729,
+      "wordCount": 664,
       "timeRequired": "PT4M",
       "inLanguage": "en",
       "isPartOf": {
@@ -174,7 +174,7 @@
             </nav>
             <a class="tag" href="/blog?category=Company%20News">Company News</a>
             <h1>Building an AI product from idea to prototype: the PiLENS story</h1>
-            <p class="lead">How we approached PiLENS, our first product: the problem, the limits we set ourselves, how the system works and the numbers we measured in our tests.</p>
+            <p class="lead">How we approached PiLENS, our first product: the problem, the limits we set ourselves, how the system works and what our tests showed.</p>
             <div class="post-meta">
               <span><svg class="icon" aria-hidden="true"><use href="/assets/images/icons.svg?v=e8166be494#calendar"></use></svg><time datetime="2026-10-25T08:00:00+05:00">25 October 2026</time></span>
               <span><svg class="icon" aria-hidden="true"><use href="/assets/images/icons.svg?v=e8166be494#clock"></use></svg>4 min read</span>
@@ -194,7 +194,7 @@
                   <li><a href="#the-problem">The problem</a></li>
                   <li><a href="#the-limits-we-set-ourselves">The limits we set ourselves</a></li>
                   <li><a href="#how-pilens-works">How PiLENS works</a></li>
-                  <li><a href="#what-we-measured">What we measured</a></li>
+                  <li><a href="#what-we-measured">What our tests showed</a></li>
                   <li><a href="#what-we-took-away">What we took away</a></li>
                   <li><a href="#what-s-next">What’s next</a></li>
                 </ol>
@@ -223,8 +223,8 @@
 <h2 id="the-limits-we-set-ourselves">The limits we set ourselves</h2>
 <p>PiLENS was designed around five rules. They shaped every technical decision.</p>
 <ul>
-  <li><strong>Small and low-cost.</strong> PiLENS had to run on a Raspberry Pi 5, a small and affordable computer.</li>
-  <li><strong>No GPU.</strong> All the AI had to run on the device’s ordinary processor (CPU).</li>
+  <li><strong>Small and low-cost.</strong> PiLENS had to run on a small and affordable computer.</li>
+  <li><strong>No extra computer.</strong> All the AI had to run on that one small device, without an expensive graphics card.</li>
   <li><strong>Video stays on the premises.</strong> Footage is processed on the device, inside the building.</li>
   <li><strong>Real time.</strong> The system has to keep up with live video, not catch up later.</li>
   <li><strong>Alerts people can trust.</strong> The owner should only be notified about events that have been checked.</li>
@@ -234,25 +234,25 @@
 <h2 id="how-pilens-works">How PiLENS works</h2>
 <p>PiLENS follows three simple steps.</p>
 <ol>
-  <li><strong>Watch.</strong> The camera feeds live video to the PiLENS unit on site. PiLENS looks at the video in short clips, each 2.4 seconds long, because actions like theft or a fight only make sense as movement over time.</li>
-  <li><strong>Detect and double-check.</strong> The AI on the device checks each clip for signs of theft or violent incidents. When it finds one, a second AI check reviews the event before going further.</li>
+  <li><strong>Watch.</strong> The camera feeds live video to the PiLENS unit on site. PiLENS follows movement, not single pictures, because actions like theft or a fight only make sense over time.</li>
+  <li><strong>Detect and double-check.</strong> The AI on the device looks for signs of theft or violent incidents. When it finds one, a second AI check reviews the event before going further.</li>
   <li><strong>Alert.</strong> Only events confirmed by the second check are sent to the owner.</li>
 </ol>
-<p>The second check is the part we care about most. A detector that looks at every clip has to be quick and alert, which means it will sometimes react to harmless things. Instead of making that first stage less sensitive, and risking missed incidents, PiLENS adds a second AI check that confirms each flagged event before the owner is notified.</p>
+<p>The second check is the part we care about most. A detector that looks at everything has to be quick and alert, which means it will sometimes react to harmless things. Instead of making that first stage less sensitive, and risking missed incidents, PiLENS adds a second AI check that confirms each flagged event before the owner is notified.</p>
 
-<h2 id="what-we-measured">What we measured</h2>
-<p>We tested PiLENS against the limits we had set. These are the results from our tests:</p>
+<h2 id="what-we-measured">What our tests showed</h2>
+<p>We tested PiLENS against the limits we had set:</p>
 <ul>
-  <li>Checks each 2.4-second video clip in about 0.14 seconds on a Raspberry Pi 5 CPU.</li>
-  <li>Ran 2 hours live at 30 frames per second without dropping a frame.</li>
-  <li>A second AI check cut false alerts on normal test videos from 16.4% to 3.6%.</li>
+  <li>It keeps up with live video on its own small device.</li>
+  <li>It stays steady when it runs for a long time without a break.</li>
+  <li>The second AI check removed most of the false alerts on ordinary videos.</li>
 </ul>
-<p>In plain terms: each clip is checked far faster than it takes to happen, so the system keeps up with live video with time to spare. It stayed stable during a continuous live run. And the second check removed most of the false alerts on ordinary footage where nothing bad was happening, which is exactly the kind of footage a real shop produces most of the day.</p>
+<p>The last point matters most. Ordinary footage, where nothing bad is happening, is exactly what a real shop produces most of the day.</p>
 
 <h2 id="what-we-took-away">What we took away</h2>
 <p>A few lessons from building PiLENS now guide how we work:</p>
 <ul>
-  <li><strong>Write the limits down first.</strong> Clear rules such as “no GPU” and “video stays on site” made hard choices much easier.</li>
+  <li><strong>Write the limits down first.</strong> Clear rules such as “one small device” and “video stays on site” made hard choices much easier.</li>
   <li><strong>Treat false alarms as a product problem.</strong> They decide whether people keep the alerts switched on. We explain why in <a href="/blog/reducing-false-alarms-in-ai-security">Why false alarms matter in AI security</a>.</li>
   <li><strong>Measure normal days, not only incidents.</strong> Testing on ordinary footage tells you what living with a system will feel like.</li>
   <li><strong>Small hardware is enough for more than people expect.</strong> With careful design, useful real-time AI can run on a low-cost device.</li>

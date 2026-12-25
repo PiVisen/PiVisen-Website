@@ -20,7 +20,7 @@
 
   var clamp = PV.clamp, shapes = "", hover = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
   var base = "/assets/scene/", version = document.body.dataset.v || "", end = version ? "?v=" + version : "";
-  var data = {}, S, items = [], frame = 0, last = 0, mouse = { x: 0, y: 0, on: false }, sheet = document.createElement("canvas"), speed = [], slow = 0;
+  var data = {}, S, items = [], fine = 2, frame = 0, last = 0, mouse = { x: 0, y: 0, on: false }, sheet = document.createElement("canvas"), speed = [], slow = 0;
 
   // the square pictures are for phones and tablets held upright: a place takes the same file as the still picture that lies under it
   function square(el) { var s = el.querySelector("source"); return s ? window.matchMedia(s.media).matches : window.matchMedia("(max-width: 899px), (max-width: 1100px) and (orientation: portrait)").matches && el.clientWidth <= el.clientHeight; }
@@ -35,8 +35,8 @@
     return t;
   }
   function size(t) {
-    // drawn a little larger than shown, so that the outlines are smooth on every screen
-    var big = t.big || t.turn, d = Math.min(Math.max(window.devicePixelRatio || 1, big ? 1.5 : 2), 2), w = t.el.clientWidth, h = t.el.clientHeight, k = Math.min(d, (big ? 1920 : 1200) / Math.max(w, 1)); t.k = k;
+    // point for point as sharp as the screen shows it
+    var d = Math.min(Math.max(window.devicePixelRatio || 1, 1), fine), w = t.el.clientWidth, h = t.el.clientHeight, k = Math.min(d, 2880 / Math.max(w, h, 1)); t.k = k;
     w = Math.max(2, Math.round(w * k)); h = Math.max(2, Math.round(h * k)); if (t.c.width !== w || t.c.height !== h) { t.c.width = w; t.c.height = h; t.drawn = ""; }
   }
   function ask(t) {
@@ -56,7 +56,7 @@
     var p = t.pen, k = t.k, W = t.c.width, H = t.c.height;
     (data[t.name].b || []).forEach(function (b) {
       var a = S.spotUV(t.name, [b[0], b[1]], b[4], cam, zoom, W / H), z = S.spotUV(t.name, [b[2], b[3]], b[4], cam, zoom, W / H); if (!a || !z) return;
-      PV.box(p, a[0] * W, a[1] * H, z[0] * W, z[1] * H, k * 0.92, "#3BE0B8", "Person", 1, b[4]);
+      PV.box(p, a[0] * W, a[1] * H, z[0] * W, z[1] * H, k * 0.92, "#3BE0B8", b[5] || "Person", 1, b[4]);
     });
     PV.names(p);
   }
@@ -68,7 +68,7 @@
       var want = aim(t), e = 1 - Math.exp(-dt * 0.007); if (!t.drawn) e = 1; t.x += (want.x - t.x) * e; t.y += (want.y - t.y) * e; t.near += (want.near - t.near) * e;
       t.busy = Math.abs(want.x - t.x) + Math.abs(want.y - t.y) + Math.abs(want.near - t.near) > 0.002;
       if (t.people) { var f = t.people; f.k = Math.min(1, f.k + dt / 500); if (!f.v.paused || f.fresh) t.busy = true; }
-      key = [t.x.toFixed(3), t.y.toFixed(3), t.near.toFixed(3), W, H, S.step, S.scale].join(); if (key === t.drawn && !(t.people && (t.people.fresh || t.people.k < 1 || !t.people.callback))) return false;
+      key = [t.x.toFixed(3), t.y.toFixed(3), t.near.toFixed(3), W, H].join(); if (key === t.drawn && !(t.people && (t.people.fresh || t.people.k < 1 || !t.people.callback))) return false;
       cam = PV.pose(data[name]); if (S.pics[name].square) { var q = data[name].m.w; cam.win = [q[0], q[1], 0, 1]; } var r = S.room(name) * (t.big ? 1 : 1.25); zoom = 1.05 + t.near * 0.12; cam.j = S.hold(cam, name, [r * t.x, r * t.y], zoom, W / H); d = { a: name, cam: cam, zoom: zoom, vig: t.big ? 0.3 : 0.12 }; t.drawn = key;
     }
     if (sheet.width < W || sheet.height < H) { sheet.width = Math.max(sheet.width, W); sheet.height = Math.max(sheet.height, H); }
@@ -109,8 +109,8 @@
     // at rest the box stands exactly where a photograph was taken
     if (t.own ? !t.hold && !t.push : t.rest > 140) t.to = Math.round(t.to * n) / n;
     t.at += (t.to - t.at) * (1 - Math.exp(-dt * 0.008)); t.busy = Math.abs(t.to - t.at) > 0.0002 || t.push && !t.hold || !t.own && t.rest <= 140; if (!t.busy) t.at = t.to;
-    var key = [t.at.toFixed(4), t.c.width, t.c.height, S.step, S.scale].join(); if (key === t.drawn) return null; t.drawn = key;
-    var e = S.between(t.way, t.at); return { a: e.a, b: e.b, p: e.p, cam: t.way.path.at(t.at), zoom: 1.02, vig: 0.2 };
+    var key = [t.at.toFixed(4), t.c.width, t.c.height].join(); if (key === t.drawn) return null; t.drawn = key;
+    var e = S.between(t.way, t.at); return { a: e.a, b: e.b, c: e.c, p: e.p, cam: t.way.path.at(t.at), zoom: 1.02, vig: 0.2 };
   }
 
   /* films in a page hero --------------------------------------------------- */
@@ -129,7 +129,7 @@
     items.forEach(function (t) { if (t.people) run(t); if (!t.view) return; t.busy = false; paint(t, dt); if (t.busy) busy = true; });
     if (busy) { watch(dt); frame = requestAnimationFrame(tick); }
   }
-  function watch(dt) { speed.push(dt); if (speed.length < 40) return; var late = PV.late(speed); speed = []; if (late && slow < 2) { slow++; S.scale = slow === 1 ? 0.7 : 0.5; } }
+  function watch(dt) { speed.push(dt); if (speed.length < 40) return; var late = PV.late(speed); speed = []; if (late && slow < 2) { slow++; fine = slow === 1 ? 1.4 : 1; items.forEach(size); } }
   function wake() { if (!frame && S) { last = performance.now() - 16; frame = requestAnimationFrame(tick); } }
 
   // a phone was turned: the other set of pictures
@@ -139,7 +139,7 @@
   }
   function begin() {
     shapes = shape();
-    S = PV.Scene(sheet, { data: data, base: base, v: version, sizes: 6, home: document.body, onback: function () { items.forEach(function (t) { t.drawn = ""; }); wake(); } });
+    S = PV.Scene(sheet, { data: data, base: base, v: version, home: document.body, onback: function () { items.forEach(function (t) { t.drawn = ""; }); wake(); } });
     items = pics.concat(turns).map(Item); items.forEach(size);
     PV.photos = { items: items, S: S, step: function (dt) { items.forEach(function (t) { t.view = true; paint(t, dt); }); }, ask: function () { items.forEach(ask); }, mouse: mouse };
     var near = new IntersectionObserver(function (list) { list.forEach(function (e) { var t = items.filter(function (i) { return i.el === e.target; })[0]; t.close = e.isIntersecting; if (t.close) { size(t); ask(t); } }); }, { rootMargin: "60% 0px" });
