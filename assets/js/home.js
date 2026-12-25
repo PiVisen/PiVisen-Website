@@ -15,7 +15,7 @@
   var root = document.querySelector("[data-flight]"), PV = window.PV;
   if (!root || !PV) return;
   // these visitors get the still pictures: less motion wanted, saving data, or a browser without WebGL 2
-  var stillOnly = window.matchMedia("(prefers-reduced-motion: reduce)").matches || Boolean(navigator.connection && navigator.connection.saveData) || !PV.supported();
+  var stillOnly = window.matchMedia("(prefers-reduced-motion: reduce)").matches || Boolean(navigator.connection && navigator.connection.saveData) || !PV.supported() || PV.slow();
 
   var clamp = PV.clamp, mix = PV.mix, smooth = PV.smooth, soft = PV.soft;
   var stage = root.querySelector(".flight-stage"), canvas = root.querySelector(".flight-view"), marks = root.querySelector(".flight-marks"), pen = marks.getContext("2d");
@@ -44,7 +44,12 @@
   var LENS_CAMERA = [4.3353, 11.2925, 2.9416], LENS_BOX = [1.7166, 9.5079, 1.068];
   var rule = { now: 0, from: 0, t: 1, since: 0, open: -9999 }, place = { now: 1, from: 1, t: 1, since: 0 };
 
-  function fail() { root.classList.remove("is-live"); cancelAnimationFrame(frame); frame = 0; stillOnly = true; showStill("rule", RULES[rule.now].still || RULES[rule.now].pic, asks[rule.now]); showStill("places", STILLS[PLACES[place.now]] || PLACES[place.now], picks[place.now]); }
+  function fail() {
+    // the page gets shorter: the visitor stays at the same part of the walk
+    var here = root.classList.contains("is-live") && shots.length ? shots[Math.round(where())] : null; root.classList.remove("is-live"); if (here && window.scrollY > 60 && window.scrollY < (root.end || 0)) here.el.scrollIntoView({ block: "start", behavior: "instant" }); answer(false); cancelAnimationFrame(frame); frame = 0; stillOnly = true; if (S && !S.lost) S.restart(small);
+    showStill("rule", RULES[rule.now].still || RULES[rule.now].pic, asks[rule.now]); showStill("places", STILLS[PLACES[place.now]] || PLACES[place.now], picks[place.now]); }
+  // the other 3D pictures of the page wait for what the walk finds out about the graphics card (photo3d.js)
+  var answer; PV.walk = new Promise(function (ok) { answer = ok; }); if (stillOnly) answer(!PV.slow());
   // still pictures: a chosen sentence or place shows its own one
   function showStill(shot, name, button) {
     var pic = root.querySelector('[data-shot="' + shot + '"] .shot-still'), img = pic && pic.querySelector("img"), end = version ? "?v=" + version : ""; if (!img) return;
@@ -313,7 +318,7 @@
     // the page itself never waits for the picture: that is drawn in every frame, or evenly in every second one
     rested = now !== want || glide.busy || rule.t < 1 || place.t < 1 ? 0 : rested + dt; moving = S.moving = rested < 160; count++;
     if (!started || ms < drawnAt || ms - drawnAt >= pace.ask(S.cost, canvas.width * canvas.height) || !moving && paused) { drawnAt = ms; draw(); } if (count % 8 === 0 || !kept) keepNear(); pace.frame(dt, now !== want && started && dt < 64 + 1);
-    if (pace.misses > 3) { fail(); return; } // far too slow, all the time: the still pictures, just as sharp, are better than that
+    if (pace.misses > 1) { PV.slow(true); fail(); return; } // far too slow, all the time: the still pictures, just as sharp, are better than that
     if (visible && (!paused || moving || now !== want || glide.busy || rule.t < 1 || place.t < 1)) frame = requestAnimationFrame(tick);
   }
   // the visitor has gone on to the rest of the page: the graphics card needs its room there. The photographs of this place stay
@@ -357,6 +362,9 @@
     // from the box into its lens; while the close pictures are missing, the camera still moves up to the glass
     var k = data.k3, push = ["k3", "k3a", "k3b"].filter(function (n) { return data[n]; }), f = PV.vec.unit([0, 1, 2].map(function (o) { return LENS_BOX[o] - k.p[o]; })), r = PV.vec.unit(PV.vec.cross(f, [0, 0, 1])), u = PV.vec.cross(r, f);
     ways.push = way(push, push.length > 1 ? null : [{ p: [0, 1, 2].map(function (o) { return LENS_BOX[o] - f[o] * 0.12; }), r: r, u: u, f: f, fx: k.fx, d: 0.12, pan: 0 }]);
-    return S.load("s0").then(begin);
+    return S.load("s0").then(function () {
+      var d = Math.min(window.devicePixelRatio || 1, 2), w = window.innerWidth * d, h = window.innerHeight * d, k = Math.min(1, (tall ? 1900 : 3840) / Math.max(w, h));
+      if (S.tooSlow("s0", still("s0"), Math.round(w * k), Math.round(h * k), 11)) { fail(); return; } answer(true); begin();
+    });
   }).catch(function (e) { if (window.console) console.warn("The 3D walk could not start:", e); fail(); });
 })();

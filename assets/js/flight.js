@@ -156,7 +156,7 @@
     // browsers that do not tell how long the graphics card needs: the time between the frames has to do
     P.frame = function (dt, moving) {
       if (!moving) { list.length = 0; return; } list.push(dt); if (list.length < 24) return; list.sort(function (a, b) { return a - b; }); var mid = list[12], late = list[18]; list.length = 0;
-      if (mid > 60) P.misses++; else P.misses = 0;
+      if (mid > 40) P.misses++; else P.misses = 0;
       if (mid > 21 || late > 30) { slow = true; calm = 0; } else if (mid < 18 && ++calm > 12) { slow = false; calm = 0; }
     };
     P.ask = function (cost, points) { var need = cost * points / 1e6; return need ? need < 5 ? 0 : need < 12 ? 12 : 28 : slow ? 28 : 12; }; // need: milliseconds for one picture
@@ -164,6 +164,13 @@
   };
 
   /* THE SCENE ----------------------------------------------------------- */
+  // A graphics card that needs too long for one picture would hold up the whole page, the scrolling too. It is asked once, before the first 3D
+  // picture is shown; the answer is kept until the website changes. ?slow and ?fast in the address choose by hand, ?check shows what was found
+  var KEY = "pv-pictures", mark = (document.body && document.body.dataset.v) || "1"; PV.found = {};
+  PV.slow = function (yes) {
+    if (yes === undefined) { if (/[?&]slow/.test(location.search)) return true; if (/[?&]fast/.test(location.search)) return false; try { return localStorage.getItem(KEY) === "still " + mark; } catch (e) { return false; } }
+    PV.found.slow = yes; try { if (yes) localStorage.setItem(KEY, "still " + mark); else localStorage.removeItem(KEY); } catch (e) { /* private window */ } return yes;
+  };
   PV.supported = function () {
     try { return Boolean(window.WebGL2RenderingContext && window.DecompressionStream && window.createImageBitmap); } catch (e) { return false; }
   };
@@ -242,7 +249,7 @@
     function upload(p) { return new Promise(function (ok, no) { jobs.push({ p: p, ok: ok, no: no }); pump(); }); }
     function pump() { if (!pumping) { beat = 0; pumping = requestAnimationFrame(work); } }
     function work(ms) {
-      pumping = 0; var dt = beat ? ms - beat : 16, n = S.hurry ? 8 : Math.max(1, Math.min(6, Math.round((S.cost ? 6 / S.cost : 2) * (S.moving ? 1 : 2) * (dt > 22 ? 0.5 : 1))), Math.floor(dt / 30)); beat = ms; // a fast graphics card takes more of them in one frame
+      pumping = 0; var dt = beat ? ms - beat : 16, n = S.hurry ? 8 : Math.max(1, Math.min(6, Math.round((S.cost ? 10 / S.cost : 2) * (S.moving ? 1 : 2) * (dt > 22 ? 0.5 : 1))), Math.floor(dt / 30)); beat = ms; // a fast graphics card takes more of them in one frame
       while (n-- > 0 && !S.lost) {
         if (!job) { if (!jobs.length) return; if (S.rank && jobs.length > 1) jobs.forEach(function (j) { j.at = S.rank(j.p.name); }); var best = 0; if (S.rank) jobs.forEach(function (j, i) { if (j.at < jobs[best].at) best = i; }); job = jobs.splice(best, 1)[0]; if (job.p.gone || !job.p.image) { job.ok(); job = null; n++; continue; } job.steps = null; }
         try { if (!job.steps) job.steps = stepsOf(job.p); if (job.p.gone) { job.steps.end(); job.ok(); job = null; continue; } job.steps.shift()(); if (!job.steps.length) { job.p.ready = true; job.ok(); job = null; } } catch (e) { var j = job; job = null; j.no(e); }
@@ -380,6 +387,13 @@
       while (asked.length && gl.getQueryParameter(asked[0].q, gl.QUERY_RESULT_AVAILABLE)) { var o = asked.shift(), v = gl.getParameter(clocks.GPU_DISJOINT_EXT) ? 0 : gl.getQueryParameter(o.q, gl.QUERY_RESULT) / 1e6; gl.deleteQuery(o.q); if (v > 0.05 && v < 1000) { v /= o.n; S.cost = S.cost ? S.cost + (v - S.cost) * (v > S.cost ? 0.5 : 0.12) : v; } }
       if (asked.length > 2 || since++ % 3) return null; var q = gl.createQuery(); gl.beginQuery(clocks.TIME_ELAPSED_EXT, q); return { q: q, n: points / 1e6 };
     }
+    // Draws a photograph a few times, waits until it is really finished and says whether that takes longer than most milliseconds
+    S.tooSlow = function (name, cam, w, h, most) {
+      if (/[?&]fast/.test(location.search) || location.hostname === "127.0.0.1" && !/[?&]ask/.test(location.search)) return false;
+      var px = new Uint8Array(4), best = 1e9, i, t, W = canvas.width, H = canvas.height; canvas.width = w; canvas.height = h;
+      for (i = 0; i < 4 && best > most * 0.5; i++) { t = performance.now(); S.draw({ a: name, cam: cam, w: w, h: h }); gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px); t = performance.now() - t; if (i) best = Math.min(best, t); if (i && t > most * 4) break; }
+      canvas.width = W; canvas.height = H; PV.found.card = card; PV.found.ms = Math.round(best * 10) / 10; PV.found.size = w + "x" + h; return PV.slow(best > most);
+    };
     // d: { a, b, c, p, mode, cam, camB, info, time, zoom, vig, w, h }
     S.draw = function (d) {
       if (S.lost) return; var a = S.pics[d.a], b = d.b && S.pics[d.b], c = d.c && S.pics[d.c], e = d.e && S.pics[d.e], zoom = d.zoom || 1.04, k;
@@ -448,4 +462,14 @@
   };
 
   PV.vec = { dot: dot, unit: unit, cross: cross };
+
+  // ?check in the address: a small note with the graphics card, its time for one picture and the frames of the last second
+  if (/[?&]check/.test(location.search)) {
+    var note = document.createElement("pre"), beats = []; note.style.cssText = "position:fixed;left:8px;bottom:8px;z-index:99;margin:0;padding:8px 10px;font:13px/1.5 monospace;color:#fff;background:#071321;white-space:pre-wrap;max-width:90vw"; document.body.appendChild(note);
+    requestAnimationFrame(function step(ms) {
+      beats.push(ms); while (beats[0] < ms - 1000) beats.shift(); var worst = 0; beats.forEach(function (b, i) { if (i) worst = Math.max(worst, b - beats[i - 1]); });
+      if (Math.floor(ms / 250) !== Math.floor((beats[beats.length - 2] || 0) / 250)) note.textContent = "frames " + beats.length + "  longest " + Math.round(worst) + " ms\n" + (PV.found.card || "no 3D asked") + "\n" + (PV.found.ms ? PV.found.ms + " ms a picture, " + PV.found.size : "") + "\n" + (PV.slow() ? "still pictures" : "3D") + "  " + window.innerWidth + "x" + window.innerHeight + " @" + window.devicePixelRatio;
+      requestAnimationFrame(step);
+    });
+  }
 })();
