@@ -1,12 +1,12 @@
 /* =====================================================================
    PiVisen AI: real 3D places in the browser (WebGL2, no library)
    ---------------------------------------------------------------------
-   Every place was built in 3D by us and photographed from many points.
-   For each photograph we keep the picture, the exact distance of every
-   point in it and the numbers of the camera. From these three things
-   this file rebuilds the place as a surface with about 230,000 points,
-   so the visitor can move through it, and joins two photographs into
-   one view while the camera flies from the first to the second.
+   Every place was built in 3D by us and photographed from several points.
+   The browser gets the true shapes of the place (geo/*.geo) and these
+   photographs. It draws the shapes from wherever the visitor stands and
+   lays the photographs over them like slides from a projector, each one
+   only on what its camera could see. So the outline of every thing is a
+   real edge at the full sharpness of the screen, whatever the way.
 
    PV.Scene(canvas, options)   places that can be drawn from any point
    PV.pose, PV.path            cameras and smooth ways between them
@@ -68,218 +68,165 @@
   };
 
   /* SHADERS ------------------------------------------------------------ */
-  var HEAD = "#version 300 es\nprecision highp float; precision highp int; precision highp usampler2D; precision highp sampler2D;\n";
-  // Puts every point of a photograph back to its true place, then looks at it with the new camera
-  var VS = HEAD + [
-    "uniform usampler2D uZ; uniform ivec3 uG; uniform vec4 uW; uniform float uN; uniform vec3 uP,uR,uU,uF; uniform vec2 uK;",
-    "uniform vec3 cP,cR,cU,cF; uniform vec4 uV; uniform vec2 uJ; uniform float uBack; out vec2 vUV; out float vD,vE;",
-    "float at(ivec2 p){ return float(texelFetch(uZ,clamp(p,ivec2(0),uG.xy-1),0).r); }",
-    "void main(){",
-    "  int w=uG.x/uG.z, i=gl_VertexID; ivec2 c=ivec2(i%w,i/w); ivec2 q=min(c*uG.z+uG.z/2,uG.xy-1); ivec2 e=ivec2(w,uG.y/uG.z)-1;",
-    "  float k=at(q), s=k/65535.0, z=uN/max(s,1e-4); int g=uG.z;",
-    // a flat surface has no bend here; a big one means that a near thing ends at this point and something far begins
-    "  float bend=max(abs(at(q+ivec2(g,0))+at(q-ivec2(g,0))-2.0*k),abs(at(q+ivec2(0,g))+at(q-ivec2(0,g))-2.0*k))/max(k,1.0); vE=smoothstep(0.06,0.10,bend);",
-    "  vec2 uv=(vec2(q)+0.5)/vec2(uG.xy); if(c.x==0)uv.x=0.0; if(c.x==e.x)uv.x=1.0; if(c.y==0)uv.y=0.0; if(c.y==e.y)uv.y=1.0;",
-    "  vec2 full=mix(uW.xy,uW.zw,uv), n=vec2(full.x*2.0-1.0,1.0-full.y*2.0);",
-    "  vec3 d=uP+uF*z+uR*(n.x/uK.x*z)+uU*(n.y/uK.y*z)-cP; float Z=dot(d,cF);",
-    "  vUV=uv; vD=Z; float X=(dot(d,cR)-uJ.x)*uV.x+Z*uV.z, Y=(dot(d,cU)-uJ.y)*uV.y+Z*uV.w; const float a=0.02,b=400.0;",
-    // the hidden side stands a little further back, so it never shines through the photograph
-    "  gl_Position=vec4(X,Y,(b+a)/(b-a)*Z-2.0*a*b/(b-a)/(1.0+0.03*uBack),Z);",
-    "}"
+  var HEAD = "#version 300 es\nprecision highp float; precision highp int; precision highp sampler2D; precision highp sampler2DShadow;\n", NEAR = 0.02, FAR = 400;
+  // every point of the place, seen with a camera
+  var EYE = "uniform vec3 cP,cR,cU,cF; uniform vec4 uV; uniform vec2 uJ,uN; invariant gl_Position;\nvec4 see(vec3 q){ vec3 d=q-cP; float Z=dot(d,cF); return vec4((dot(d,cR)-uJ.x)*uV.x+Z*uV.z,(dot(d,cU)-uJ.y)*uV.y+Z*uV.w,uN.x*Z-uN.y,Z); }\n";
+  var VS = HEAD + EYE + "layout(location=0) in vec3 aP; layout(location=1) in vec3 aC; centroid out vec3 vP,vC; out float vZ; void main(){ gl_Position=see(aP); vP=aP; vC=aC; vZ=gl_Position.w; }";
+  var FLAT = HEAD + "void main(){}";
+  // what lies over the finished picture: the opening iris (1), the wave of light that measures the room (2), the soft end above the words on phones, a little shade in the corners
+  var LAST = [
+    "uniform float uM,uT,uW,uVig,uCut; uniform vec4 uI; uniform vec2 uR; uniform vec3 uGlow; uniform bool uSecond;",
+    "float hash(vec2 p){ vec3 q=fract(vec3(p.xyx)*0.1031); q+=dot(q,q.yzx+33.33); return fract((q.x+q.y)*q.z); }",
+    "vec4 last(vec3 c,float k,float z){",
+    "  vec2 px=gl_FragCoord.xy, v=px/uR, g=v-0.5; vec3 add=vec3(0.0); float al=1.0; c*=1.0-uVig*dot(g,g)*1.1;",
+    "  if(uM>0.5&&uM<1.5){ float r=length((v-uI.xy)*vec2(uR.x/uR.y,1.0)), e=uI.z, s=uI.w;",
+    "    if(!uSecond) c*=mix(1.0,smoothstep(e*0.96,e*1.7+0.02,r),smoothstep(0.0,0.12,e));",
+    "    else { float small=smoothstep(1.5,0.5,e), t=clamp(r/max(e,0.001),0.0,1.0); al=1.0-smoothstep(e-s,e,r); c*=mix(1.0,1.0-t*t*t*0.75,small); add=uGlow*exp(-abs(r-e)/max(s*0.7,0.004))*0.6*smoothstep(0.01,0.10,e)*smoothstep(1.5,0.7,e); } }",
+    "  else if(uM>1.5&&uSecond){ float w=uI.y, s=uI.x-z, m=smoothstep(-w*0.03,w*0.03,s), on=smoothstep(0.0,0.06,uW)*smoothstep(1.0,0.86,uW), l=exp(-abs(s)/(w*0.03)), tail=step(0.0,s)*exp(-s/(w*0.45)); vec2 q=abs(fract(px/7.0)-0.5);",
+    "    add=uGlow*(l*0.8+tail*smoothstep(0.40,0.12,length(q))*0.42)*on; c*=m; al=1.0-(1.0-m)*(1.0-0.45*on*exp(min(s,0.0)/(w*0.6))); if(m>0.0) c/=max(al,1e-4); }",
+    "  c+=(hash(px+fract(uT)*91.7)-0.5)/150.0; al*=k; c=c*al+add*k; if(uCut>0.0) c=mix(vec3(0.027,0.075,0.129)*al,c,smoothstep(uCut-0.004,uCut+0.24*min(1.0,uCut*5.0),v.y)); return vec4(c,al);",
+    "}\n"
   ].join("\n");
-  // Colour, and in alpha how well this photograph shows the point (stretched places count little)
-  var FS = HEAD + [
-    "in vec2 vUV; in float vD,vE; uniform sampler2D uT; uniform vec4 uS; uniform float uEdge,uFar; uniform highp float uBack; layout(location=0) out vec4 o; layout(location=1) out vec4 d; layout(location=2) out vec4 f;",
-    "uniform usampler2D uZ; uniform ivec3 uG; uniform vec4 uW; uniform float uN; uniform vec3 uP,uR,uU,uF,cP,cF; uniform vec2 uK;",
-    // a point of the grid: how far it is from the new camera, how far it was in the photograph, and its stored value
-    "vec3 corner(ivec2 c){ ivec2 q=min(c*uG.z+uG.z/2,uG.xy-1); float k=float(texelFetch(uZ,q,0).r), z=uN/max(k/65535.0,1e-4); vec2 w=mix(uW.xy,uW.zw,(vec2(q)+0.5)/vec2(uG.xy)), n=vec2(w.x*2.0-1.0,1.0-w.y*2.0); return vec3(dot(uP+uF*z+uR*(n.x/uK.x*z)+uU*(n.y/uK.y*z)-cP,cF),z,k); }",
-    "void main(){",
-    "  vec2 x=dFdx(vUV)*uS.xy, y=dFdy(vUV)*uS.xy; float a=dot(x,x), b=dot(x,y), c=dot(y,y), t=a+c, r=sqrt(max((a-c)*(a-c)+4.0*b*b,0.0)), m=sqrt(max((t-r)*0.5,0.0))/uS.z;",
-    "  vec2 uv=vUV, gx=x, gy=y, g=vec2(dFdx(vD),dFdy(vD)), gi=vec2(dFdx(1.0/vD),dFdy(1.0/vD)); float D=vD; if(uBack>0.5){ if(vE>0.94&&m<0.40) discard; }",
-    // a cell of the grid between a near and a far thing: the near thing keeps the outline it has in the photograph,
-    // and where the two have moved apart there is a hole, in which the surface behind (PEEL) is seen
-    "  else if(vE>0.9){",
-    "    ivec2 i=clamp(ivec2(floor((vUV*vec2(uG.xy)-0.5-float(uG.z/2))/float(uG.z))),ivec2(0),uG.xy/uG.z-2); vec3 A=corner(i), B=corner(i+ivec2(1,0)), C=corner(i+ivec2(0,1)), E=corner(i+ivec2(1,1));",
-    "    vec4 k=vec4(A.z,B.z,C.z,E.z); float hi=max(max(k.x,k.y),max(k.z,k.w)), lo=min(min(k.x,k.y),min(k.z,k.w));",
-    // (the sharpness of the photograph is taken from its size on the screen here: the cell itself can be squeezed to nothing)
-    "    if(hi>lo*1.08){ gx=vec2(uS.z,0.0); gy=gx.yx; vec4 n=step(vec4((hi+lo)*0.5),k), Z=vec4(A.x,B.x,C.x,E.x); float l=dot(n,vec4(1.0)), Zn=dot(n,Z)/l, Zf=dot(1.0-n,Z)/(4.0-l), zn=dot(n,vec4(A.y,B.y,C.y,E.y))/l, span=Zf-Zn;",
-    // h: how far this point is from the near to the far corner in the photograph, w: the same on the screen, s: how much wider the cell is now
-    "      if(Zn>0.001&&span>0.001){ float h=clamp((vD-Zn)/span,0.0,1.0), v=1.0/Zn-1.0/Zf, w=clamp((1.0/Zn-1.0/vD)/v,0.0,1.0), mn=uS.w*Zn/max(zn,0.0001), det=x.x*y.y-x.y*y.x; g/=span; vec2 G=vec2(y.y*g.x-x.y*g.y,x.x*g.y-y.x*g.x)/(abs(det)<1e-12?1e-12:det);",
-    // a triangle that lies wholly on one of the two sides has no outline in it: it keeps its colour
-    "        if(length(G)*uS.x*float(uG.z)<0.25*float(uG.x)) D=h<0.5?Zn:Zf; else {",
-    "        float s=length(G)*uS.z*mn*v/max(length(gi),1e-9), T=w*s; if(s>1.5&&T>0.3&&h<0.99) discard; T=min(T,1.0); uv+=G/max(dot(G,G),1e-9)*(T-h)/uS.xy; m=mn; D=T<0.5?Zn:Zf; } } } }",
-    // a thin rest of a torn cell: the surface behind is the better picture
-    "  if(uBack<0.5&&vE>0.02&&m<0.12) discard;",
-    "  float q=smoothstep(0.10,0.36,m); vec2 e=min(vUV,1.0-vUV); q*=mix(1.0,smoothstep(0.0,0.045,e.x)*smoothstep(0.0,0.06,e.y),uEdge);",
-    "  vec3 col=textureGrad(uT,uv,gx/uS.xy,gy/uS.xy).rgb;",
-    "  o=vec4(col,mix(0.008+0.992*q,0.004+0.296*q,uBack)); vec3 b3=fract(min(D/256.0,0.9999)*vec3(1.0,255.0,65025.0)); b3-=b3.yzz*vec3(1.0/255.0,1.0/255.0,0.0); d=vec4(b3,1.0);",
-    // for the places no photograph shows: good points count, and the farther ones count most
-    "  float w=smoothstep(0.45,0.95,q)*mix(0.03,1.0,smoothstep(0.35,1.0,D/uFar)); f=vec4(col*w,w);",
-    "}"
-  ].join("\n");
-  // The hidden side: where a near thing ends, the far surface is continued behind it, a few points further with every round
-  var PEEL = HEAD + [
-    "uniform usampler2D uZ; uniform sampler2D uC; uniform int uI; uniform float uL; layout(location=0) out vec4 o; layout(location=1) out uvec4 z;",
-    "void main(){",
-    "  ivec2 p=ivec2(gl_FragCoord.xy), e=textureSize(uZ,0)-1; float s=float(texelFetch(uZ,p,0).r), n=0.0, d=0.0; vec3 c=vec3(0.0);",
-    "  if(uI==0){ o=vec4(textureLod(uC,(vec2(p)+0.5)/vec2(e+1),uL).rgb,1.0); z=uvec4(uint(s)); return; }",
-    // the last rounds: every new point is mixed with the points of the same surface around it, so the continued part shows no streaks
-    "  if(uI>99){ vec4 k=texelFetch(uC,p,0); c=k.rgb; n=1.0; if(k.a<0.5) for(int i=0;i<4;i++){ ivec2 q=clamp(p+ivec2(i<2?i*2-1:0,i<2?0:i*2-5),ivec2(0),e); float t=float(texelFetch(uZ,q,0).r); if(abs(t-s)<0.07*max(s,t)){ c+=texelFetch(uC,q,0).rgb; n+=1.0; } } o=vec4(c/n,k.a); z=uvec4(uint(s)); return; }",
-    // alpha 0: this point keeps its value from now on. In the first round these are the points of the far side, right beside a near thing
-    "  vec4 k=texelFetch(uC,p,0); float near=0.0; if(k.a>0.5) for(int i=0;i<4;i++){ ivec2 q=clamp(p+ivec2(i<2?i*2-1:0,i<2?0:i*2-5),ivec2(0),e); float t=float(texelFetch(uZ,q,0).r); if(t<s*0.93){ n+=1.0; d+=t; c+=texelFetch(uC,q,0).rgb; } else if(t*0.93>s) near=1.0; }",
-    "  if(n>0.0){ o=vec4(c/n,0.0); z=uvec4(uint(d/n)); } else { o=vec4(k.rgb,uI==1&&near>0.5?0.0:k.a); z=uvec4(uint(s)); }",
-    "}"
+  // The colour of a point. Up to three photographs look at it: d where it lies in each one, z how far away. A photograph counts only
+  // where its camera really saw the point (D: how far it could see), away from the outlines in it, and more where it shows the point larger.
+  var FS = HEAD + LAST + [
+    "uniform vec3 cP,cR,cU; uniform vec2 uJ; centroid in vec3 vP,vC; in float vZ; uniform sampler2D T0,T1,T2; uniform sampler2DShadow D0,D1,D2; uniform vec3 pP[3],pR[3],pU[3],pF[3]; uniform vec4 pK[3],pW[3]; uniform vec2 pN[3]; out vec4 o;",
+    "#define LOOK(T,D,i) { vec3 d=vP-pP[i]; float z=dot(d,pF[i]), zz=max(z,0.001); vec2 uv=(vec2(dot(d,pR[i])*pK[i].x,dot(d,pU[i])*pK[i].y)/zz+pK[i].zw)*0.5+0.5, x=dFdx(uv)*pW[i].zw, y=dFdy(uv)*pW[i].zw, e=min(uv,1.0-uv); vec4 k=texture(T,uv); \\",
+    "  float m=min(e.x,e.y), see=texture(D,vec3(uv,pN[i].x-pN[i].y/(zz*0.996))), q=clamp(abs(x.x*y.y-x.y*y.x),0.04,1.0), g=max(k.a,1.0-smoothstep(0.03,0.16,distance(k.rgb,vC))), h=step(0.0,m)*step(0.01,z)*smoothstep(0.5,1.0,see)*g*mix(1.0,smoothstep(0.0,0.04,m),pW[i].y), w=pW[i].x*h*g*g*g*g*g*mix(1.0,q,pW[i].y); c+=k.rgb*w; s+=w; v=max(v,see*step(0.0,m)*step(0.01,z)*step(1e-6,pW[i].x)); n*=1.0-h*smoothstep(0.0,0.0005,pW[i].x); }",
+    // Close to an outline the colour comes from the nearest clean points of the same thing. What no photograph has seen (the wall behind a chair,
+    // when the eye moves aside) goes on from the nearest place beside it that was seen
+    "#define FILL(T,D,i) { vec3 d=vP-pP[i], t=cP+cR*uJ.x+cU*uJ.y-pP[i]; float z=dot(d,pF[i]), r=pN[i].x-pN[i].y/(max(z,0.001)*0.95), l=pN[i].x-pN[i].y/(max(z,0.001)*1.06), a=0.0; if(z>0.01){ vec2 b=vec2(dot(d,pR[i])*pK[i].x,dot(d,pU[i])*pK[i].y)/z, uv=(b+pK[i].zw)*0.5+0.5, g=vec2(dot(t,pR[i])*pK[i].x,dot(t,pU[i])*pK[i].y)-b*dot(t,pF[i]), q; vec3 e=vec3(0.0); \\",
+    "  for(int j=0;j<20&&(j<10||a<0.5);j++){ q=uv+vec2(cos(float(j)*0.6283),sin(float(j)*0.6283))*(j<10?2.0:4.5)/pW[i].zw; if(OKAY(T,D)){ e+=textureLod(T,q,0.0).rgb; a+=1.0; } } \\",
+    "  if(a>0.5) f=e/a; else if(dot(g,g)>1e-10){ bool hit=false; g*=vec2(pW[i].w/pW[i].z,1.0); g=g/length(g)*0.005*vec2(1.0,pW[i].z/pW[i].w); for(int j=1;j<15;j++){ q=uv+g*float(j); if(OKAY(T,D)){ hit=true; break; } } \\",
+    "  if(hit){ vec2 h=q; b=q-g; for(int j=0;j<4;j++){ q=(b+h)*0.5; if(OKAY(T,D)) h=q; else b=q; } q=h+(h-uv)*0.6; if(!(OKAY(T,D))) q=h; f=mix(vC,textureLod(T,q,0.0).rgb,min(1.0,(15.0-length((h-uv)/g)*0.7)/5.0)); } } } }",
+    "#define OKAY(T,D) min(min(q.x,q.y),min(1.0-q.x,1.0-q.y))>0.0&&textureLod(D,vec3(q,r),0.0)>0.95&&textureLod(D,vec3(q,l),0.0)<0.05&&textureLod(T,q,0.0).a>0.9",
+    "void main(){ vec3 c=vC*1e-7, f; float s=1e-7, n=1.0, v=0.0, k; LOOK(T0,D0,0) LOOK(T1,D1,1) LOOK(T2,D2,2) k=smoothstep(0.35,0.9,1.0-n); f=mix(vC,c/s,smoothstep(0.0,0.35,1.0-n)); if(k<0.98){ if(pW[0].x>=pW[1].x) FILL(T0,D0,0) else FILL(T1,D1,1) } o=last(mix(f,c/s,k),1.0,vZ); }"
   ].join("\n");
   var QUAD = HEAD + "out vec2 v; void main(){ vec2 p=vec2(gl_VertexID%2,gl_VertexID/2); v=p; gl_Position=vec4(p*2.0-1.0,0,1); }";
-  // Joins the two views: 0 one place, 1 an iris that opens, 2 a wave of light that measures the room
-  var JOIN = HEAD + [
-    "in vec2 v; uniform sampler2D A,B,dA,dB,fA,fB; uniform float uM,uT,uP,uVig,uCut; uniform vec4 uI; uniform vec2 uR; uniform vec3 uGlow; out vec4 o;",
-    "float dep(vec4 c){ return dot(c.rgb,vec3(1.0,1.0/255.0,1.0/65025.0))*256.0; }",
-    "float hash(vec2 p){ vec3 q=fract(vec3(p.xyx)*0.1031); q+=dot(q,q.yzx+33.33); return fract((q.x+q.y)*q.z); }",
-    // fills a gap from its surroundings: from the widest look to the closest one, as far as there is something to see
-    "vec3 fill(sampler2D t,sampler2D s,float two){ vec3 c=vec3(0.05,0.07,0.1); for(float l=8.0;l>0.5;l-=1.0){ vec4 k=textureLod(t,v,l); if(two>0.5) k+=textureLod(s,v,l); c=mix(c,k.rgb/max(k.a,1e-4),clamp(l>7.5?k.a*1e4:k.a*(l>4.5?9.0:5.0)-0.02,0.0,1.0)); } return c; }",
-    // how solid the picture is at this point: the mean of a small ring, so the outline of a near thing is a smooth line and not a stair
-    "float solid(sampler2D t,float m){ vec2 r=vec2(1.0,uR.x/uR.y)*0.0019; float s=m*2.0; for(int i=0;i<10;i++){ float g=float(i)*0.6283+0.39; s+=texture(t,v+vec2(cos(g),sin(g))*r*(i%2==0?1.0:3.2)).a; } return s/12.0; }",
-    // the picture without crumbs: a speck of the hidden side inside the photograph, or a lost bit of the photograph beside it, takes the colour of its surroundings
-    // (an empty or badly stretched point has no colour of its own, so it never takes part)
-    "vec4 one(sampler2D t,vec2 q){ vec2 z=vec2(textureSize(t,0)); return texture(t,(floor(q*z)+0.5)/z); }",
-    "vec4 calm(sampler2D t){ vec4 a=one(t,v); vec2 r=1.7*max(1.0,uR.y/800.0)/uR; float n=0.0, w=0.0; vec3 p=vec3(0.0), h=vec3(0.0); bool in_=a.a>0.5; if(in_){ vec4 k=texture(t,v); if(k.a>0.5) a=k; }",
-    "  for(int i=0;i<16;i++){ if(i==8&&in_&&n>7.5) return a; float g=float(i)*0.7854+(i<8?0.0:0.39), u=i<8?2.0:1.0; vec4 k=one(t,v+vec2(cos(g),sin(g))*r*(i<8?1.0:2.1)); if(k.a>0.5){ n+=1.0; p+=k.rgb; } else if(k.a>0.04){ h+=k.rgb*u; w+=u; } }",
-    "  if(in_){ float l=smoothstep(6.0,3.0,n); return mix(a,w>0.0?vec4(h/w,0.3):vec4(a.rgb,0.0),l); } if(a.a>0.04) a.rgb=(a.rgb*2.0+h)/(w+2.0); else if(w+n>0.0) a.rgb=w>0.0?h/w:p/n; float l=smoothstep(7.0,11.0,n); return mix(a,vec4(p/max(n,1.0),0.9),l); }",
-    // how much a photograph counts here: clean places fully, ragged ones and the hidden side only where the other one is no better
-    "float worth(float h,float s){ return smoothstep(0.30,0.95,h)*s*s*s+0.03*h; }",
-    "void main(){",
-    "  vec2 px=v*uR; vec4 a=calm(A); float ha=a.a; if(uM>0.5&&ha<0.26) a.rgb=mix(fill(fA,fA,0.0),a.rgb,smoothstep(0.05,0.26,ha)); vec3 c=a.rgb;",
-    "  if(uM<0.5){ if(uP>0.0){",
-    "    vec4 b=calm(B); float hb=b.a; a.a=worth(ha,solid(A,ha)); b.a=worth(hb,solid(B,hb)); float za=dep(texture(dA,v)), zb=dep(texture(dB,v)), k=smoothstep(0.03,0.97,uP), wa=a.a*a.a*max(1.0-k,0.0015), wb=b.a*b.a*max(k,0.0015);",
-    // the nearer surface wins where the two photographs disagree
-    "    float na=smoothstep(0.92,0.82,za/max(zb,0.001)), nb=smoothstep(0.92,0.82,zb/max(za,0.001)); wb*=1.0-na*a.a*0.94*smoothstep(1.0,0.86,uP); wa*=1.0-nb*b.a*0.94*smoothstep(0.0,0.14,uP);",
-    "    c=(a.rgb*wa+b.rgb*wb)/max(wa+wb,1e-12); float good=max(ha*smoothstep(1.0,0.985,uP),hb*smoothstep(0.0,0.015,uP)); if(good<0.26) c=mix(fill(fA,fB,1.0),c,smoothstep(0.05,0.26,good)); }",
-    "    else if(ha<0.26) c=mix(fill(fA,fA,0.0),c,smoothstep(0.05,0.26,ha)); }",
-    "  else if(uM<1.5){",
-    "    vec2 q=(v-uI.xy)*vec2(uR.x/uR.y,1.0); float r=length(q), e=uI.z, s=uI.w, small=smoothstep(1.5,0.5,e), t=clamp(r/max(e,0.001),0.0,1.0); vec3 b=texture(B,v+(v-uI.xy)*t*t*t*0.30*small).rgb*mix(1.0,1.0-t*t*t*0.75,small);",
-    "    float open=1.0-smoothstep(e-s,e,r), rim=exp(-abs(r-e)/max(s*0.7,0.004)); vec3 out_=a.rgb*mix(1.0,smoothstep(e*0.96,e*1.7+0.02,r),smoothstep(0.0,0.12,e)); c=mix(out_,b,open)+uGlow*rim*0.6*smoothstep(0.01,0.10,e)*smoothstep(1.5,0.7,e); }",
-    "  else {",
-    "    vec4 b=texture(B,v); float zb=dep(texture(dB,v)), f=uI.x, w=uI.y, s=f-zb, m=smoothstep(-w*0.03,w*0.03,s), on=smoothstep(0.0,0.06,uP)*smoothstep(1.0,0.86,uP), l=exp(-abs(s)/(w*0.03)), tail=step(0.0,s)*exp(-s/(w*0.45));",
-    "    vec2 cell=abs(fract(px/7.0)-0.5); float dots=smoothstep(0.40,0.12,length(cell)); c=mix(a.rgb*(1.0-0.45*on*exp(s/(w*0.6))),b.rgb,m); c+=uGlow*(l*0.8+tail*dots*0.42)*on; }",
-    "  if(uCut>0.0) c=mix(vec3(0.027,0.075,0.129),c,smoothstep(uCut-0.004,uCut+0.24*min(1.0,uCut*5.0),v.y));",
-    "  vec2 g=v-0.5; c*=1.0-uVig*dot(g,g)*1.1; c+=(hash(px+fract(uT)*91.7)-0.5)/150.0; o=vec4(c,1.0);",
-    "}"
+  // Prepares a photograph once. First alpha says how far a point is from the next outline (there a camera mixes the colours of two things) ...
+  var DRESS = HEAD + [
+    "in vec2 v; uniform sampler2D uC,uZ; uniform vec2 uE,uN; out vec4 o; float far(vec2 p){ return uN.x+1.0-2.0*textureLod(uZ,p,0.0).r; }",
+    "void main(){ float s=far(v), b=0.0; for(int i=0;i<12;i++){ float a=float(i%4)*0.7854+float(i/4)*0.26, r=i<4?1.0:i<8?2.2:3.6; vec2 q=vec2(cos(a),sin(a))*r*uE; b=max(b,abs(far(v+q)+far(v-q)-2.0*s)); } o=vec4(texture(uC,vec2(v.x,1.0-v.y)).rgb,1.0-smoothstep(0.012,0.045,b/max(s,1e-5))); }"
+  ].join("\n");
+  // ... then every such point gets the clean colour of its own thing, taken from the nearest clean points at the same distance
+  var CLEAN = HEAD + [
+    "in vec2 v; uniform sampler2D uC,uZ; uniform vec2 uE,uN; out vec4 o; float far(vec2 p){ return uN.x+1.0-2.0*textureLod(uZ,p,0.0).r; }",
+    "void main(){ vec4 k=textureLod(uC,v,0.0); if(k.a>0.95){ o=vec4(k.rgb,1.0); return; } float s=far(v), t=0.0, e=0.0; vec3 c=vec3(0.0);",
+    "  for(int j=0;j<4;j++) for(int i=0;i<12;i++){ float a=(float(i)+float(j)*0.5)*0.5236, r=2.5+float(j)*1.9; vec2 q=v+vec2(cos(a),sin(a))*r*uE; vec4 g=textureLod(uC,q,0.0); float w=g.a*g.a*smoothstep(0.03+r*0.004,0.01,abs(far(q)/s-1.0))/(r*r*r); c+=g.rgb*w; t+=w; }",
+    "  for(int i=0;i<4;i++){ float a=float(i)*0.7854; vec2 q=vec2(cos(a),sin(a))*uE; e=max(e,abs(far(v+q)+far(v-q)-2.0*s)); } float m=smoothstep(0.0,0.004,t); o=vec4(mix(k.rgb,c/max(t,1e-6),m),mix(1.0,mix(1.0,0.35,smoothstep(0.012,0.045,e/max(s,1e-5))),m)); }"
   ].join("\n");
   // A walking person: a small upright picture at the true place of that person. The ten squares at the foot of the film tell which frame it is
   var PVS = HEAD + [
-    "uniform sampler2D uL,uD; uniform int uI; uniform vec4 uA,uV; uniform vec3 uP,uR,uU,uF,cP,cR,cU,cF; uniform vec2 uK,uJ; out vec2 vC;",
+    "uniform sampler2D uL,uD; uniform int uX; uniform vec4 uA,uV; uniform vec3 uP,uRr,uU,uF,cP,cR,cU,cF; uniform vec2 uK,uJ,uN; out vec2 vC; out float vZ;",
     "void main(){",
     "  int n=0; for(int b=0;b<10;b++) if(texelFetch(uL,ivec2(b*16+8,int(uA.w)-8),0).g>0.5) n+=1<<b; n=min(n,textureSize(uD,0).x-1);",
-    "  vec4 w=texelFetch(uD,ivec2(n,uI*2),0), e=texelFetch(uD,ivec2(n,uI*2+1),0); vec2 c=vec2(gl_VertexID%2,gl_VertexID/2), uv=mix(w.xy,w.zw,c); float z=e.x;",
-    "  vec3 d=uP+uF*z+uR*((uv.x*2.0-1.0)/uK.x*z)+uU*((1.0-uv.y*2.0)/uK.y*z)-cP; float Z=dot(d,cF);",
-    "  vC=(vec2(float(uI)*uA.x,0.0)+mix(vec2(1.0),uA.xy-1.0,c))/uA.zw; gl_Position=e.y>0.5&&Z>0.3?vec4((dot(d,cR)-uJ.x)*uV.x+Z*uV.z,(dot(d,cU)-uJ.y)*uV.y+Z*uV.w,0.0,Z):vec4(2.0,2.0,2.0,1.0);",
+    "  vec4 w=texelFetch(uD,ivec2(n,uX*2),0), e=texelFetch(uD,ivec2(n,uX*2+1),0); vec2 c=vec2(gl_VertexID%2,gl_VertexID/2), uv=mix(w.xy,w.zw,c); float z=e.x;",
+    "  vec3 d=uP+uF*z+uRr*((uv.x*2.0-1.0)/uK.x*z)+uU*((1.0-uv.y*2.0)/uK.y*z)-cP; float Z=dot(d,cF); vZ=Z;",
+    "  vC=(vec2(float(uX)*uA.x,0.0)+mix(vec2(1.0),uA.xy-1.0,c))/uA.zw; float q=max(Z-0.45,0.02); gl_Position=e.y>0.5&&Z>0.3?vec4((dot(d,cR)-uJ.x)*uV.x+Z*uV.z,(dot(d,cU)-uJ.y)*uV.y+Z*uV.w,(uN.x-uN.y/q)*Z,Z):vec4(2.0,2.0,2.0,1.0);",
     "}"
   ].join("\n");
-  var PFS = HEAD + "in vec2 vC; uniform sampler2D uL; uniform vec4 uA; uniform float uO; out vec4 o; void main(){ float a=texture(uL,vC+vec2(0.0,uA.y/uA.w)).g; o=vec4(texture(uL,vC).rgb,smoothstep(0.05,0.95,a)*uO); }";
+  var PFS = HEAD + LAST + "in vec2 vC; in float vZ; uniform sampler2D uL; uniform vec4 uA; uniform float uO; out vec4 o; void main(){ float a=smoothstep(0.05,0.95,texture(uL,vC+vec2(0.0,uA.y/uA.w)).g)*uO; o=last(texture(uL,vC).rgb,a,vZ); }";
 
   /* THE SCENE ----------------------------------------------------------- */
   PV.supported = function () {
     try { return Boolean(window.WebGL2RenderingContext && window.DecompressionStream && window.createImageBitmap); } catch (e) { return false; }
   };
-  var CONTEXT = { alpha: false, antialias: false, depth: false, stencil: false, powerPreference: "high-performance", preserveDrawingBuffer: false };
+  var CONTEXT = { alpha: false, antialias: true, depth: true, stencil: false, powerPreference: "high-performance", preserveDrawingBuffer: false };
+  // near and far of a camera as the two numbers of its depth: depth = x - y / distance
+  function range(a, b) { return [(b + a) / (b - a), 2 * a * b / (b - a)]; }
 
   PV.Scene = function (canvas, opt) {
     var gl = canvas.getContext("webgl2", opt.context || CONTEXT);
     if (!gl) throw new Error("no WebGL2");
-    var S = { gl: gl, canvas: canvas, pics: {}, scale: 1, step: opt.step || 1, lost: false }, small = Boolean(opt.small), P = {}, strips = {}, views = [], vao, aniso;
+    var S = { gl: gl, canvas: canvas, pics: {}, lost: false }, small = Boolean(opt.small), P = {}, places = {}, vao, aniso, most, blank, lens = range(NEAR, FAR), turn = 0;
 
     function shader(type, src) { var s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); if (!gl.getShaderParameter(s, gl.COMPILE_STATUS) && !gl.isContextLost()) throw new Error(gl.getShaderInfoLog(s)); return s; }
     function program(v, f) {
       var p = gl.createProgram(), u = {}, i, n; gl.attachShader(p, shader(gl.VERTEX_SHADER, v)); gl.attachShader(p, shader(gl.FRAGMENT_SHADER, f)); gl.linkProgram(p);
       if (!gl.getProgramParameter(p, gl.LINK_STATUS) && !gl.isContextLost()) throw new Error(gl.getProgramInfoLog(p));
-      for (i = 0, n = gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS) || 0; i < n; i++) { var a = gl.getActiveUniform(p, i); u[a.name] = gl.getUniformLocation(p, a.name); }
+      for (i = 0, n = gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS) || 0; i < n; i++) { var a = gl.getActiveUniform(p, i); u[a.name.replace("[0]", "")] = gl.getUniformLocation(p, a.name); }
       return { p: p, u: u };
     }
     function boot() {
-      P.mesh = program(VS, FS); P.join = program(QUAD, JOIN); P.peel = program(QUAD, PEEL); P.film = null; strips = {}; views = [];
-      vao = gl.createVertexArray(); aniso = gl.getExtension("EXT_texture_filter_anisotropic");
+      P.scene = program(VS, FS); P.depth = program(VS, FLAT); P.dress = program(QUAD, DRESS); P.clean = program(QUAD, CLEAN); P.film = null; places = {};
+      vao = gl.createVertexArray(); aniso = gl.getExtension("EXT_texture_filter_anisotropic"); most = aniso ? Math.min(8, gl.getParameter(aniso.MAX_TEXTURE_MAX_ANISOTROPY_EXT)) : 1; S.largest = gl.getParameter(gl.MAX_TEXTURE_SIZE);
       gl.disable(gl.BLEND); gl.disable(gl.CULL_FACE); gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1);
+      blank = { t: tex(gl.LINEAR), z: map(1, 1, true) }; gl.bindTexture(gl.TEXTURE_2D, blank.t); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(4));
+      gl.useProgram(P.scene.p); ["T0", "T1", "T2", "D0", "D1", "D2"].forEach(function (n, i) { gl.uniform1i(P.scene.u[n], i); });
     }
-    function tex(filter, wrap) { var t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, filter); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, filter === gl.NEAREST ? gl.NEAREST : gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, wrap || gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, wrap || gl.CLAMP_TO_EDGE); return t; }
-    // one long ribbon of triangles over all points of a photograph
-    function strip(w, h) {
-      var key = w + "x" + h; if (strips[key]) return strips[key];
-      var n = (h - 1) * (w * 2 + 1), a = new Uint32Array(n), k = 0, x, y;
-      for (y = 0; y < h - 1; y++) { for (x = 0; x < w; x++) { a[k++] = y * w + x; a[k++] = (y + 1) * w + x; } a[k++] = 0xffffffff; }
-      var b = gl.createBuffer(); gl.bindVertexArray(null); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, b); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, a, gl.STATIC_DRAW);
-      return (strips[key] = { b: b, n: n });
+    function tex(filter) { var t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, filter); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, filter === gl.NEAREST ? gl.NEAREST : gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE); return t; }
+    // a picture of distances. ask: it answers whether something stands before a point
+    function map(w, h, ask) { var t = tex(ask ? gl.LINEAR : gl.NEAREST); gl.texStorage2D(gl.TEXTURE_2D, 1, ask ? gl.DEPTH_COMPONENT16 : gl.DEPTH_COMPONENT24, w, h); if (ask) { gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_COMPARE_MODE, gl.COMPARE_REF_TO_TEXTURE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_COMPARE_FUNC, gl.LEQUAL); } return t; }
+    function get(url) { return fetch(url, { credentials: "same-origin" }).then(function (r) { if (!r.ok) throw new Error(r.status + " " + url); return r; }); }
+
+    /* shapes: points, faces and a plain colour for every point, packed as small steps from one to the next */
+    function unpack(raw) {
+      var h = new DataView(raw), a = new Uint8Array(raw), n = h.getUint32(0, true), i = 16 + n * 24, j = i + h.getUint32(4, true), k = j + h.getUint32(8, true), nv = 0, nf = 0, q, c, x, y;
+      for (q = 0; q < n; q++) { nv += h.getUint32(16 + q * 24, true); nf += h.getUint32(20 + q * 24, true); }
+      var V = new Float32Array(nv * 4), C = new Uint8Array(V.buffer), F = new Uint32Array(nf * 3), v = 0, f = 0;
+      function next(at) { var s = 0, b; x = 0; do { b = a[at++]; x |= (b & 127) << s; s += 7; } while (b > 127); return at; }
+      for (q = 0; q < n; q++) {
+        var o = 16 + q * 24, m = h.getUint32(o, true), l = h.getUint32(o + 4, true) * 3, step = h.getFloat32(o + 8, true), lo = [h.getFloat32(o + 12, true), h.getFloat32(o + 16, true), h.getFloat32(o + 20, true)], p = [0, 0, 0], g = [0, 0, 0], v0 = v, top = 0;
+        for (c = 0; c < m; c++, v++) { for (y = 0; y < 3; y++) { i = next(i); p[y] += (x >>> 1) ^ -(x & 1); V[v * 4 + y] = lo[y] + p[y] * step; var d = a[k++]; g[y] += (d >>> 1) ^ -(d & 1); C[v * 16 + 12 + y] = g[y] * 4 + 2; } }
+        for (c = 0; c < l; c++) { j = next(j); F[f++] = v0 + top - x; if (!x) top++; }
+      }
+      return { v: V, f: F };
     }
-    function view(i, w, h) {
-      for (var o = 0; o < views.length; o++) if (views[o].i === i && views[o].w === w && views[o].h === h) return views[o];
-      var v = { i: i, w: w, h: h, f: gl.createFramebuffer() }; views.push(v);
-      if (views.length > (opt.sizes || 2)) { var old = views.shift(); gl.deleteTexture(old.c); gl.deleteTexture(old.d); gl.deleteTexture(old.m); gl.deleteRenderbuffer(old.r); gl.deleteFramebuffer(old.f); gl.deleteFramebuffer(old.g); }
-      v.c = tex(gl.LINEAR); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, w, h, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
-      v.d = tex(gl.NEAREST); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, w, h, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
-      v.m = tex(gl.LINEAR_MIPMAP_LINEAR); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, w, h, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
-      v.r = gl.createRenderbuffer(); gl.bindRenderbuffer(gl.RENDERBUFFER, v.r); gl.renderbufferStorage(gl.RENDERBUFFER, gl.DEPTH_COMPONENT24, w, h);
-      gl.bindFramebuffer(gl.FRAMEBUFFER, v.f); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, v.c, 0); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT1, gl.TEXTURE_2D, v.d, 0); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT2, gl.TEXTURE_2D, v.m, 0); gl.framebufferRenderbuffer(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.RENDERBUFFER, v.r); gl.drawBuffers([gl.COLOR_ATTACHMENT0, gl.COLOR_ATTACHMENT1, gl.COLOR_ATTACHMENT2]);
-      v.g = gl.createFramebuffer(); gl.bindFramebuffer(gl.FRAMEBUFFER, v.g); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, v.c, 0);
-      return v;
+    function shapes(name) {
+      if (places[name]) return places[name].wait; var g = (places[name] = { ready: false });
+      g.wait = get(opt.base + "geo/" + name + ".geo" + (opt.v ? "?v=" + opt.v : "")).then(function (r) { return new Response(r.body.pipeThrough(new DecompressionStream("deflate"))).arrayBuffer(); }).then(function (raw) {
+        if (places[name] !== g || S.lost) return; var a = unpack(raw); g.n = a.f.length; g.a = gl.createVertexArray(); gl.bindVertexArray(g.a);
+        gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, a.v, gl.STATIC_DRAW); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 16, 0); gl.enableVertexAttribArray(1); gl.vertexAttribPointer(1, 3, gl.UNSIGNED_BYTE, true, 16, 12);
+        gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, a.f, gl.STATIC_DRAW); gl.bindVertexArray(null); g.ready = true; return g;
+      }); g.wait.catch(function () { delete places[name]; }); return g.wait;
     }
 
-    /* pictures: the photograph (WebP) and its distances (16 bit, packed) */
-    function unpack(buf, g) {
-      return new Response(new Blob([buf]).stream().pipeThrough(new DecompressionStream("deflate"))).arrayBuffer().then(function (raw) {
-        var b = new Uint8Array(raw), w = g[0], h = g[1], n = w * h, z = new Uint16Array(n), x, y, i = 0;
-        // every point is guessed from its neighbours; the file holds only the error of the guess, in steps of 12
-        for (y = 0; y < h; y++) for (x = 0; x < w; x++, i++) {
-          var k = b[i] | (b[i + n] << 8), v = x ? (y ? z[i - 1] + z[i - w] - z[i - w - 1] : z[i - 1]) : y ? z[i - w] : 0;
-          v = (v < 0 ? 0 : v > 65535 ? 65535 : v) + ((k >>> 1) ^ -(k & 1)) * 12; z[i] = v < 0 ? 0 : v > 65535 ? 65535 : v;
-        }
-        return z;
-      });
-    }
-    function get(url) { return fetch(url, { credentials: "same-origin" }).then(function (r) { if (!r.ok) throw new Error(r.status + " " + url); return r; }); }
+    /* photographs */
+    function eye(u, c, k, n, j) { gl.uniform3fv(u.cP, c.p); gl.uniform3fv(u.cR, c.r); gl.uniform3fv(u.cU, c.u); gl.uniform3fv(u.cF, c.f); gl.uniform4f(u.uV, k[0], k[1], k[2], k[3]); gl.uniform2f(u.uJ, j ? j[0] : 0, j ? j[1] : 0); gl.uniform2f(u.uN, n[0], n[1]); }
+    // the camera of a photograph, or of the part of it that is kept (w: left, right, top, bottom)
+    function lensOf(p) { var f = p.full, w = p.m.w, hw = w[1] - w[0], hh = (w[3] || 1) - (w[2] || 0); return [f.fx / hw, f.fx * f.a / hh, -(w[0] + w[1] - 1) / hw, ((w[2] || 0) + (w[3] || 1) - 1) / hh]; }
     function upload(p) {
-      var m = p.m;
-      p.t = tex(gl.LINEAR_MIPMAP_LINEAR); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE, p.image); gl.generateMipmap(gl.TEXTURE_2D);
-      if (aniso) gl.texParameterf(gl.TEXTURE_2D, aniso.TEXTURE_MAX_ANISOTROPY_EXT, 4);
-      p.z = tex(gl.NEAREST); gl.texImage2D(gl.TEXTURE_2D, 0, gl.R16UI, m.g[0], m.g[1], 0, gl.RED_INTEGER, gl.UNSIGNED_SHORT, p.depth);
-      // the graphics card has them now; the page need not keep them as well
-      if (p.image.close) p.image.close(); p.image = p.depth = null; hidden(p); p.ready = true;
-    }
-    function hidden(p) {
-      var w = p.m.g[0], h = p.m.g[1], u = P.peel.u, set = [0, 1].map(function () {
-        var c = tex(gl.LINEAR); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, w, h, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
-        var z = tex(gl.NEAREST); gl.texImage2D(gl.TEXTURE_2D, 0, gl.R16UI, w, h, 0, gl.RED_INTEGER, gl.UNSIGNED_SHORT, null);
-        var f = gl.createFramebuffer(); gl.bindFramebuffer(gl.FRAMEBUFFER, f); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, c, 0); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT1, gl.TEXTURE_2D, z, 0); gl.drawBuffers([gl.COLOR_ATTACHMENT0, gl.COLOR_ATTACHMENT1]);
-        return { c: c, z: z, f: f };
-      }), from = { c: p.t, z: p.z };
-      gl.viewport(0, 0, w, h); gl.disable(gl.DEPTH_TEST); gl.useProgram(P.peel.p); gl.bindVertexArray(vao); gl.uniform1f(u.uL, Math.max(0, Math.log2(p.m.s[0] / w) - 0.6));
-      for (var i = 0; i < 26; i++) { var to = set[i % 2]; gl.bindFramebuffer(gl.FRAMEBUFFER, to.f); bind(0, from.c, u.uC); bind(1, from.z, u.uZ); gl.uniform1i(u.uI, i < 20 ? i : 100); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); from = to; }
-      set.forEach(function (o) { gl.deleteFramebuffer(o.f); if (o !== from) { gl.deleteTexture(o.c); gl.deleteTexture(o.z); } }); gl.bindFramebuffer(gl.FRAMEBUFFER, null); p.bt = from.c; p.bz = from.z;
+      var g = places[p.full.o], W = p.image.width, H = p.image.height, img = tex(gl.LINEAR), f = gl.createFramebuffer(), u; p.k = lensOf(p); p.near = range(Math.max(0.01, p.m.n * 0.6), FAR); p.size = [W, H];
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE, p.image); if (p.image.close) p.image.close(); p.image = null;
+      function look(w, h, ask) { var t = map(w, h, ask); gl.bindFramebuffer(gl.FRAMEBUFFER, f); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.TEXTURE_2D, t, 0); gl.drawBuffers([gl.NONE]); gl.viewport(0, 0, w, h); gl.disable(gl.SCISSOR_TEST); gl.enable(gl.DEPTH_TEST); gl.depthFunc(gl.LESS); gl.depthMask(true); gl.clear(gl.DEPTH_BUFFER_BIT); if (ask) { gl.enable(gl.POLYGON_OFFSET_FILL); gl.polygonOffset(1.5, 2); } gl.drawElements(gl.TRIANGLES, g.n, gl.UNSIGNED_INT, 0); gl.disable(gl.POLYGON_OFFSET_FILL); return t; }
+      gl.useProgram(P.depth.p); eye(P.depth.u, p.full, p.k, p.near); gl.bindVertexArray(g.a); var q = Math.min(1, 2560 / W), full = look(W, H, false); p.z = look(Math.round(W * q), Math.round(H * q), true);
+      gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.TEXTURE_2D, null, 0); gl.disable(gl.DEPTH_TEST); gl.viewport(0, 0, W, H); gl.bindVertexArray(vao);
+      function pass(prog, from, to) { var u = prog.u; gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, to, 0); gl.drawBuffers([gl.COLOR_ATTACHMENT0]); gl.useProgram(prog.p); bind(0, from, u.uC); bind(1, full, u.uZ); gl.uniform2f(u.uE, 1 / W, 1 / H); gl.uniform2f(u.uN, p.near[0], p.near[1]); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); }
+      var half = tex(gl.LINEAR); gl.texStorage2D(gl.TEXTURE_2D, 1, gl.RGBA8, W, H); p.t = tex(gl.LINEAR_MIPMAP_LINEAR); gl.texStorage2D(gl.TEXTURE_2D, Math.floor(Math.log2(Math.max(W, H))) + 1, gl.RGBA8, W, H); if (aniso) gl.texParameterf(gl.TEXTURE_2D, aniso.TEXTURE_MAX_ANISOTROPY_EXT, most);
+      pass(P.dress, img, half); pass(P.clean, half, p.t);
+      gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.deleteFramebuffer(f); gl.deleteTexture(img); gl.deleteTexture(half); gl.deleteTexture(full); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, p.t); gl.generateMipmap(gl.TEXTURE_2D); p.ready = true;
     }
     // square: take the square picture (for upright screens), the full one, or, left out, what the whole scene uses
     S.load = function (name, square) {
-      if (S.pics[name]) return S.pics[name].wait;
-      var full = opt.data[name], part = (square == null ? small : square) && full.m, v = opt.v ? "?v=" + opt.v : "", base = opt.base + name + (part ? "-m" : "");
-      var p = (S.pics[name] = { name: name, full: full, square: Boolean(part), m: part ? { g: full.m.g, n: full.m.n, s: full.m.s, w: full.m.w } : { g: full.g, n: full.n, s: full.s, w: full.win || [0, 1] }, ready: false });
-      p.wait = Promise.all([
-        get(base + ".webp" + v).then(function (r) { return r.blob(); }).then(function (b) { return createImageBitmap(b, { premultiplyAlpha: "none", colorSpaceConversion: "none" }).catch(function () { return createImageBitmap(b); }); }),
-        get(base + ".z" + v).then(function (r) { return r.arrayBuffer(); }).then(function (b) { return unpack(b, p.m.g); })
-      ]).then(function (a) { if (p.gone) return p; p.image = a[0]; p.depth = a[1]; if (!S.lost) upload(p); if (opt.onload) opt.onload(name); return p; });
-      p.wait.catch(function () { delete S.pics[name]; });
-      return p.wait;
+      var p = S.pics[name]; if (p) return p.wait;
+      var full = opt.data[name], part = (square == null ? small : square) && full.m, base = opt.base + name + (part ? "-m" : "") + ".webp" + (opt.v ? "?v=" + opt.v : "");
+      p = S.pics[name] = { name: name, full: full, square: Boolean(part), m: part ? { n: full.m.n, s: full.m.s, w: full.m.w } : { n: full.n, s: full.s, w: full.win || [0, 1] }, ready: false };
+      function open() { return createImageBitmap(p.blob, { premultiplyAlpha: "none", colorSpaceConversion: "none" }).catch(function () { return createImageBitmap(p.blob); }); }
+      p.open = open; p.wait = Promise.all([shapes(full.o), get(base).then(function (r) { return r.blob(); }).then(function (b) { p.blob = b; return open(); })]).then(function (a) { if (p.gone) return p; p.image = a[1]; if (!S.lost) upload(p); p.used = turn; if (opt.onload) opt.onload(name); return p; });
+      p.wait.catch(function () { delete S.pics[name]; }); return p.wait;
+    };
+    // photographs far from the visitor leave the graphics card and come back when they are needed again
+    S.keep = function (names) {
+      Object.keys(S.pics).forEach(function (n) {
+        var p = S.pics[n], on = names.indexOf(n) >= 0;
+        if (!on && p.ready && !p.film) { gl.deleteTexture(p.t); gl.deleteTexture(p.z); p.t = p.z = null; p.ready = false; p.sleeps = true; }
+        else if (on && p.sleeps && !p.waking) { p.waking = true; p.open().then(function (i) { p.waking = false; if (p.gone || S.lost) return; p.sleeps = false; p.image = i; upload(p); if (opt.onload) opt.onload(n); }, function () { p.waking = false; }); }
+      });
     };
     // forgets all pictures and films; the next ones come in the size for the given screen
     S.restart = function (phone) {
-      Object.keys(S.pics).forEach(function (n) { var p = S.pics[n]; [p.t, p.z, p.bt, p.bz, p.film && p.film.t, p.film && p.film.w].forEach(function (t) { if (t) gl.deleteTexture(t); }); if (p.film) { p.film.v.pause(); p.film.v.remove(); } p.gone = true; p.ready = false; });
+      Object.keys(S.pics).forEach(function (n) { var p = S.pics[n]; [p.t, p.z, p.film && p.film.t, p.film && p.film.w].forEach(function (t) { if (t) gl.deleteTexture(t); }); if (p.film) { p.film.v.pause(); p.film.v.remove(); } p.gone = true; p.ready = false; });
       S.pics = {}; small = Boolean(phone);
     };
     S.ready = function (name) { return Boolean(S.pics[name] && S.pics[name].ready); };
-    // the two pictures around a point (0..1) of a way, among those that are here
+    // the two pictures around a point (0..1) of a way, among those that are here, and one more beyond them (c)
     S.between = function (way, s) {
-      var n = way.names, m = way.path.marks, i, a = -1, b = -1;
+      var n = way.names, m = way.path.marks, i, a = -1, b = -1, p, c = null;
       for (i = 0; i < n.length; i++) if (S.ready(n[i])) { if (m[i] <= s + 1e-6) a = i; else { b = i; break; } }
       if (a < 0) return { a: b < 0 ? null : n[b], b: null, p: 0 };
-      if (b < 0) return { a: n[a], b: null, p: 0 };
-      return { a: n[a], b: n[b], p: (s - m[a]) / (m[b] - m[a]) };
+      if (b < 0) { for (i = a - 1; i >= 0; i--) if (S.ready(n[i])) return { a: n[a], b: n[i], p: 0 }; return { a: n[a], b: null, p: 0 }; }
+      p = (s - m[a]) / (m[b] - m[a]); for (i = b + 1; i < n.length && !c; i++) if (S.ready(n[i])) c = n[i]; if (a > 0 && (p < 0.5 || !c)) { for (i = a - 1; i >= 0; i--) if (S.ready(n[i])) { c = n[i]; break; } }
+      return { a: n[a], b: n[b], c: c, p: p };
     };
 
     // walking people: a small film (colour above, masks below) and the way of every person through the place
@@ -298,22 +245,21 @@
         if (j.loop) { v.loop = false; v.addEventListener("ended", function () { v.currentTime = j.loop / j.fps; var go = v.play(); if (go) go.catch(function () {}); }); }
         S.film(name, v, j); return S.pics[name] && S.pics[name].film; });
     };
-    function people(p, cam, k, v, w, h) {
-      var f = p.film, i = f.i, u, j, can = f.v.videoWidth && f.v.readyState > 1; if (f.k <= 0.004) return;
-      if (!P.film) P.film = program(PVS, PFS); u = P.film.u;
+    function people(p, cam, k, d, second) {
+      var f = p.film, i = f.i, u, j, can = f.v.videoWidth && f.v.readyState > 1, q = p.full; if (f.k <= 0.004) return;
+      if (!P.film) P.film = program(PVS, PFS); u = P.film.u; gl.useProgram(P.film.p);
       if (!f.w) { f.w = tex(gl.NEAREST); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA32F, i.n, i.ways.length * 2, 0, gl.RGBA, gl.FLOAT, f.a); }
       if (!f.t) { f.t = tex(gl.LINEAR); f.fresh = true; f.seen = false; }
       if (can && (f.fresh || !f.callback)) { f.seen = true; gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, f.t); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE, f.v); f.fresh = false; }
       if (!f.seen) return;
-      gl.bindFramebuffer(gl.FRAMEBUFFER, v.g); gl.viewport(0, 0, w, h); gl.disable(gl.DEPTH_TEST); gl.enable(gl.BLEND); gl.blendFuncSeparate(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA, gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
-      gl.useProgram(P.film.p); gl.bindVertexArray(vao); bind(0, f.t, u.uL); bind(1, f.w, u.uD); eye(u, p.full, cam, k);
-      gl.uniform4f(u.uA, i.cell[0], i.cell[1], i.size[0], i.size[1]); gl.uniform1f(u.uO, f.k);
-      for (j = 0; j < i.ways.length; j++) { gl.uniform1i(u.uI, j); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); }
-      gl.disable(gl.BLEND);
+      gl.enable(gl.DEPTH_TEST); gl.depthFunc(gl.LEQUAL); gl.depthMask(false); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.bindVertexArray(vao); bind(0, f.t, u.uL); bind(1, f.w, u.uD); eye(u, cam, k, lens, cam.j); over(u, d, second);
+      gl.uniform3fv(u.uP, q.p); gl.uniform3fv(u.uRr, q.r); gl.uniform3fv(u.uU, q.u); gl.uniform3fv(u.uF, q.f); gl.uniform2f(u.uK, q.fx, q.fx * q.a); gl.uniform4f(u.uA, i.cell[0], i.cell[1], i.size[0], i.size[1]); gl.uniform1f(u.uO, f.k);
+      for (j = 0; j < i.ways.length; j++) { gl.uniform1i(u.uX, j); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); }
+      gl.disable(gl.BLEND); gl.depthMask(true);
     }
 
     /* drawing */
-    function bind(unit_, t, loc) { gl.activeTexture(gl.TEXTURE0 + unit_); gl.bindTexture(gl.TEXTURE_2D, t); gl.uniform1i(loc, unit_); }
+    function bind(unit_, t, loc) { gl.activeTexture(gl.TEXTURE0 + unit_); gl.bindTexture(gl.TEXTURE_2D, t); if (loc) gl.uniform1i(loc, unit_); }
     // how the picture fills the screen, and how far the view may move sideways
     S.frame = function (cam, aspect, zoom) {
       var a = 16 / 9, q = cam.win, t = cam.q || 1;
@@ -324,33 +270,32 @@
       var sx = Math.max(1, a / aspect) * zoom, sy = Math.max(1, aspect / a) * zoom, left = 1 - zoom / sx, high = 1 - zoom / sy, pan = clamp(cam.pan || 0, -left, left), lift = clamp(cam.lift || 0, -high, high); // the small rest at every edge is for the movement
       return { x: cam.fx * sx, y: cam.fx * a * sy, ox: -pan * sx, oy: -lift * sy };
     };
-    function eye(u, f, cam, k) {
-      var j = cam.j || [0, 0]; gl.uniform3fv(u.uP, f.p); gl.uniform3fv(u.uR, f.r); gl.uniform3fv(u.uU, f.u); gl.uniform3fv(u.uF, f.f); gl.uniform2f(u.uK, f.fx, f.fx * f.a);
-      gl.uniform3fv(u.cP, cam.p); gl.uniform3fv(u.cR, cam.r); gl.uniform3fv(u.cU, cam.u); gl.uniform3fv(u.cF, cam.f); gl.uniform4f(u.uV, k.x, k.y, k.ox + j[0] / cam.d * k.x, k.oy + j[1] / cam.d * k.y); gl.uniform2f(u.uJ, j[0], j[1]);
+    function over(u, d, second) {
+      var i = d.info || [0, 0, 0, 0]; gl.uniform1f(u.uM, d.two ? d.mode : 0); gl.uniform1i(u.uSecond, second ? 1 : 0); gl.uniform1f(u.uW, d.p || 0); gl.uniform1f(u.uT, d.time || 0); gl.uniform1f(u.uVig, d.vig == null ? 0.35 : d.vig); gl.uniform4f(u.uI, i[0], i[1], i[2], i[3]); gl.uniform1f(u.uCut, d.cam.q ? 1 - d.cam.q : 0); gl.uniform2f(u.uR, d.W, d.H); gl.uniform3f(u.uGlow, 0.2, 0.95, 0.78);
     }
-    function mesh(p, cam, i, w, h, zoom, edge) {
-      var v = view(i, w, h), u = P.mesh.u, m = p.m, f = p.full, k = S.frame(cam, w / h, zoom), g = m.g, st = S.step;
-      gl.bindFramebuffer(gl.FRAMEBUFFER, v.f); gl.viewport(0, 0, w, h); gl.enable(gl.DEPTH_TEST); gl.depthFunc(gl.LESS); gl.clearBufferfv(gl.COLOR, 0, [0.02, 0.06, 0.1, 0]); gl.clearBufferfv(gl.COLOR, 1, [1, 1, 1, 1]); gl.clearBufferfv(gl.COLOR, 2, [0, 0, 0, 0]); gl.clearBufferfv(gl.DEPTH, 0, [1]);
-      gl.useProgram(P.mesh.p); gl.bindVertexArray(vao); gl.uniform4f(u.uW, m.w[0], m.w[2] || 0, m.w[1], m.w[3] || 1); gl.uniform1f(u.uN, m.n); eye(u, f, cam, k);
-      var full = m.s[0] / ((m.w[1] - m.w[0]) * w * (k.x / cam.fx)); gl.uniform4f(u.uS, m.s[0], m.s[1], full, f.fx / cam.fx); gl.uniform1f(u.uEdge, edge); gl.uniform1f(u.uFar, cam.d);
-      // the hidden side first (every second point is enough), then the photograph itself
-      [1, 0].forEach(function (back) {
-        var n = back ? Math.max(2, st) : st, s = strip(Math.floor(g[0] / n), Math.floor(g[1] / n)); bind(0, back ? p.bt : p.t, u.uT); bind(1, back ? p.bz : p.z, u.uZ); gl.uniform1f(u.uBack, back); gl.uniform3i(u.uG, g[0], g[1], n);
-        gl.bindVertexArray(vao); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, s.b); gl.drawElements(gl.TRIANGLE_STRIP, s.n, gl.UNSIGNED_INT, 0);
-      });
-      gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, v.m); gl.generateMipmap(gl.TEXTURE_2D); if (p.film) people(p, cam, k, v, w, h);
-      return v;
+    // how far the eye has moved away from the camera of a photograph, as the step of the nearest things on the screen
+    function away(p, cam) { var j = cam.j || [0, 0], f = p.full, x = [0, 1, 2].map(function (o) { return cam.p[o] + cam.r[o] * j[0] + cam.u[o] * j[1] - f.p[o]; }), turned = 1 - dot(cam.f, f.f); return smooth(0.0004, 0.005, Math.hypot(x[0], x[1], x[2]) / p.m.n * f.fx + (turned > 1e-7 ? 0.0001 : 0)); }
+    // list: up to three photographs of the same place with their weights
+    function view(list, cam, zoom, d, second) {
+      var g = places[list[0][0].full.o], f = S.frame(cam, d.W / d.H, zoom), j = cam.j || [0, 0], k = [f.x, f.y, f.ox + j[0] / cam.d * f.x, f.oy + j[1] / cam.d * f.y], u = P.scene.u, A = [[], [], [], [], [], [], []], i;
+      gl.bindVertexArray(g.a); gl.enable(gl.DEPTH_TEST); gl.depthMask(true); gl.depthFunc(gl.LESS); gl.colorMask(false, false, false, false); gl.useProgram(P.depth.p); eye(P.depth.u, cam, k, lens, j); gl.drawElements(gl.TRIANGLES, g.n, gl.UNSIGNED_INT, 0); gl.colorMask(true, true, true, true);
+      gl.useProgram(P.scene.p); eye(u, cam, k, lens, j); over(u, d, second);
+      for (i = 0; i < 3; i++) {
+        var q = list[i], p = q ? q[0] : null, c = p ? p.full : list[0][0].full; bind(i, p ? p.t : blank.t); bind(i + 3, p ? p.z : blank.z); if (p) p.used = turn;
+        A[0].push.apply(A[0], c.p); A[1].push.apply(A[1], c.r); A[2].push.apply(A[2], c.u); A[3].push.apply(A[3], c.f); A[4].push.apply(A[4], p ? p.k : [1, 1, 0, 0]); A[5].push.apply(A[5], p ? [q[1], away(p, cam), p.size[0], p.size[1]] : [0, 1, 1, 1]); A[6].push.apply(A[6], p ? [p.near[0] * 0.5 + 0.5, p.near[1] * 0.5] : [1, 1]);
+      }
+      gl.uniform3fv(u.pP, A[0]); gl.uniform3fv(u.pR, A[1]); gl.uniform3fv(u.pU, A[2]); gl.uniform3fv(u.pF, A[3]); gl.uniform4fv(u.pK, A[4]); gl.uniform4fv(u.pW, A[5]); gl.uniform2fv(u.pN, A[6]);
+      gl.depthFunc(gl.LEQUAL); if (second) { gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); } gl.drawElements(gl.TRIANGLES, g.n, gl.UNSIGNED_INT, 0); gl.disable(gl.BLEND);
+      if (list[0][0].film) people(list[0][0], cam, k, d, second); else if (list[1] && list[1][0].film) people(list[1][0], cam, k, d, second);
     }
-    // d: { a, b, p, mode, cam, camB, info, time, zoom, vig, w, h }
+    // d: { a, b, c, p, mode, cam, camB, info, time, zoom, vig, w, h }
     S.draw = function (d) {
-      if (S.lost) return; var a = S.pics[d.a], b = d.b && S.pics[d.b], zoom = d.zoom || 1.04;
-      if (!a || !a.ready) return; if (b && !b.ready) b = null;
-      var W = d.w || canvas.width, H = d.h || canvas.height, w = Math.max(2, Math.round(W * S.scale)), h = Math.max(2, Math.round(H * S.scale)), two = Boolean(b && d.p > 0);
-      var va = mesh(a, d.cam, 0, w, h, zoom, two && !d.mode ? PV.smooth(0, 0.12, d.p) : 0), vb = two ? mesh(b, d.camB || d.cam, 1, w, h, d.zoomB || zoom, d.mode ? 0 : 1 - PV.smooth(0.88, 1, d.p)) : va, u = P.join.u;
-      gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, W, H); gl.disable(gl.DEPTH_TEST); gl.useProgram(P.join.p); gl.bindVertexArray(vao); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, null);
-      bind(0, va.c, u.A); bind(1, vb.c, u.B); bind(2, va.d, u.dA); bind(3, vb.d, u.dB); bind(4, va.m, u.fA); bind(5, vb.m, u.fB);
-      var i = d.info || [0, 0, 0, 0]; gl.uniform1f(u.uM, two ? d.mode || 0 : 0); gl.uniform1f(u.uP, two ? d.p : 0); gl.uniform1f(u.uT, d.time || 0); gl.uniform1f(u.uVig, d.vig == null ? 0.35 : d.vig); gl.uniform4f(u.uI, i[0], i[1], i[2], i[3]); gl.uniform1f(u.uCut, d.cam.q ? 1 - d.cam.q : 0); gl.uniform2f(u.uR, W, H); gl.uniform3f(u.uGlow, 0.2, 0.95, 0.78);
-      gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+      if (S.lost) return; var a = S.pics[d.a], b = d.b && S.pics[d.b], c = d.c && S.pics[d.c], zoom = d.zoom || 1.04, k;
+      if (!a || !a.ready) return; if (b && !b.ready) b = null; if (c && !c.ready) c = null; turn++;
+      d.W = d.w || canvas.width; d.H = d.h || canvas.height; d.two = Boolean(b && d.mode && d.p > 0); gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, d.W, d.H); gl.enable(gl.SCISSOR_TEST); gl.scissor(0, 0, d.W, d.H); gl.depthMask(true); gl.clearColor(0.027, 0.075, 0.129, 1); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+      if (d.mode) { view([[a, 1]].concat(d.c && c && c.full.o === a.full.o ? [[c, 0.002]] : []), d.cam, zoom, d, false); if (d.two) { gl.depthMask(true); gl.clear(gl.DEPTH_BUFFER_BIT); view([[b, 1]], d.camB || d.cam, d.zoomB || zoom, d, true); } }
+      else { k = b ? smooth(0.04, 0.96, d.p || 0) : 0; if (c === a || c === b) c = null; view([[a, Math.max(1 - k, 0.002)]].concat(b ? [[b, Math.max(k, 0.002)]] : [], c ? [[c, 0.0005]] : []), d.cam, zoom, d, false); }
+      gl.disable(gl.SCISSOR_TEST);
     };
     // where a point of the place lands on the screen (0..1), or null when it is behind the camera
     S.spot = function (q, cam, zoom, aspect) {
@@ -360,7 +305,7 @@
     // where a point of the photograph (0..1) lands on the screen, seen with the given camera
     S.spotUV = function (name, uv, z, cam, zoom, aspect) { var f = opt.data[name], x = uv[0] * 2 - 1, y = 1 - uv[1] * 2; return S.spot([0, 1, 2].map(function (o) { return f.p[o] + f.f[o] * z + f.r[o] * x / f.fx * z + f.u[o] * y / (f.fx * f.a) * z; }), cam, zoom, aspect); };
     // the largest side step that still looks clean, from the nearest and the main distance of the picture
-    S.room = function (name) { var f = opt.data[name], n = S.pics[name] ? S.pics[name].m.n : f.n; return 0.042 / f.fx / Math.max(Math.abs(1 / f.d - 1 / n), 0.55 / f.d); };
+    S.room = function (name) { var f = opt.data[name], n = S.pics[name] ? S.pics[name].m.n : f.n; return 0.030 / f.fx / Math.max(Math.abs(1 / f.d - 1 / n), 0.55 / f.d); };
     // the camera of a still view moves gently aside, and never so far that an edge of the picture comes into view
     S.hold = function (cam, name, j, zoom, aspect) {
       var f = opt.data[name], n = S.pics[name] ? S.pics[name].m.n : f.n, t = cam.q || 1, k = S.frame({ fx: cam.fx, pan: cam.pan, lift: cam.lift, win: cam.win }, (aspect || canvas.width / canvas.height) / t, zoom || 1.04);
@@ -374,7 +319,7 @@
     canvas.addEventListener("webglcontextlost", function (e) { e.preventDefault(); S.lost = true; if (opt.onlost) opt.onlost(); });
     // the browser took the graphics away and gave them back: all pictures are read once more (from its own store), the films go on
     canvas.addEventListener("webglcontextrestored", function () {
-      boot(); S.lost = false;
+      S.lost = false; boot();
       Object.keys(S.pics).forEach(function (n) { var old = S.pics[n], f = old.film; old.gone = true; delete S.pics[n]; S.load(n, old.square).then(function (p) { if (f) { f.t = f.w = null; f.fresh = true; p.film = f; } }, function () {}); });
       if (opt.onback) opt.onback();
     });
@@ -392,7 +337,8 @@
   };
   // two names never lie over each other: the nearer person keeps the name
   PV.names = function (pen) {
-    var done = []; (pen.names || []).sort(function (a, b) { return a.far - b.far; }).forEach(function (n) {
+    var done = [], W = pen.canvas.width; (pen.names || []).sort(function (a, b) { return a.far - b.far; }).forEach(function (n) {
+      n.x = clamp(n.x, 4 * n.c, Math.max(4 * n.c, W - n.w - 4 * n.c)); // a name never leaves the picture
       if (done.some(function (m) { return n.x < m.x + m.w && n.x + n.w > m.x && n.y < m.y + m.h && n.y + n.h > m.y; })) return; done.push(n);
       pen.globalAlpha = n.k; pen.fillStyle = n.col; pen.beginPath(); if (pen.roundRect) pen.roundRect(n.x, n.y, n.w, n.h, 5 * n.c); else pen.rect(n.x, n.y, n.w, n.h); pen.fill();
       pen.font = "600 " + 12.5 * n.c + "px Geist, sans-serif"; pen.fillStyle = "#071321"; pen.textBaseline = "middle"; pen.fillText(n.text, n.x + 7 * n.c, n.y + n.h / 2 + 0.5 * n.c);

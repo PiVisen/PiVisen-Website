@@ -35,6 +35,8 @@
   ];
   // picture: film of the people who walk in it (and of the smoke, a computed flow of warm air)
   var FILMS = { s0: "hero", k2: "shop", night: "night", gate: "gate", clean: "smoke", hall: "hall" }, films = {};
+  // what the people do: those who stand in the photograph, and those of the film with the second from which it is true
+  var DOES = { k2: ["Looking at the table", "Choosing a shirt", "Resting"] }, MOVES = { k2: [[[0, "Walking by"], [2.6, "Walking in"], [5.4, "Looking around"], [10.8, "Going to the counter"]], [[0, "Leaving"], [3.4, "Walking by"], [7.5, "Walking"]]] };
   var PLACES = ["k2", "pharmacy", "office", "home", "hall", "soft"];
   var LENS_CAMERA = [4.3353, 11.2925, 2.9416], LENS_BOX = [1.7166, 9.5079, 1.068];
   var rule = { now: 0, from: 0, t: 1, since: 0 }, place = { now: 1, from: 1, t: 1, since: 0 };
@@ -47,8 +49,10 @@
   }
 
   /* sizes --------------------------------------------------------------- */
+  // drawn point for point as sharp as the screen shows it. Screens with very small points (phones, new laptops) may get a little less on slow machines, never fewer points than an ordinary screen has
+  var fine = 2;
   function measure() {
-    var r = { width: canvas.clientWidth, height: canvas.clientHeight }, d = Math.min(window.devicePixelRatio || 1, 2), cap = tall ? 1560 : 1920, w = Math.max(2, Math.round(r.width * d)), h = Math.max(2, Math.round(r.height * d)), k = Math.min(1, cap / Math.max(w, h * 1.2));
+    var r = { width: canvas.clientWidth, height: canvas.clientHeight }, own = window.devicePixelRatio || 1, d = Math.min(own, 2), w = Math.max(2, Math.round(r.width * d)), h = Math.max(2, Math.round(r.height * d)), k = Math.min(1, (tall ? 1900 : 2880) / Math.max(w, h), Math.max(1, Math.min(own, fine)) / d);
     canvas.width = Math.round(w * k); canvas.height = Math.round(h * k); marks.width = w; marks.height = h; marks.k = d; var bar = document.querySelector(".site-header, header"); marks.top = bar ? bar.getBoundingClientRect().height : 72;
     var y = window.scrollY, H = window.innerHeight;
     shots.forEach(function (s) { var b = s.el.getBoundingClientRect(); s.a = b.top + y; s.b = Math.max(s.a, b.bottom + y - H); s.part = 1; if (tall) partOf(s, H); else s.el.style.removeProperty("--cut"); s.text = tall ? [] : wordsOf(s.copy); });
@@ -76,6 +80,14 @@
       S.load(n).then(function () { film(n); }).then(next, next);
     }
     for (var k = 0; k < (small ? 3 : 4); k++) next();
+  }
+  // only the pictures round the visitor stay on the graphics card
+  var kept = "";
+  function keepNear() {
+    var list = Object.keys(S.pics); if (list.length < 10) return; var at = where();
+    list = list.map(function (n) { var x = near(n); return [x > 3 ? x - 3 : x, n]; }).sort(function (a, b) { return a[0] - b[0]; }).slice(0, 10).map(function (a) { return a[1]; });
+    if (at > 3.4 && at < 4.6) list.push(RULES[rule.now].pic, RULES[rule.from].pic, "nightshut"); if (at > 4) list.push(PLACES[place.now], PLACES[place.from], PLACES[(place.now + 1) % PLACES.length]);
+    var key = list.slice().sort().join(); if (key !== kept) { kept = key; S.keep(list); }
   }
   // the film of a picture is fetched as soon as the picture is there
   function film(name) {
@@ -117,6 +129,8 @@
     if (tall) cam.q = upper; cam.j = S.hold(cam, name, [r * k * (look.x * 0.9 + Math.sin(t * 0.42) * 0.30), r * k * (-look.y * 0.55 + Math.sin(t * 0.31 + 1) * 0.18)]); return cam;
   }
   function still(name, k) { return idle(PV.pose(data[name]), name, k == null ? 1 : k); }
+  // the next photograph of the way shows what is hidden behind a thing when the eye moves aside
+  function beside(name) { var l = { s0: ["s0a", "s0b", "s0c"], k1: ["a5", "a4", "a3b"], k2: ["b1", "b2", "s3"], k3: ["s2a1", "s2a", "s2b"] }[name] || [], i; for (i = 0; i < l.length; i++) if (S.ready(l[i])) return l[i]; return null; }
   // who stops between two stops of the walk stands in a real photograph after a moment: the camera glides to the nearest one
   var glide = { x: 0, since: 0, rest: 0, first: false, busy: false };
   function stand(way, x) {
@@ -130,14 +144,14 @@
   function draw() {
     var at = where(), i = Math.floor(at), t = at - i, d = null, cam, x, e, box = [];
     var names = shots.map(function (s) { return s.name; }), here = names[i]; if (!(t > 0)) glide.x = glide.rest = 0;
-    if (t > 0 && here === "hero") { x = stand(ways.street, soft(t)); cam = ways.street.path.at(x); e = S.between(ways.street, x); idle(cam, e.b && e.p > 0.5 ? e.b : e.a, (1 - smooth(0, 0.08, x)) + smooth(0.94, 1, x)); d = { a: e.a, b: e.b, p: e.p, cam: cam }; }
-    else if (t > 0 && here === "view") { x = stand(ways.shop, soft(t)); cam = ways.shop.path.at(x); e = S.between(ways.shop, x); idle(cam, e.b && e.p > 0.5 ? e.b : e.a, (1 - smooth(0, 0.08, x)) + smooth(0.94, 1, x)); d = { a: e.a, b: e.b, p: e.p, cam: cam }; }
+    if (t > 0 && here === "hero") { x = stand(ways.street, soft(t)); cam = ways.street.path.at(x); e = S.between(ways.street, x); idle(cam, e.b && e.p > 0.5 ? e.b : e.a, (1 - smooth(0, 0.08, x)) + smooth(0.94, 1, x)); d = { a: e.a, b: e.b, c: e.c, p: e.p, cam: cam }; }
+    else if (t > 0 && here === "view") { x = stand(ways.shop, soft(t)); cam = ways.shop.path.at(x); e = S.between(ways.shop, x); idle(cam, e.b && e.p > 0.5 ? e.b : e.a, (1 - smooth(0, 0.08, x)) + smooth(0.94, 1, x)); d = { a: e.a, b: e.b, c: e.c, p: e.p, cam: cam }; }
     else if (t > 0 && here === "camera") d = lens(ways.lens, stand(ways.lens, soft(clamp(t / 0.62, 0, 1))), smooth(0.50, 1, t), LENS_CAMERA, "k2");
     else if (t > 0 && here === "box") d = lens(ways.push, stand(ways.push, soft(clamp(t / 0.62, 0, 1))), smooth(0.50, 1, t), LENS_BOX, picOf(rule.now));
     else if (t > 0 && here === "rule") { x = soft(t); var A = picOf(rule.now), B = PLACES[place.now]; d = wave(A, B, x); }
     else if (here === "rule") { d = change(rule, picOf); if (d.a === "night" && !d.b && S.ready("nightshut") && clock - rule.since < 800) d = { a: "nightshut", b: "night", p: smooth(120, 760, clock - rule.since), cam: d.cam }; }
     else if (here === "places") d = change(place, function (n) { return PLACES[n]; });
-    else { x = { hero: "s0", camera: "k1", view: "k2", box: "k3" }[here]; d = { a: x, cam: still(x) }; }
+    else { x = { hero: "s0", camera: "k1", view: "k2", box: "k3" }[here]; d = { a: x, c: beside(x), cam: still(x) }; }
     if (here === "hero") cast("s0", around(0.06, 0.24, t)); if ((here === "camera" && t > 0.4) || here === "view") cast("k2", here === "view" ? around(0.05, 0.22, t) : 1);
     if ((here === "box" && t > 0.4) || here === "rule") { var rp = RULES[rule.now].pic; cast(rp, rp === "night" ? smooth(500, 800, clock - rule.since) : 1); if (rule.t < 1) cast(RULES[rule.from].pic, 1); }
     if (here === "places" || (here === "rule" && t > 0)) { cast(PLACES[place.now], 1); if (place.t < 1) cast(PLACES[place.from], 1); }
@@ -150,7 +164,7 @@
   // through a lens: the camera moves up to the glass, then the picture behind it opens like an iris
   function lens(way, x, open, point, to) {
     var cam = way.path.at(x); if (tall) cam.q = upper; var e = S.between(way, x), c = S.spot(point, cam) || [0.5, 0.5], b = S.ready(to) ? to : null, a = canvas.width / canvas.height, full = Math.hypot(Math.max(c[0], 1 - c[0]) * a, Math.max(c[1], 1 - c[1])) + 0.25;
-    if (open <= 0 || !b) return { a: e.a, b: e.b, p: e.p, cam: cam };
+    if (open <= 0 || !b) return { a: e.a, b: e.b, c: e.c, p: e.p, cam: cam };
     // the first picture is joined only while the glass is still closed
     return { a: e.p > 0.5 && e.b ? e.b : e.a, b: b, p: 1, mode: 1, cam: cam, camB: still(b, smooth(0.6, 1, open)), zoomB: mix(1.42, 1.04, open), info: [c[0], 1 - c[1], Math.pow(open, 1.7) * full, 0.05 + 0.10 * open] };
   }
@@ -178,14 +192,15 @@
   function textOf(name) { for (var i = 0; i < shots.length; i++) if (shots[i].name === name) return shots[i].text; return []; }
   // the boxes of a picture: people who stand still are part of the picture, walking people take theirs from the film
   function boxesOf(name) {
-    var list = ((data[name] && data[name].b) || []).slice(), f = films[name];
-    if (f && f.i && f.k > 0.3) { var t = f.callback && f.time != null ? f.time : f.v.currentTime, n = Math.floor(t * f.i.fps + 0.05) % f.i.n; f.i.ways.forEach(function (w) { var b = w[n]; if (b) list.push([b[5], b[6], b[7], b[8], b[4], b[9]]); }); }
+    var list = ((data[name] && data[name].b) || []).map(function (b, i) { var c = b.slice(0, 5); c[6] = DOES[name] && DOES[name][i]; return c; }), f = films[name];
+    if (f && f.i && f.seen && f.k > 0.3) { var t = f.callback && f.time != null ? f.time : f.v.currentTime, n = Math.floor(t * f.i.fps + 0.05) % f.i.n; f.i.ways.forEach(function (w, j) { var b = w[n]; if (b) list.push([b[5], b[6], b[7], b[8], b[4], b[9], says(name, j, t)]); }); }
     return list;
   }
+  function says(name, j, t) { var w = ""; ((MOVES[name] || [])[j] || []).forEach(function (m) { if (t >= m[0]) w = m[1]; }); return w; }
   function paint(d, here, t) {
     pen.clearRect(0, 0, marks.width, marks.height);
     var green = "#3BE0B8", amber = "#FFB347", show = here === "view" ? 1 - smooth(0, 0.10, t) : here === "camera" ? smooth(0.90, 1, t) : 0;
-    if (show > 0 && data.k2) { var bb = boxesOf("k2"), text = textOf("view"); bb.forEach(function (b, i) { boxOn("k2", b, d.mode === 1 ? d.camB : d.cam, green, "Person", clamp(show * (bb.length * 0.5 + 1) - i * 0.5, 0, 1), text); }); }
+    if (show > 0 && data.k2) { var bb = boxesOf("k2"), text = textOf("view"); bb.forEach(function (b, i) { boxOn("k2", b, d.mode === 1 ? d.camB : d.cam, green, b[6] || "Person", clamp(show * (bb.length * 0.5 + 1) - i * 0.5, 0, 1), text); }); }
     if (here === "rule" && t < 0.12 && rule.t >= 1) {
       var r = RULES[rule.now], age = (clock - rule.since) / 1000, k = clamp((age - 1.6) / 0.4, 0, 1) * (1 - smooth(0, 0.12, t));
       if (k > 0) boxesOf(d.a).forEach(function (b) { boxOn(d.a, b, d.cam, amber, r.tag, k, textOf("rule")); });
@@ -237,14 +252,13 @@
     look.x += (look.wx - look.x) * 0.06; look.y += (look.wy - look.y) * 0.06;
     words(); if (shots[ruleShot] && shots[ruleShot].k > 0.5) tellSteps(); else if (rule.steps && !paused) { rule.since = clock; rule.steps = 0; restart(RULES[rule.now].pic); }
     var pl = shots[shots.length - 1]; if (pl.k > 0.8 && !place.own && !paused && place.t >= 1 && clock - place.since > 5200) setPlace((place.now + 1) % PLACES.length); if (pl.k < 0.5) place.since = clock;
-    var before = performance.now(); draw(); measureSpeed(performance.now() - before, dt);
+    draw(); keepNear(); measureSpeed(dt);
     if (visible && (!paused || now !== want || glide.busy || rule.t < 1 || place.t < 1)) frame = requestAnimationFrame(tick);
   }
-  // slow machines get fewer points on the screen, then a coarser surface, never a stuttering walk
-  function measureSpeed(cost, dt) {
+  function measureSpeed(dt) {
     if (now === want || !started) return; times.push(dt); if (times.length < 40) return;
     var late = PV.late(times); times.length = 0;
-    if (late && slow < 3) { slow++; S.scale = slow < 3 ? 0.75 : 0.55; if (slow > 1) S.step = 2; }
+    if (late && slow < 2) { slow++; fine = slow === 1 ? 1.4 : 1; measure(); }
   }
   function wake() { if (!frame && visible && !S.lost) { last = performance.now(); frame = requestAnimationFrame(tick); } }
 
