@@ -131,7 +131,7 @@
     "float dep(vec4 c){ return dot(c.rgb,vec3(1.0,1.0/255.0,1.0/65025.0))*256.0; }",
     "float hash(vec2 p){ vec3 q=fract(vec3(p.xyx)*0.1031); q+=dot(q,q.yzx+33.33); return fract((q.x+q.y)*q.z); }",
     // fills a gap from its surroundings: from the widest look to the closest one, as far as there is something to see
-    "vec3 fill(sampler2D t,sampler2D s,float two){ vec3 c=vec3(0.05,0.07,0.1); for(float l=8.0;l>0.5;l-=1.0){ vec4 k=textureLod(t,v,l); if(two>0.5) k+=textureLod(s,v,l); c=mix(c,k.rgb/max(k.a,1e-4),clamp(k.a*(l>4.5?9.0:5.0)-0.02,0.0,1.0)); } return c; }",
+    "vec3 fill(sampler2D t,sampler2D s,float two){ vec3 c=vec3(0.05,0.07,0.1); for(float l=8.0;l>0.5;l-=1.0){ vec4 k=textureLod(t,v,l); if(two>0.5) k+=textureLod(s,v,l); c=mix(c,k.rgb/max(k.a,1e-4),clamp(l>7.5?k.a*1e4:k.a*(l>4.5?9.0:5.0)-0.02,0.0,1.0)); } return c; }",
     // how solid the picture is at this point: the mean of a small ring, so the outline of a near thing is a smooth line and not a stair
     "float solid(sampler2D t,float m){ vec2 r=vec2(1.0,uR.x/uR.y)*0.0019; float s=m*2.0; for(int i=0;i<10;i++){ float g=float(i)*0.6283+0.39; s+=texture(t,v+vec2(cos(g),sin(g))*r*(i%2==0?1.0:3.2)).a; } return s/12.0; }",
     // the picture without crumbs: a speck of the hidden side inside the photograph, or a lost bit of the photograph beside it, takes the colour of its surroundings
@@ -313,7 +313,7 @@
       if (t < 1) { var m = S.frame({ fx: cam.fx, pan: cam.pan, lift: cam.lift, win: q }, aspect / t, zoom); return { x: m.x, y: m.y * t, ox: m.ox, oy: m.oy * t + 1 - t }; }
       // a part of a photograph [left, right, top, bottom] fills the space like "object-fit: cover"
       if (q) { var ex = q[1] - q[0], ey = q[3] - q[2]; if (aspect > ex * a / ey) ey = ex * a / aspect; else ex = ey * aspect / a; var kx = zoom / ex, ky = zoom / ey; return { x: cam.fx * kx, y: cam.fx * a * ky, ox: -(q[0] + q[1] - 1) * kx, oy: (q[2] + q[3] - 1) * ky }; }
-      var sx = Math.max(1, a / aspect) * zoom, sy = Math.max(1, aspect / a) * zoom, pan = clamp(cam.pan || 0, -(1 - 1 / sx), 1 - 1 / sx), lift = clamp(cam.lift || 0, -(1 - 1 / sy), 1 - 1 / sy);
+      var sx = Math.max(1, a / aspect) * zoom, sy = Math.max(1, aspect / a) * zoom, left = 1 - zoom / sx, high = 1 - zoom / sy, pan = clamp(cam.pan || 0, -left, left), lift = clamp(cam.lift || 0, -high, high); // the small rest at every edge is for the movement
       return { x: cam.fx * sx, y: cam.fx * a * sy, ox: -pan * sx, oy: -lift * sy };
     };
     function eye(u, f, cam, k) {
@@ -353,6 +353,15 @@
     S.spotUV = function (name, uv, z, cam, zoom, aspect) { var f = opt.data[name], x = uv[0] * 2 - 1, y = 1 - uv[1] * 2; return S.spot([0, 1, 2].map(function (o) { return f.p[o] + f.f[o] * z + f.r[o] * x / f.fx * z + f.u[o] * y / (f.fx * f.a) * z; }), cam, zoom, aspect); };
     // the largest side step that still looks clean, from the nearest and the main distance of the picture
     S.room = function (name) { var f = opt.data[name], n = S.pics[name] ? S.pics[name].m.n : f.n; return 0.042 / f.fx / Math.max(Math.abs(1 / f.d - 1 / n), 0.55 / f.d); };
+    // the camera of a still view moves gently aside, and never so far that an edge of the picture comes into view
+    S.hold = function (cam, name, j, zoom, aspect) {
+      var f = opt.data[name], n = S.pics[name] ? S.pics[name].m.n : f.n, t = cam.q || 1, k = S.frame({ fx: cam.fx, pan: cam.pan, lift: cam.lift, win: cam.win }, (aspect || canvas.width / canvas.height) / t, zoom || 1.04);
+      var W = S.pics[name] ? S.pics[name].m.w : cam.win || [0, 1], w = [W[0], W[1], W[2] || 0, W[3] || 1], near = Math.max(0, 1 / n - 1 / cam.d), far = 1 / cam.d, x = k.x / f.fx, y = k.y / (f.fx * f.a);
+      // what is left of the picture beyond the four edges of the screen
+      var right = x * (w[1] * 2 - 1) + k.ox - 1, left = x * (1 - w[0] * 2) - k.ox - 1, top = y * (1 - w[2] * 2) + k.oy - 1, low = y * (w[3] * 2 - 1) - k.oy - 1;
+      function soft(v, a, b, m) { var l = 0.92 * Math.min(a / Math.max(m * near, 1e-6), b / (m * far)); return l > 0 ? l * Math.tanh(v / l) : 0; }
+      return [j[0] > 0 ? soft(j[0], right, left, k.x) : soft(j[0], left, right, k.x), j[1] > 0 ? soft(j[1], top, low, k.y) : soft(j[1], low, top, k.y)];
+    };
 
     canvas.addEventListener("webglcontextlost", function (e) { e.preventDefault(); S.lost = true; if (opt.onlost) opt.onlost(); });
     // the browser took the graphics away and gave them back: all pictures are read once more (from its own store), the films go on

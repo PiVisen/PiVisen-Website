@@ -114,22 +114,31 @@
 
   function idle(cam, name, k) {
     if (!name) return cam; var r = S.room(name), t = clock * 0.001; // (no name: none of the pictures of this way is here yet)
-    cam.j = [r * k * (look.x * 0.9 + Math.sin(t * 0.42) * 0.30), r * k * (-look.y * 0.55 + Math.sin(t * 0.31 + 1) * 0.18)]; return cam;
+    if (tall) cam.q = upper; cam.j = S.hold(cam, name, [r * k * (look.x * 0.9 + Math.sin(t * 0.42) * 0.30), r * k * (-look.y * 0.55 + Math.sin(t * 0.31 + 1) * 0.18)]); return cam;
   }
   function still(name, k) { return idle(PV.pose(data[name]), name, k == null ? 1 : k); }
+  // who stops between two stops of the walk stands in a real photograph after a moment: the camera glides to the nearest one
+  var glide = { x: 0, since: 0, rest: 0, first: false, busy: false };
+  function stand(way, x) {
+    var m = way.path.marks, best = 0, i, to; for (i = 1; i < m.length; i++) if (Math.abs(m[i] - x) < Math.abs(m[best] - x)) best = i;
+    var on = now === want && glide.since > 120, k = 1 - Math.exp(-glide.dt * (on ? 0.0045 : 0.011)); to = on ? m[best] - x : 0; glide.x += (to - glide.x) * k; glide.rest += ((on ? 1 : 0) - glide.rest) * k; if (on) glide.first = best === 0;
+    glide.busy = on && (Math.abs(to - glide.x) > 0.00005 || glide.rest < 0.995); if (!glide.busy && on) glide.x = to; return clamp(x + glide.x, 0, 1);
+  }
+  // the people of the first photograph go while the camera leaves it, and stay when it comes back to it
+  function around(a, b, t) { return mix(1 - smooth(a, b, t), glide.first ? 1 : 0, t > 0 ? glide.rest : 0); }
 
   function draw() {
     var at = where(), i = Math.floor(at), t = at - i, d = null, cam, x, e, box = [];
-    var names = shots.map(function (s) { return s.name; }), here = names[i];
-    if (t > 0 && here === "hero") { x = soft(t); cam = ways.street.path.at(x); e = S.between(ways.street, x); idle(cam, e.b && e.p > 0.5 ? e.b : e.a, (1 - smooth(0, 0.08, x)) + smooth(0.94, 1, x)); d = { a: e.a, b: e.b, p: e.p, cam: cam }; }
-    else if (t > 0 && here === "view") { x = soft(t); cam = ways.shop.path.at(x); e = S.between(ways.shop, x); idle(cam, e.b && e.p > 0.5 ? e.b : e.a, (1 - smooth(0, 0.08, x)) + smooth(0.94, 1, x)); d = { a: e.a, b: e.b, p: e.p, cam: cam }; }
-    else if (t > 0 && here === "camera") d = lens(ways.lens, soft(clamp(t / 0.62, 0, 1)), smooth(0.50, 1, t), LENS_CAMERA, "k2");
-    else if (t > 0 && here === "box") d = lens(ways.push, soft(clamp(t / 0.62, 0, 1)), smooth(0.50, 1, t), LENS_BOX, picOf(rule.now));
+    var names = shots.map(function (s) { return s.name; }), here = names[i]; if (!(t > 0)) glide.x = glide.rest = 0;
+    if (t > 0 && here === "hero") { x = stand(ways.street, soft(t)); cam = ways.street.path.at(x); e = S.between(ways.street, x); idle(cam, e.b && e.p > 0.5 ? e.b : e.a, (1 - smooth(0, 0.08, x)) + smooth(0.94, 1, x)); d = { a: e.a, b: e.b, p: e.p, cam: cam }; }
+    else if (t > 0 && here === "view") { x = stand(ways.shop, soft(t)); cam = ways.shop.path.at(x); e = S.between(ways.shop, x); idle(cam, e.b && e.p > 0.5 ? e.b : e.a, (1 - smooth(0, 0.08, x)) + smooth(0.94, 1, x)); d = { a: e.a, b: e.b, p: e.p, cam: cam }; }
+    else if (t > 0 && here === "camera") d = lens(ways.lens, stand(ways.lens, soft(clamp(t / 0.62, 0, 1))), smooth(0.50, 1, t), LENS_CAMERA, "k2");
+    else if (t > 0 && here === "box") d = lens(ways.push, stand(ways.push, soft(clamp(t / 0.62, 0, 1))), smooth(0.50, 1, t), LENS_BOX, picOf(rule.now));
     else if (t > 0 && here === "rule") { x = soft(t); var A = picOf(rule.now), B = PLACES[place.now]; d = wave(A, B, x); }
     else if (here === "rule") { d = change(rule, picOf); if (d.a === "night" && !d.b && S.ready("nightshut") && clock - rule.since < 800) d = { a: "nightshut", b: "night", p: smooth(120, 760, clock - rule.since), cam: d.cam }; }
     else if (here === "places") d = change(place, function (n) { return PLACES[n]; });
     else { x = { hero: "s0", camera: "k1", view: "k2", box: "k3" }[here]; d = { a: x, cam: still(x) }; }
-    if (here === "hero") cast("s0", 1 - smooth(0.06, 0.24, t)); if ((here === "camera" && t > 0.4) || here === "view") cast("k2", here === "view" ? 1 - smooth(0.05, 0.22, t) : 1);
+    if (here === "hero") cast("s0", around(0.06, 0.24, t)); if ((here === "camera" && t > 0.4) || here === "view") cast("k2", here === "view" ? around(0.05, 0.22, t) : 1);
     if ((here === "box" && t > 0.4) || here === "rule") { var rp = RULES[rule.now].pic; cast(rp, rp === "night" ? smooth(500, 800, clock - rule.since) : 1); if (rule.t < 1) cast(RULES[rule.from].pic, 1); }
     if (here === "places" || (here === "rule" && t > 0)) { cast(PLACES[place.now], 1); if (place.t < 1) cast(PLACES[place.from], 1); }
     runFilms();
@@ -158,9 +167,9 @@
   }
 
   /* marks on the picture ------------------------------------------------- */
-  // a box given in the photograph (0..1) with its distance, seen with the camera of this moment
+  // a box given in the photograph (0..1) with its distance, seen with the camera of this moment; the sixth number says how much of the person can be seen
   function boxOn(name, b, cam, col, label, k, text) {
-    var p = S.spotUV(name, [b[0], b[1]], b[4], cam), q = S.spotUV(name, [b[2], b[3]], b[4], cam), W = marks.width, H = marks.height, d = marks.k; if (!p || !q || k <= 0) return;
+    var p = S.spotUV(name, [b[0], b[1]], b[4], cam), q = S.spotUV(name, [b[2], b[3]], b[4], cam), W = marks.width, H = marks.height, d = marks.k; if (b[5] != null) k *= smooth(0.25, 0.8, b[5]); if (!p || !q || k <= 0) return;
     // somebody who walks behind the words loses the box until the words are free again
     (text || []).forEach(function (r) { k *= smooth(-4, 20, Math.max(p[0] * W / d - r[2], r[0] - q[0] * W / d, p[1] * H / d - 26 - r[3], r[1] - q[1] * H / d)); });
     // a tall box ends under the menu, with room for its label
@@ -170,7 +179,7 @@
   // the boxes of a picture: people who stand still are part of the picture, walking people take theirs from the film
   function boxesOf(name) {
     var list = ((data[name] && data[name].b) || []).slice(), f = films[name];
-    if (f && f.i && f.k > 0.3) { var t = f.callback && f.time != null ? f.time : f.v.currentTime, n = Math.floor(t * f.i.fps + 0.05) % f.i.n; f.i.ways.forEach(function (w) { var b = w[n]; if (b) list.push([b[5], b[6], b[7], b[8], b[4]]); }); }
+    if (f && f.i && f.k > 0.3) { var t = f.callback && f.time != null ? f.time : f.v.currentTime, n = Math.floor(t * f.i.fps + 0.05) % f.i.n; f.i.ways.forEach(function (w) { var b = w[n]; if (b) list.push([b[5], b[6], b[7], b[8], b[4], b[9]]); }); }
     return list;
   }
   function paint(d, here, t) {
@@ -224,12 +233,12 @@
   function tick(ms) {
     frame = 0; var dt = Math.max(0, Math.min(64, ms - last || 16)); last = ms;
     if (!paused) clock += dt;
-    var k = 1 - Math.exp(-dt * 0.0085); now += (want - now) * k; if (Math.abs(want - now) < 0.4) now = want;
+    var k = 1 - Math.exp(-dt * 0.0085); now += (want - now) * k; if (Math.abs(want - now) < 0.4) now = want; glide.dt = dt; glide.since = now === want ? glide.since + dt : 0; glide.busy = false;
     look.x += (look.wx - look.x) * 0.06; look.y += (look.wy - look.y) * 0.06;
     words(); if (shots[ruleShot] && shots[ruleShot].k > 0.5) tellSteps(); else if (rule.steps && !paused) { rule.since = clock; rule.steps = 0; restart(RULES[rule.now].pic); }
     var pl = shots[shots.length - 1]; if (pl.k > 0.8 && !place.own && !paused && place.t >= 1 && clock - place.since > 5200) setPlace((place.now + 1) % PLACES.length); if (pl.k < 0.5) place.since = clock;
     var before = performance.now(); draw(); measureSpeed(performance.now() - before, dt);
-    if (visible && (!paused || now !== want || rule.t < 1 || place.t < 1)) frame = requestAnimationFrame(tick);
+    if (visible && (!paused || now !== want || glide.busy || rule.t < 1 || place.t < 1)) frame = requestAnimationFrame(tick);
   }
   // slow machines get a coarser surface and fewer points on the screen, never a stuttering walk
   function measureSpeed(cost, dt) {

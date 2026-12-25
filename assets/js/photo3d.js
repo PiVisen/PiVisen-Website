@@ -68,7 +68,7 @@
       t.busy = Math.abs(want.x - t.x) + Math.abs(want.y - t.y) + Math.abs(want.near - t.near) > 0.002;
       if (t.people) { var f = t.people; f.k = Math.min(1, f.k + dt / 500); if (!f.v.paused || f.fresh) t.busy = true; }
       key = [t.x.toFixed(3), t.y.toFixed(3), t.near.toFixed(3), W, H, S.step, S.scale].join(); if (key === t.drawn && !t.people) return false;
-      cam = PV.pose(data[name]); var r = S.room(name) * (t.big ? 1 : 1.25); cam.j = [r * t.x, r * t.y]; zoom = 1.05 + t.near * 0.12; d = { a: name, cam: cam, zoom: zoom, vig: t.big ? 0.3 : 0.12 }; t.drawn = key;
+      cam = PV.pose(data[name]); var r = S.room(name) * (t.big ? 1 : 1.25); zoom = 1.05 + t.near * 0.12; cam.j = S.hold(cam, name, [r * t.x, r * t.y], zoom, W / H); d = { a: name, cam: cam, zoom: zoom, vig: t.big ? 0.3 : 0.12 }; t.drawn = key;
     }
     if (sheet.width < W || sheet.height < H) { sheet.width = Math.max(sheet.width, W); sheet.height = Math.max(sheet.height, H); }
     d.w = W; d.h = H; S.draw(d); t.pen.drawImage(sheet, 0, sheet.height - H, W, H, 0, 0, W, H);
