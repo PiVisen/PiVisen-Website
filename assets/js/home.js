@@ -15,9 +15,7 @@
   var root = document.querySelector("[data-flight]"), PV = window.PV;
   if (!root || !PV) return;
   // these visitors get the still pictures: less motion wanted, saving data, or a browser without WebGL 2
-  var calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches || Boolean(navigator.connection && navigator.connection.saveData), stillOnly = calm || !PV.supported() || PV.slow();
-  // a graphics card that is too slow for the live 3D shows the same walk as a film (film.js), on every screen that is not upright
-  var reel = null, filmed = stillOnly && !calm;
+  var stillOnly = window.matchMedia("(prefers-reduced-motion: reduce)").matches || Boolean(navigator.connection && navigator.connection.saveData) || !PV.supported();
 
   var clamp = PV.clamp, mix = PV.mix, smooth = PV.smooth, soft = PV.soft;
   var stage = root.querySelector(".flight-stage"), canvas = root.querySelector(".flight-view"), marks = root.querySelector(".flight-marks"), pen = marks.getContext("2d");
@@ -46,18 +44,7 @@
   var LENS_CAMERA = [4.3353, 11.2925, 2.9416], LENS_BOX = [1.7166, 9.5079, 1.068];
   var rule = { now: 0, from: 0, t: 1, since: 0, open: -9999 }, place = { now: 1, from: 1, t: 1, since: 0 };
 
-  function stop() {
-    // the page gets shorter: the visitor stays at the same part of the walk
-    var here = root.classList.contains("is-live") && shots.length ? shots[Math.round(where())] : null; root.classList.remove("is-live", "is-film"); if (here && window.scrollY > 60 && window.scrollY < (root.end || 0)) here.el.scrollIntoView({ block: "start", behavior: "instant" }); answer(false); cancelAnimationFrame(frame); frame = 0; stillOnly = true; if (S && !S.lost) S.restart(small);
-    showStill("rule", RULES[rule.now].still || RULES[rule.now].pic, asks[rule.now]); showStill("places", STILLS[PLACES[place.now]] || PLACES[place.now], picks[place.now]); }
-  // the live 3D is not for this computer: the film, and where that does not run either, the still pictures
-  function fail() {
-    if (reel || filmed || calm) { reel = null; stop(); return; } cancelAnimationFrame(frame); frame = 0; pace.misses = 0; PV.level(PV.level() + 1); if (S && !S.lost) S.restart(small);
-    root.classList.remove("is-drawn"); started = false; crowd = null; films = {}; kept = ""; var c = canvas.cloneNode(false); canvas.replaceWith(c); canvas = c;
-    if (PV.slow()) { filmed = true; answer(false); rollFilm().catch(stop); } else walk().catch(stop);
-  }
-  // the other 3D pictures of the page wait for what the walk finds out about the graphics card (photo3d.js)
-  var answer; PV.walk = new Promise(function (ok) { answer = ok; }); if (stillOnly) answer(!PV.slow());
+  function fail() { root.classList.remove("is-live"); cancelAnimationFrame(frame); frame = 0; stillOnly = true; showStill("rule", RULES[rule.now].still || RULES[rule.now].pic, asks[rule.now]); showStill("places", STILLS[PLACES[place.now]] || PLACES[place.now], picks[place.now]); }
   // still pictures: a chosen sentence or place shows its own one
   function showStill(shot, name, button) {
     var pic = root.querySelector('[data-shot="' + shot + '"] .shot-still'), img = pic && pic.querySelector("img"), end = version ? "?v=" + version : ""; if (!img) return;
@@ -66,12 +53,11 @@
   }
 
   /* sizes --------------------------------------------------------------- */
-  // how often the picture is drawn, so that the page runs evenly (flight.js: PV.Pace)
-  var pace = PV.Pace(), moving = false, count = 0, rested = 0, drawnAt = -1e9;
-  // drawn point for point as sharp as the screen shows it, up to 4K, and never with fewer points
+  // drawn point for point as sharp as the screen shows it. Screens with very small points (phones, new laptops) may get a little less on slow machines, never fewer points than an ordinary screen has
+  var fine = 2;
   function measure() {
-    var r = { width: canvas.clientWidth, height: canvas.clientHeight }, own = window.devicePixelRatio || 1, d = Math.min(own, 2), w = Math.max(2, Math.round(r.width * d)), h = Math.max(2, Math.round(r.height * d)), k = Math.min(1, (tall ? 1900 : PV.level() ? 1920 : 3840) / Math.max(w, h));
-    var cw = Math.round(w * k), ch = Math.round(h * k); if (canvas.width !== cw || canvas.height !== ch) { canvas.width = cw; canvas.height = ch; drawnAt = -1e9; } marks.width = w; marks.height = h; marks.k = d; var bar = document.querySelector(".site-header, header"); marks.top = bar ? bar.getBoundingClientRect().height : 72;
+    var r = { width: canvas.clientWidth, height: canvas.clientHeight }, own = window.devicePixelRatio || 1, d = Math.min(own, 2), w = Math.max(2, Math.round(r.width * d)), h = Math.max(2, Math.round(r.height * d)), k = Math.min(1, (tall ? 1900 : 2880) / Math.max(w, h), Math.max(1, Math.min(own, fine)) / d);
+    canvas.width = Math.round(w * k); canvas.height = Math.round(h * k); marks.width = w; marks.height = h; marks.k = d; var bar = document.querySelector(".site-header, header"); marks.top = bar ? bar.getBoundingClientRect().height : 72;
     var y = window.scrollY, H = window.innerHeight;
     shots.forEach(function (s) { var b = s.el.getBoundingClientRect(); s.a = b.top + y; s.b = Math.max(s.a, b.bottom + y - H); s.part = 1; if (tall) partOf(s, H); else s.el.style.removeProperty("--cut"); s.text = tall ? [] : wordsOf(s.copy); });
     var b = root.getBoundingClientRect(); root.top = b.top + y; root.end = b.bottom + y;
@@ -195,21 +181,6 @@
     if (at > 3.5 && at < 4.95 && !inStore) { inStore = true; restart(RULES[rule.now].pic); } if (at < 3.45 || at > 4.98) inStore = false;
   }
 
-  // the walk as a film: which picture of it belongs to this place
-  function roll(ms) {
-    var at = where(), i = Math.floor(at), t = at - i, n = i, still = null, what; rule.t = place.t = 1;
-    if (t > 0.001) what = { way: "t" + i, at: t };
-    else { var here = shots[i].name; if (here === "rule") { n = i + "." + rule.now; still = RULES[rule.now].still; } else if (here === "places") { n = i + "." + place.now; still = STILLS[PLACES[place.now]] || PLACES[place.now]; } else still = { hero: "s0", camera: "k1", view: "k2in", box: "k3" }[here];
-      if (reel.stop !== n) { reel.stop = n; reel.from = clock; } what = { stop: "l" + n, still: still, time: (clock - reel.from) / 1000 }; }
-    if (t > 0.001) reel.stop = null; if (reel.draw(what, want - now, ms) && !started) { started = true; root.classList.add("is-drawn"); }
-    [t > 0.4 ? i + 1 : i - 1, i, i + 1].forEach(function (k) { reel.load("t" + k); }); ["l" + i, "l" + (i + 1), "l" + n, "l" + (i + 1) + ".0"].forEach(function (k) { reel.load(k); });
-  }
-  function rollFilm() {
-    if (!PV.Film || !PV.Film.able() || tall) return Promise.reject(new Error("no film here"));
-    crowd = null; data = data || {};
-    var f = PV.Film(canvas, { base: base, end: version ? "?v=" + version : "", onload: function () { if (reel) wake(); }, onerror: function () { if (reel) { reel = null; stop(); } } });
-    return f.start().then(function () { reel = f; stillOnly = false; root.classList.add("is-film"); S = { pics: {}, lost: false, cost: 0, keep: function () {}, restart: function () {}, ready: function () { return false; } }; begin(); });
-  }
   function draw() {
     var at = where(), i = Math.floor(at), t = at - i, d = null, cam, x, e, box = [];
     var names = shots.map(function (s) { return s.name; }), here = names[i]; if (!(t > 0)) glide.x = 0;
@@ -227,7 +198,7 @@
     if (!d || !S.ready(d.a)) { if (S.ready("s0") && !started) d = { a: "s0", cam: still("s0") }; else return; }
     if (tall) { d.cam.q = upper; if (d.camB) d.camB.q = upper; }
     d.time = clock * 0.001; S.draw(d); paint(d, here, t);
-    if (!started) { started = true; S.hurry = false; root.classList.add("is-drawn"); }
+    if (!started) { started = true; root.classList.add("is-drawn"); }
   }
   // through a lens: the camera moves up to the glass, then the picture behind it opens like an iris
   function lens(way, x, open, point, to) {
@@ -329,54 +300,51 @@
   picks.forEach(function (b, i) { b.addEventListener("click", function () { place.own = true; setPlace(i); if (!stillOnly) wake(); }); });
 
   /* the clock --------------------------------------------------------------- */
+  var times = [], slow = 0;
   function tick(ms) {
     frame = 0; var dt = Math.max(0, Math.min(64, ms - last || 16)); last = ms;
     if (!paused) { clock += dt; live(dt); }
     var k = 1 - Math.exp(-dt * 0.0085); now += (want - now) * k; if (Math.abs(want - now) < 0.4) now = want; glide.dt = dt; glide.since = now === want ? glide.since + dt : 0; glide.busy = false;
     look.x += (look.wx - look.x) * 0.06; look.y += (look.wy - look.y) * 0.06;
     words(); if (shots[ruleShot] && shots[ruleShot].k > 0.5) { if (!rule.steps && !paused) rule.since = clock; tellSteps(); } else if (rule.steps && !paused) { rule.since = clock; rule.steps = 0; }
-    if (shots[viewShot] && !reel) tellShop(shots[viewShot].k > 0.5 && where() > 1.93);
+    if (shots[viewShot]) tellShop(shots[viewShot].k > 0.5 && where() > 1.93);
     if (tall && data.k2) { var owner = crowd && (shots[Math.floor(where())] || {}).name === "view" ? crowd.alert("world") : null, to = owner && owner[4] != null ? owner[4] - (data.k2.pan || 0) : 0; turn += (to - turn) * (1 - Math.exp(-dt * 0.0016)); if (Math.abs(to - turn) < 0.0004) turn = to; } else turn = 0;
     var pl = shots[shots.length - 1]; if (pl.k > 0.8 && !place.own && !paused && place.t >= 1 && clock - place.since > 5200) setPlace((place.now + 1) % PLACES.length); if (pl.k < 0.5) place.since = clock;
-    // the page itself never waits for the picture: that is drawn in every frame, or evenly in every second one
-    rested = now !== want || glide.busy || rule.t < 1 || place.t < 1 ? 0 : rested + dt; moving = S.moving = rested < 160; count++;
-    if (!started || ms < drawnAt || ms - drawnAt >= pace.ask(S.cost, canvas.width * canvas.height) || !moving && paused) { drawnAt = ms; if (reel) { roll(ms); glide.busy = glide.busy || reel.busy; } else draw(); } if (count % 8 === 0 || !kept) keepNear(); pace.frame(dt, now !== want && started && dt < 64 + 1);
-    if (pace.misses > 1) { if (reel || PV.level()) pace.misses = 0; else { fail(); return; } } // far too slow, all the time: the light live 3D. The people stay alive on every graphics card
-    if (visible && (!paused || moving || now !== want || glide.busy || rule.t < 1 || place.t < 1)) frame = requestAnimationFrame(tick);
+    draw(); keepNear(); measureSpeed(dt);
+    if (visible && (!paused || now !== want || glide.busy || rule.t < 1 || place.t < 1)) frame = requestAnimationFrame(tick);
   }
-  // the visitor has gone on to the rest of the page: the graphics card needs its room there. The photographs of this place stay
-  function leave() { if (visible || !S || S.lost) return; var at = Object.keys(S.pics).map(function (n) { return [near(n), n]; }).sort(function (a, b) { return a[0] - b[0]; }).slice(0, 5).map(function (a) { return a[1]; }); kept = ""; S.keep(at); }
-  function wake() { if (!frame && visible && !S.lost && !stillOnly) { last = performance.now(); frame = requestAnimationFrame(tick); } }
+  function measureSpeed(dt) {
+    if (now === want || !started) return; times.push(dt); if (times.length < 40) return;
+    var late = PV.late(times); times.length = 0;
+    if (late && slow < 2) { slow++; fine = slow === 1 ? 1.4 : 1; measure(); }
+  }
+  function wake() { if (!frame && visible && !S.lost) { last = performance.now(); frame = requestAnimationFrame(tick); } }
 
-  var begun = false;
   function begin() {
-    PV.home = { S: S, set: function (y, c, to) { now = y; want = to == null ? y : to; if (c != null) clock = c; }, state: function () { return { at: where(), now: now, rule: rule, place: place, shots: shots.map(function (s) { return [s.name, s.a, s.b]; }) }; }, step: function (ms) { cancelAnimationFrame(frame); frame = 0; last = last || ms; drawnAt = -1e9; tick(ms); cancelAnimationFrame(frame); frame = 0; }, setRule: setRule, setPlace: setPlace, setClock: function (c) { clock = c; }, look: look };
+    PV.home = { S: S, set: function (y, c, to) { now = y; want = to == null ? y : to; if (c != null) clock = c; }, state: function () { return { at: where(), now: now, rule: rule, place: place, shots: shots.map(function (s) { return [s.name, s.a, s.b]; }) }; }, step: function (ms) { cancelAnimationFrame(frame); frame = 0; last = last || ms; tick(ms); cancelAnimationFrame(frame); frame = 0; }, setRule: setRule, setPlace: setPlace, setClock: function (c) { clock = c; }, look: look };
     root.classList.add("is-live"); measure(); want = now = window.scrollY;
-    if (!begun) { begun = true;
     window.addEventListener("resize", function () {
       var was = small; tall = screenIs("(max-width: 1100px)"); small = screenIs("(max-width: 599px)"); measure(); want = now = window.scrollY;
-      if (reel) { if (tall) { reel = null; stop(); return; } wake(); return; } if (was !== small) { root.classList.remove("is-drawn"); started = false; S.restart(small); films = {}; loadAll(); } // a phone was turned: the other set of pictures
+      if (was !== small) { root.classList.remove("is-drawn"); started = false; S.restart(small); films = {}; loadAll(); } // a phone was turned: the other set of pictures
       wake();
     });
     window.addEventListener("load", measure); if (document.fonts && document.fonts.ready) document.fonts.ready.then(measure);
     window.addEventListener("scroll", function () { want = window.scrollY; wake(); }, { passive: true });
     if (!touch) window.addEventListener("pointermove", function (e) { look.wx = (e.clientX / window.innerWidth - 0.5) * 2; look.wy = (e.clientY / window.innerHeight - 0.5) * 2; }, { passive: true });
-    new IntersectionObserver(function (e) { visible = e[e.length - 1].isIntersecting && !document.hidden; if (visible) wake(); else setTimeout(leave, 1200); }, { rootMargin: "40% 0px" }).observe(root);
+    new IntersectionObserver(function (e) { visible = e[0].isIntersecting && !document.hidden; if (visible) wake(); }).observe(root);
     document.addEventListener("visibilitychange", function () { visible = !document.hidden && root.getBoundingClientRect().bottom > 0; if (visible) wake(); });
     var btn = root.querySelector("[data-flight-pause]"); if (btn) { btn.hidden = false; btn.addEventListener("click", function () { paused = !paused; btn.setAttribute("aria-pressed", String(paused)); root.classList.toggle("is-paused", paused); btn.setAttribute("aria-label", paused ? "Play the moving picture" : "Pause the moving picture"); root.classList.toggle("is-paused", paused); wake(); }); }
-    } wake(); if (reel) return; if (crowd) crowd.load("world").catch(function () {}); loadAll();
+    wake(); if (crowd) crowd.load("world").catch(function () {}); loadAll();
   }
 
   /* start ------------------------------------------------------------------- */
   Array.prototype.forEach.call(root.querySelectorAll("[data-shot]"), function (el, i) { shots.push({ el: el, name: el.dataset.shot, copy: el.querySelector(".shot-copy"), k: -1, a: 0, b: 0, part: 1 }); if (el.dataset.shot === "rule") ruleShot = i; if (el.dataset.shot === "view") viewShot = i; });
   dots = Array.prototype.slice.call(root.querySelectorAll("[data-dot]"));
-  if (filmed) rollFilm().catch(stop); if (stillOnly) return;
-  walk().catch(function (e) { if (window.console) console.warn("The 3D walk could not start:", e); fail(); });
-  function walk() { return fetch(base + "scene.json" + (version ? "?v=" + version : "")).then(function (r) { return r.json(); }).then(function (j) {
+  if (stillOnly) return;
+  fetch(base + "scene.json" + (version ? "?v=" + version : "")).then(function (r) { return r.json(); }).then(function (j) {
     data = j;
     S = PV.Scene(canvas, { data: data, base: base, v: version, small: small, home: stage, onlost: function () { root.classList.remove("is-drawn"); }, onback: function () { started = false; wake(); }, onload: function () { wake(); } });
     // very fine screens get the stops of the walk in 4K
-    S.hurry = true; S.rank = near;
     S.fine = !small && Math.max(window.innerWidth, window.innerHeight) * Math.min(window.devicePixelRatio || 1, 2) > 2700;
     var street = ["s0", "s0b", "s0d", "s0e2", "a1", "a2", "a3b", "a5", "k1"].filter(function (n) { return data[n]; }), shop = ["k2", "b2", "s2d", "s2b", "k3"].filter(function (n) { return data[n]; });
     if (PV.Crowd) { crowd = S.crowd = PV.Crowd(S, { base: base, v: version, onload: function () { wake(); } }); LIVE.forEach(function (n) { crowd.time[n] = n === "world" ? 33.5 : 0; }); }
@@ -388,9 +356,6 @@
     // from the box into its lens; while the close pictures are missing, the camera still moves up to the glass
     var k = data.k3, push = ["k3", "k3a", "k3b"].filter(function (n) { return data[n]; }), f = PV.vec.unit([0, 1, 2].map(function (o) { return LENS_BOX[o] - k.p[o]; })), r = PV.vec.unit(PV.vec.cross(f, [0, 0, 1])), u = PV.vec.cross(r, f);
     ways.push = way(push, push.length > 1 ? null : [{ p: [0, 1, 2].map(function (o) { return LENS_BOX[o] - f[o] * 0.12; }), r: r, u: u, f: f, fx: k.fx, d: 0.12, pan: 0 }]);
-    return S.load("s0").then(function () {
-      var d = Math.min(window.devicePixelRatio || 1, 2), w = window.innerWidth * d, h = window.innerHeight * d, k = Math.min(1, (tall ? 1900 : PV.level() ? 1920 : 3840) / Math.max(w, h));
-      S.fine = S.fine && !PV.level(); if (!PV.level() && S.tooSlow("s0", still("s0"), Math.round(w * k), Math.round(h * k), 11)) { fail(); return; } answer(true); begin();
-    });
-  }); }
+    return S.load("s0").then(begin);
+  }).catch(function (e) { if (window.console) console.warn("The 3D walk could not start:", e); fail(); });
 })();

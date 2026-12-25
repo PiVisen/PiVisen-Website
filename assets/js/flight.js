@@ -21,6 +21,7 @@
   var mix = (PV.mix = function (a, b, t) { return a + (b - a) * t; });
   var smooth = (PV.smooth = function (a, b, x) { var t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); });
   // is the machine too slow? (the time of the last frames in milliseconds). An even 30 a second is a screen that saves power: then nothing is wrong
+  PV.late = function (list) { list.sort(function (a, b) { return a - b; }); var n = list.length; return list[n >> 1] > 26 && !(list[Math.floor(n * 0.15)] > 30 && list[Math.floor(n * 0.85)] < 37); };
   PV.soft = function (t) { t = clamp(t, 0, 1); return t * t * t * (t * (t * 6 - 15) + 10); };
 
   /* CAMERAS ------------------------------------------------------------ */
@@ -147,31 +148,7 @@
   ].join("\n");
   var PFS = HEAD + LAST + "in vec2 vC; in float vZ; uniform sampler2D uL; uniform vec4 uA; uniform float uO; out vec4 o; void main(){ float a=smoothstep(0.05,0.95,texture(uL,vC+vec2(0.0,uA.y/uA.w)).g)*uO; o=last(texture(uL,vC).rgb,a,vZ); }";
 
-  /* PACE: how often to draw, so that the page runs evenly --------------- */
-  // Every picture is drawn with all its points, always. What changes is how often: as often as the screen can show it, or, where the graphics card
-  // needs longer, an even 30 times a second (an even 30 looks calm, a mix of fast and slow frames does not).
-  // ask() answers how many milliseconds should lie between two pictures (0: every frame)
-  PV.Pace = function () {
-    var list = [], slow = false, calm = 0, P = { misses: 0 };
-    // browsers that do not tell how long the graphics card needs: the time between the frames has to do
-    P.frame = function (dt, moving) {
-      if (!moving) { list.length = 0; return; } list.push(dt); if (list.length < 24) return; list.sort(function (a, b) { return a - b; }); var mid = list[12], late = list[18]; list.length = 0;
-      if (mid > 40) P.misses++; else P.misses = 0;
-      if (mid > 21 || late > 30) { slow = true; calm = 0; } else if (mid < 18 && ++calm > 12) { slow = false; calm = 0; }
-    };
-    P.ask = function (cost, points) { var need = cost * points / 1e6; return need ? need < 5 ? 0 : need < 12 ? 12 : 28 : slow ? 28 : 12; }; // need: milliseconds for one picture
-    return P;
-  };
-
   /* THE SCENE ----------------------------------------------------------- */
-  // A graphics card that needs too long for one picture would hold up the whole page, the scrolling too. It is asked once, before the first 3D
-  // picture is shown; the answer is kept until the website changes. 0: the full live 3D. 1: the light live 3D (one point for one point of a
-  // Full HD screen, edges drawn once). 2: a browser without 3D; the walk runs as a film (film.js), other pictures stand still.
-  // ?fast, ?light and ?slow in the address choose by hand, ?check shows what was found
-  var KEY = "pv-pictures", mark = (document.body && document.body.dataset.v) || "1", hand = /[?&](fast|light|slow)/.exec(location.search), level = 0; PV.found = {};
-  try { level = hand ? { fast: 0, light: 1, slow: 2 }[hand[1]] : Number((/^level (\d) (.*)$/.exec(localStorage.getItem(KEY)) || [0, 0, ""]).slice(1).filter(function (x, i, a) { return a[1] === mark; })[0]) || 0; } catch (e) { /* private window */ }
-  PV.level = function (n) { if (n === undefined) return level; level = n; try { if (!hand) localStorage.setItem(KEY, "level " + n + " " + mark); } catch (e) { /* private window */ } return level; };
-  PV.slow = function () { return level > 1; };
   PV.supported = function () {
     try { return Boolean(window.WebGL2RenderingContext && window.DecompressionStream && window.createImageBitmap); } catch (e) { return false; }
   };
@@ -180,10 +157,8 @@
   function range(a, b) { return [(b + a) / (b - a), 2 * a * b / (b - a)]; }
 
   PV.Scene = function (canvas, opt) {
-    var gl = canvas.getContext("webgl2", opt.context || Object.assign({}, CONTEXT, { antialias: level < 1 }));
+    var gl = canvas.getContext("webgl2", opt.context || CONTEXT);
     if (!gl) throw new Error("no WebGL2");
-    // a computer that draws without its graphics card would only stutter: it gets the still pictures (our own tests on this address may go on)
-    var card = gl.getExtension("WEBGL_debug_renderer_info"); card = String(gl.getParameter(card ? card.UNMASKED_RENDERER_WEBGL : gl.RENDERER)); if (/swiftshader|llvmpipe|softpipe|basic render|software/i.test(card) && location.hostname !== "127.0.0.1") throw new Error("no graphics card: " + card);
     var S = { gl: gl, canvas: canvas, pics: {}, lost: false }, small = Boolean(opt.small), P = {}, places = {}, vao, aniso, most, blank, lens = range(NEAR, FAR), turn = 0, quick = null, able = null;
 
     // The browser prepares the drawing programs by itself while the page stays free. They are asked for only when they are finished
@@ -201,17 +176,10 @@
     }
     function finished(list) { return new Promise(function (ok, no) { (function look() { if (!list.every(function (q) { return q.done(); })) { setTimeout(look, 25); return; } try { list.forEach(function (q) { return q.u; }); ok(); } catch (e) { no(e); } })(); }); }
     function boot() {
-      quick = gl.getExtension("KHR_parallel_shader_compile"); P.scene = program(VS, FS, function (u) { ["T0", "T1", "T2", "T3", "D0", "D1", "D2", "D3", "C0", "C1", "C2", "C3"].forEach(function (n, i) { gl.uniform1i(u[n], i); }); }); P.depth = program(VS, FLAT); P.dress = program(QUAD, DRESS); P.clean = program(QUAD, CLEAN); P.film = null; places = {}; able = Promise.all([finished([P.scene, P.depth, P.dress, P.clean]), S.strips == null ? canStrip() : 0]); able.catch(function () {});
+      quick = gl.getExtension("KHR_parallel_shader_compile"); P.scene = program(VS, FS, function (u) { ["T0", "T1", "T2", "T3", "D0", "D1", "D2", "D3", "C0", "C1", "C2", "C3"].forEach(function (n, i) { gl.uniform1i(u[n], i); }); }); P.depth = program(VS, FLAT); P.dress = program(QUAD, DRESS); P.clean = program(QUAD, CLEAN); P.film = null; places = {}; able = finished([P.scene, P.depth, P.dress, P.clean]); able.catch(function () {});
       vao = gl.createVertexArray(); aniso = gl.getExtension("EXT_texture_filter_anisotropic"); most = aniso ? Math.min(8, gl.getParameter(aniso.MAX_TEXTURE_MAX_ANISOTROPY_EXT)) : 1; S.largest = gl.getParameter(gl.MAX_TEXTURE_SIZE);
       gl.disable(gl.BLEND); gl.disable(gl.CULL_FACE); gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1);
       blank = { t: tex(gl.LINEAR), z: map(1, 1, true) }; gl.bindTexture(gl.TEXTURE_2D, blank.t); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(4));
-    }
-    // may a picture go to the graphics card row by row? Asked once, with a picture of two points
-    function canStrip() {
-      return createImageBitmap(new ImageData(new Uint8ClampedArray([255, 0, 0, 255, 0, 255, 0, 255]), 1, 2), { premultiplyAlpha: "none", colorSpaceConversion: "none" }).then(function (i) {
-        var t = tex(gl.NEAREST), f = gl.createFramebuffer(), a = new Uint8Array(4); gl.texStorage2D(gl.TEXTURE_2D, 1, gl.RGBA8, 1, 1); gl.pixelStorei(gl.UNPACK_SKIP_ROWS, 1); gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, i); gl.pixelStorei(gl.UNPACK_SKIP_ROWS, 0);
-        gl.bindFramebuffer(gl.FRAMEBUFFER, f); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, t, 0); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, a); gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.deleteFramebuffer(f); gl.deleteTexture(t); S.strips = a[1] > 200 && a[0] < 50 && gl.getError() === 0;
-      }).catch(function () { S.strips = false; });
     }
     function tex(filter) { var t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, filter); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, filter === gl.NEAREST ? gl.NEAREST : gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE); return t; }
     // a picture of distances. ask: it answers whether something stands before a point
@@ -244,38 +212,18 @@
     function eye(u, c, k, n, j) { gl.uniform3fv(u.cP, c.p); gl.uniform3fv(u.cR, c.r); gl.uniform3fv(u.cU, c.u); gl.uniform3fv(u.cF, c.f); gl.uniform4f(u.uV, k[0], k[1], k[2], k[3]); gl.uniform2f(u.uJ, j ? j[0] : 0, j ? j[1] : 0); gl.uniform2f(u.uN, n[0], n[1]); }
     // the camera of a photograph, or of the part of it that is kept (w: left, right, top, bottom)
     function lensOf(p) { var f = p.full, w = p.m.w, hw = w[1] - w[0], hh = (w[3] || 1) - (w[2] || 0); return [f.fx / hw, f.fx * f.a / hh, -(w[0] + w[1] - 1) / hw, ((w[2] || 0) + (w[3] || 1) - 1) / hh]; }
-    // The graphics card gets a photograph ready in many small steps, one or two in every frame, so that the page goes on running evenly
-    // meanwhile (all at once would stop it for a moment, again and again while somebody scrolls)
-    var jobs = [], job = null, pumping = 0, beat = 0;
-    function upload(p) { return new Promise(function (ok, no) { jobs.push({ p: p, ok: ok, no: no }); pump(); }); }
-    function pump() { if (!pumping) { beat = 0; pumping = requestAnimationFrame(work); } }
-    function work(ms) {
-      pumping = 0; var dt = beat ? ms - beat : 16, n = S.hurry ? 8 : Math.max(1, Math.min(6, Math.round((S.cost ? 10 / S.cost : 2) * (S.moving ? 1 : 2) * (dt > 22 ? 0.5 : 1))), Math.floor(dt / 30)); beat = ms; // a fast graphics card takes more of them in one frame
-      while (n-- > 0 && !S.lost) {
-        if (!job) { if (!jobs.length) return; if (S.rank && jobs.length > 1) jobs.forEach(function (j) { j.at = S.rank(j.p.name); }); var best = 0; if (S.rank) jobs.forEach(function (j, i) { if (j.at < jobs[best].at) best = i; }); job = jobs.splice(best, 1)[0]; if (job.p.gone || !job.p.image) { job.ok(); job = null; n++; continue; } job.steps = null; }
-        try { if (!job.steps) job.steps = stepsOf(job.p); if (job.p.gone) { job.steps.end(); job.ok(); job = null; continue; } job.steps.shift()(); if (!job.steps.length) { job.p.ready = true; job.ok(); job = null; } } catch (e) { var j = job; job = null; j.no(e); }
-        gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.disable(gl.SCISSOR_TEST); gl.activeTexture(gl.TEXTURE0);
-      }
-      if (S.lost) { jobs.concat(job || []).forEach(function (j) { j.ok(); }); jobs = []; job = null; return; } if (job || jobs.length) pumping = requestAnimationFrame(work);
-    }
-    function stepsOf(p) {
-      var g = places[p.full.o], W = p.image.width, H = p.image.height, img = tex(gl.LINEAR), f = gl.createFramebuffer(), list = [], half, full, rows = S.strips ? Math.max(64, Math.ceil(700000 / W)) : H, y; p.k = lensOf(p); p.near = range(Math.max(0.01, p.m.n * 0.6), FAR); p.size = [W, H];
-      gl.texStorage2D(gl.TEXTURE_2D, 1, gl.RGBA8, W, H);
-      function strip(y) { return function () { var h = Math.min(rows, H - y); gl.bindTexture(gl.TEXTURE_2D, img); gl.pixelStorei(gl.UNPACK_SKIP_ROWS, y); gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, y, W, h, gl.RGBA, gl.UNSIGNED_BYTE, p.image); gl.pixelStorei(gl.UNPACK_SKIP_ROWS, 0); if (y + h >= H) { if (p.image.close) p.image.close(); p.image = null; } }; }
-      for (y = 0; y < H; y += rows) list.push(strip(y));
-      function look(w, h, ask) { var t = map(w, h, ask); gl.bindFramebuffer(gl.FRAMEBUFFER, f); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.TEXTURE_2D, t, 0); gl.drawBuffers([gl.NONE]); gl.viewport(0, 0, w, h); gl.disable(gl.SCISSOR_TEST); gl.disable(gl.BLEND); gl.enable(gl.DEPTH_TEST); gl.depthFunc(gl.LESS); gl.depthMask(true); gl.clear(gl.DEPTH_BUFFER_BIT); if (ask) { gl.enable(gl.POLYGON_OFFSET_FILL); gl.polygonOffset(1.5, 2); } gl.drawElements(gl.TRIANGLES, g.n, gl.UNSIGNED_INT, 0); gl.disable(gl.POLYGON_OFFSET_FILL); return t; }
-      function from() { gl.useProgram(P.depth.p); eye(P.depth.u, p.full, p.k, p.near); gl.bindVertexArray(g.a); }
-      list.push(function () { from(); full = look(W, H, false); }, function () { var q = Math.min(1, 2560 / W); from(); p.z = look(Math.round(W * q), Math.round(H * q), true); });
-      function pass(prog, from, to, two, y, h) { var u = prog.u; gl.bindFramebuffer(gl.FRAMEBUFFER, f); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.TEXTURE_2D, null, 0); gl.disable(gl.DEPTH_TEST); gl.disable(gl.BLEND); gl.viewport(0, 0, W, H); gl.enable(gl.SCISSOR_TEST); gl.scissor(0, y, W, h); gl.bindVertexArray(vao); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, to, 0); if (two && !p.c) second(); else if (two) gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT1, gl.TEXTURE_2D, p.c, 0); gl.drawBuffers(two ? [gl.COLOR_ATTACHMENT0, gl.COLOR_ATTACHMENT1] : [gl.COLOR_ATTACHMENT0]); gl.useProgram(prog.p); bind(0, from, u.uC); bind(1, full, u.uZ); gl.uniform2f(u.uE, 1 / W, 1 / H); gl.uniform2f(u.uN, p.near[0], p.near[1]); gl.uniform1f(u.uS, p.full.g || 1); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); }
-      function room() { half = tex(gl.LINEAR); gl.texStorage2D(gl.TEXTURE_2D, 1, gl.RGBA8, W, H); p.t = tex(gl.LINEAR_MIPMAP_LINEAR); gl.texStorage2D(gl.TEXTURE_2D, Math.floor(Math.log2(Math.max(W, H))) + 1, gl.RGBA8, W, H); if (aniso) gl.texParameterf(gl.TEXTURE_2D, aniso.TEXTURE_MAX_ANISOTROPY_EXT, most); p.c = null; }
+    function upload(p) {
+      var g = places[p.full.o], W = p.image.width, H = p.image.height, img = tex(gl.LINEAR), f = gl.createFramebuffer(), u; p.k = lensOf(p); p.near = range(Math.max(0.01, p.m.n * 0.6), FAR); p.size = [W, H];
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE, p.image); if (p.image.close) p.image.close(); p.image = null;
+      function look(w, h, ask) { var t = map(w, h, ask); gl.bindFramebuffer(gl.FRAMEBUFFER, f); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.TEXTURE_2D, t, 0); gl.drawBuffers([gl.NONE]); gl.viewport(0, 0, w, h); gl.disable(gl.SCISSOR_TEST); gl.enable(gl.DEPTH_TEST); gl.depthFunc(gl.LESS); gl.depthMask(true); gl.clear(gl.DEPTH_BUFFER_BIT); if (ask) { gl.enable(gl.POLYGON_OFFSET_FILL); gl.polygonOffset(1.5, 2); } gl.drawElements(gl.TRIANGLES, g.n, gl.UNSIGNED_INT, 0); gl.disable(gl.POLYGON_OFFSET_FILL); return t; }
+      gl.useProgram(P.depth.p); eye(P.depth.u, p.full, p.k, p.near); gl.bindVertexArray(g.a); var q = Math.min(1, 2560 / W), full = look(W, H, false); p.z = look(Math.round(W * q), Math.round(H * q), true);
+      gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.TEXTURE_2D, null, 0); gl.disable(gl.DEPTH_TEST); gl.viewport(0, 0, W, H); gl.bindVertexArray(vao);
+      function pass(prog, from, to, two) { var u = prog.u; gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, to, 0); if (two) second(); gl.drawBuffers(two ? [gl.COLOR_ATTACHMENT0, gl.COLOR_ATTACHMENT1] : [gl.COLOR_ATTACHMENT0]); gl.useProgram(prog.p); bind(0, from, u.uC); bind(1, full, u.uZ); gl.uniform2f(u.uE, 1 / W, 1 / H); gl.uniform2f(u.uN, p.near[0], p.near[1]); gl.uniform1f(u.uS, p.full.g || 1); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); }
+      var half = tex(gl.LINEAR); gl.texStorage2D(gl.TEXTURE_2D, 1, gl.RGBA8, W, H); p.t = tex(gl.LINEAR_MIPMAP_LINEAR); gl.texStorage2D(gl.TEXTURE_2D, Math.floor(Math.log2(Math.max(W, H))) + 1, gl.RGBA8, W, H); if (aniso) gl.texParameterf(gl.TEXTURE_2D, aniso.TEXTURE_MAX_ANISOTROPY_EXT, most);
       // the cleaned copy needs few shades; a graphics card that cannot write it that way beside the photograph (asked once) gets it in full
       function second() { p.c = tex(gl.LINEAR); gl.texStorage2D(gl.TEXTURE_2D, 1, S.full ? gl.RGBA8 : gl.RGB565, W, H); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT1, gl.TEXTURE_2D, p.c, 0); if (S.full == null) { S.full = gl.checkFramebufferStatus(gl.FRAMEBUFFER) !== gl.FRAMEBUFFER_COMPLETE; if (S.full) { gl.deleteTexture(p.c); second(); } } }
-      function part(n, run) { for (var i = 0; i < n; i++) (function (a, b) { list.push(function () { run(a, b - a); }); })(Math.round(H * i / n), Math.round(H * (i + 1) / n)); }
-      list.push(room); part(Math.ceil(W * H / 1.3e6), function (y, h) { pass(P.dress, img, half, false, y, h); }); part(Math.ceil(W * H / 5e5), function (y, h) { pass(P.clean, half, p.t, true, y, h); });
-      function clear() { gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.deleteFramebuffer(f); gl.deleteTexture(img); gl.deleteTexture(half); gl.deleteTexture(full); }
-      list.push(function () { clear(); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, p.t); gl.generateMipmap(gl.TEXTURE_2D); });
-      list.end = function () { clear(); [p.t, p.c, p.z].forEach(function (t) { if (t) gl.deleteTexture(t); }); p.t = p.c = p.z = null; if (p.image && p.image.close) p.image.close(); p.image = null; };
-      return list;
+      pass(P.dress, img, half); pass(P.clean, half, p.t, true);
+      gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.deleteFramebuffer(f); gl.deleteTexture(img); gl.deleteTexture(half); gl.deleteTexture(full); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, p.t); gl.generateMipmap(gl.TEXTURE_2D); p.ready = true;
     }
     // Every photograph is there in several sizes: name.avif (2560 points wide), name-x.avif (3840, for the stops of the walk, on very fine
     // screens), name-m.avif (the square part for phones), name-w.avif (all of it for phones, where the view follows somebody); name.webp and
@@ -289,7 +237,7 @@
       function fetched(url) { return get(url + end).then(function (r) { return r.blob(); }).then(function (b) { p.blob = b; return open(); }); }
       function plain() { return fetched(file + ".webp"); }
       function best() { return full.h && !S.plain ? fetched(file + (all ? "-w" : !part && full.x && S.fine ? "-x" : "") + ".avif").catch(function (e) { if (!p.blob) throw e; S.plain = true; return plain(); }) : plain(); }
-      p.open = open; p.wait = Promise.all([shapes(full.o), best(), able]).then(function (a) { if (p.gone) return p; p.image = a[1]; return (S.lost ? Promise.resolve() : upload(p)).then(function () { p.used = turn; if (p.ready && opt.onload) opt.onload(name); return p; }); });
+      p.open = open; p.wait = Promise.all([shapes(full.o), best(), able]).then(function (a) { if (p.gone) return p; p.image = a[1]; if (!S.lost) upload(p); p.used = turn; if (opt.onload) opt.onload(name); return p; });
       p.wait.catch(function () { delete S.pics[name]; }); return p.wait;
     };
     // photographs far from the visitor leave the graphics card and come back when they are needed again
@@ -297,7 +245,7 @@
       Object.keys(S.pics).forEach(function (n) {
         var p = S.pics[n], on = names.indexOf(n) >= 0;
         if (!on && p.ready && !p.film) { [p.t, p.c, p.z].forEach(function (t) { gl.deleteTexture(t); }); p.t = p.c = p.z = null; p.ready = false; p.sleeps = true; }
-        else if (on && p.sleeps && !p.waking) { p.waking = true; p.open().then(function (i) { if (p.gone || S.lost) { p.waking = false; return; } p.image = i; return upload(p).then(function () { p.waking = false; p.sleeps = !p.ready; if (p.ready && opt.onload) opt.onload(n); }); }).catch(function () { p.waking = false; }); }
+        else if (on && p.sleeps && !p.waking) { p.waking = true; p.open().then(function (i) { p.waking = false; if (p.gone || S.lost) return; p.sleeps = false; p.image = i; upload(p); if (opt.onload) opt.onload(n); }, function () { p.waking = false; }); }
       });
     };
     // forgets all pictures and films; the next ones come in the size for the given screen
@@ -381,28 +329,14 @@
     S.tools = { HEAD: HEAD, EYE: EYE, LAST: LAST, program: program, eye: eye, over: over, lens: lens, tex: tex, bind: bind,
       fine: function () { if (aniso) gl.texParameterf(gl.TEXTURE_2D, aniso.TEXTURE_MAX_ANISOTROPY_EXT, most); },
       bind3: function (n, t) { gl.activeTexture(gl.TEXTURE0 + n); gl.bindTexture(gl.TEXTURE_3D, t); } };
-    // How long the graphics card needs for a picture: S.cost is that time in milliseconds for a million points (0: not known)
-    var clocks = null, asked = [], since = 0; S.cost = 0;
-    function time(points) {
-      if (clocks === null) clocks = gl.getExtension("EXT_disjoint_timer_query_webgl2") || false; if (!clocks) return null;
-      while (asked.length && gl.getQueryParameter(asked[0].q, gl.QUERY_RESULT_AVAILABLE)) { var o = asked.shift(), v = gl.getParameter(clocks.GPU_DISJOINT_EXT) ? 0 : gl.getQueryParameter(o.q, gl.QUERY_RESULT) / 1e6; gl.deleteQuery(o.q); if (v > 0.05 && v < 1000) { v /= o.n; S.cost = S.cost ? S.cost + (v - S.cost) * (v > S.cost ? 0.5 : 0.12) : v; } }
-      if (asked.length > 2 || since++ % 3) return null; var q = gl.createQuery(); gl.beginQuery(clocks.TIME_ELAPSED_EXT, q); return { q: q, n: points / 1e6 };
-    }
-    // Draws a photograph a few times, waits until it is really finished and says whether that takes longer than most milliseconds
-    S.tooSlow = function (name, cam, w, h, most) {
-      if (/[?&]fast/.test(location.search) || location.hostname === "127.0.0.1" && !/[?&]ask/.test(location.search)) return false;
-      var px = new Uint8Array(4), best = 1e9, i, t, W = canvas.width, H = canvas.height; canvas.width = w; canvas.height = h;
-      for (i = 0; i < 4 && best > most * 0.5; i++) { t = performance.now(); S.draw({ a: name, cam: cam, w: w, h: h }); gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px); t = performance.now() - t; if (i) best = Math.min(best, t); if (i && t > most * 4) break; }
-      canvas.width = W; canvas.height = H; PV.found.card = card; PV.found.ms = Math.round(best * 10) / 10; PV.found.size = w + "x" + h; return best > most;
-    };
     // d: { a, b, c, p, mode, cam, camB, info, time, zoom, vig, w, h }
     S.draw = function (d) {
       if (S.lost) return; var a = S.pics[d.a], b = d.b && S.pics[d.b], c = d.c && S.pics[d.c], e = d.e && S.pics[d.e], zoom = d.zoom || 1.04, k;
       if (!a || !a.ready) return; if (b && !b.ready) b = null; if (c && !c.ready) c = null; if (e && !(e.ready && e.full.o === a.full.o)) e = null; turn++;
-      d.W = d.w || canvas.width; d.H = d.h || canvas.height; var watch = time(d.W * d.H); d.two = Boolean(b && d.mode && d.p > 0); gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, d.W, d.H); gl.enable(gl.SCISSOR_TEST); gl.scissor(0, 0, d.W, d.H); gl.depthMask(true); gl.clearColor(0.027, 0.075, 0.129, 1); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+      d.W = d.w || canvas.width; d.H = d.h || canvas.height; d.two = Boolean(b && d.mode && d.p > 0); gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, d.W, d.H); gl.enable(gl.SCISSOR_TEST); gl.scissor(0, 0, d.W, d.H); gl.depthMask(true); gl.clearColor(0.027, 0.075, 0.129, 1); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
       if (d.mode) { view([[a, 1], null, d.c && c && c.full.o === a.full.o ? [c, 0.002] : null, e && [e, 0.0005]], d.cam, zoom, d, false); if (d.two) { gl.depthMask(true); gl.clear(gl.DEPTH_BUFFER_BIT); view([[b, 1]], d.camB || d.cam, d.zoomB || zoom, d, true); } }
       else { k = b ? smooth(0.04, 0.96, d.p || 0) : 0; if (c === a || c === b) c = null; view([[a, Math.max(1 - k, 0.002)], b && [b, Math.max(k, 0.002)], c && [c, 0.0005], e && [e, 0.0005]], d.cam, zoom, d, false); }
-      gl.disable(gl.SCISSOR_TEST); if (watch) { gl.endQuery(clocks.TIME_ELAPSED_EXT); asked.push(watch); }
+      gl.disable(gl.SCISSOR_TEST);
     };
     // where a point of the place lands on the screen (0..1), or null when it is behind the camera
     S.spot = function (q, cam, zoom, aspect) {
@@ -431,7 +365,7 @@
       return [j[0] > 0 ? soft(j[0], right, left, k.x) : soft(j[0], left, right, k.x), j[1] > 0 ? soft(j[1], top, low, k.y) : soft(j[1], low, top, k.y)];
     };
 
-    canvas.addEventListener("webglcontextlost", function (e) { e.preventDefault(); S.lost = true; asked = []; clocks = null; if (S.crowd) S.crowd.lost(); if (opt.onlost) opt.onlost(); });
+    canvas.addEventListener("webglcontextlost", function (e) { e.preventDefault(); S.lost = true; if (S.crowd) S.crowd.lost(); if (opt.onlost) opt.onlost(); });
     // the browser took the graphics away and gave them back: all pictures are read once more (from its own store), the films go on
     canvas.addEventListener("webglcontextrestored", function () {
       S.lost = false; boot(); if (S.crowd) S.crowd.back();
@@ -463,14 +397,4 @@
   };
 
   PV.vec = { dot: dot, unit: unit, cross: cross };
-
-  // ?check in the address: a small note with the graphics card, its time for one picture and the frames of the last second
-  if (/[?&]check/.test(location.search)) {
-    var note = document.createElement("pre"), beats = []; note.style.cssText = "position:fixed;left:8px;bottom:8px;z-index:99;margin:0;padding:8px 10px;font:13px/1.5 monospace;color:#fff;background:#071321;white-space:pre-wrap;max-width:90vw"; document.body.appendChild(note);
-    requestAnimationFrame(function step(ms) {
-      beats.push(ms); while (beats[0] < ms - 1000) beats.shift(); var worst = 0; beats.forEach(function (b, i) { if (i) worst = Math.max(worst, b - beats[i - 1]); });
-      if (Math.floor(ms / 250) !== Math.floor((beats[beats.length - 2] || 0) / 250)) note.textContent = "frames " + beats.length + "  longest " + Math.round(worst) + " ms\n" + (PV.found.card || "no 3D asked") + "\n" + (PV.found.ms ? PV.found.ms + " ms a picture, " + PV.found.size : "") + "\n" + ["3D", "3D, light", "film"][level] + "  " + window.innerWidth + "x" + window.innerHeight + " @" + window.devicePixelRatio;
-      requestAnimationFrame(step);
-    });
-  }
 })();
