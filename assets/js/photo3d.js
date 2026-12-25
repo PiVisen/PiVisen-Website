@@ -21,7 +21,7 @@
 
   var clamp = PV.clamp, shapes = "", hover = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
   var base = "/assets/scene/", version = document.body.dataset.v || "", end = version ? "?v=" + version : "";
-  var data = {}, S, items = [], fine = 2, frame = 0, last = 0, mouse = { x: 0, y: 0, on: false }, sheet = document.createElement("canvas"), speed = [], slow = 0;
+  var data = {}, S, items = [], frame = 0, last = 0, mouse = { x: 0, y: 0, on: false }, sheet = document.createElement("canvas"), pace = PV.Pace(), scrolled = -1e9;
 
   // the square pictures are for phones and tablets held upright: a place takes the same file as the still picture that lies under it
   function square(el) { var s = el.querySelector('source[media]:not([media*="reduced"])'); return s ? window.matchMedia(s.media).matches : window.matchMedia("(max-width: 899px), (max-width: 1100px) and (orientation: portrait)").matches && el.clientWidth <= el.clientHeight; }
@@ -37,7 +37,7 @@
   }
   function size(t) {
     // point for point as sharp as the screen shows it
-    var d = Math.min(Math.max(window.devicePixelRatio || 1, 1), fine), w = t.el.clientWidth, h = t.el.clientHeight, k = Math.min(d, 2880 / Math.max(w, h, 1)); t.k = k;
+    var d = Math.min(Math.max(window.devicePixelRatio || 1, 1), 2), w = t.el.clientWidth, h = t.el.clientHeight, k = Math.min(d, 3840 / Math.max(w, h, 1)); t.k = k;
     w = Math.max(2, Math.round(w * k)); h = Math.max(2, Math.round(h * k)); if (t.c.width !== w || t.c.height !== h) { t.c.width = w; t.c.height = h; t.drawn = ""; }
     // where words stand in front of the picture, no frame is drawn
     if (t.marks) { var o = t.el.getBoundingClientRect(); t.words = all(".hero-copy > *, .invite-copy > *", t.el.parentNode).map(function (e) { var g = document.createRange(), r; g.selectNodeContents(e); r = g.getBoundingClientRect(); return [r.left - o.left, r.top - o.top, r.right - o.left, r.bottom - o.top]; }); }
@@ -140,11 +140,19 @@
 
   /* the clock: it runs only while something moves ---------------------------- */
   function tick(ms) {
-    frame = 0; var dt = clamp(ms - last, 1, 64), busy = false; last = ms; if (S.lost) return;
-    items.forEach(function (t) { if (!t.view || document.hidden || t.deck && t.deck.classList.contains("is-under")) return; t.busy = false; paint(t, dt); if (t.busy) busy = true; });
-    if (busy) { watch(dt); frame = requestAnimationFrame(tick); }
+    frame = 0; var dt = clamp(ms - last, 1, 64), moving = S.moving = ms - scrolled < 160, busy = false, list, room = 0, all = 0, n = 0, gap; last = ms; if (S.lost) return;
+    list = items.filter(function (t) { return t.view && !document.hidden && !(t.deck && t.deck.classList.contains("is-under")); });
+    list.forEach(function (t) { t.wait = Math.min(120, (t.wait || 0) + dt); all += t.c.width * t.c.height; });
+    // several pictures share one graphics card: they take turns, so that every frame of the page comes in time. Where all of them together take longer, people move 30 times a second, as in a film
+    gap = S.cost ? pace.ask(S.cost, all) : 28;
+    list.sort(function (a, b) { return b.wait - a.wait; }).forEach(function (t) {
+      var need = S.cost * t.c.width * t.c.height / 1e6; if (t.shown && (n && (S.cost ? room + need > 9 : moving || n > 1) || t.wait < gap)) { busy = true; return; }
+      t.busy = false; if (paint(t, t.wait)) { n++; room += need; } t.wait = 0; if (t.busy) busy = true;
+    });
+    if (busy || moving) frame = requestAnimationFrame(tick);
   }
-  function watch(dt) { speed.push(dt); if (speed.length < 40) return; var late = PV.late(speed); speed = []; if (late && slow < 2) { slow++; fine = slow === 1 ? 1.4 : 1; items.forEach(size); } }
+  // the graphics card keeps only the photographs near the screen; the others are fetched again before they come back
+  function keep() { if (S.lost) return; var names = []; items.forEach(function (t) { if (t.close) names = names.concat(t.turn ? t.names : [t.name]); }); S.keep(names); }
   function wake() { if (!frame && S) { last = performance.now() - 16; frame = requestAnimationFrame(tick); } }
 
   // a phone was turned: the other set of pictures
@@ -154,13 +162,14 @@
   }
   function begin() {
     shapes = shape();
-    S = PV.Scene(sheet, { data: data, base: base, v: version, home: document.body, onback: function () { items.forEach(function (t) { t.drawn = ""; }); wake(); } });
+    S = PV.Scene(sheet, { data: data, base: base, v: version, home: document.body, onback: function () { items.forEach(function (t) { t.drawn = ""; }); wake(); }, onload: function (n) { items.forEach(function (t) { if (t.name === n || t.turn && t.names.indexOf(n) >= 0) t.drawn = ""; }); wake(); } });
+    S.rank = function (n) { var H = window.innerHeight, best = 9e9; items.forEach(function (t, i) { if (t.name !== n && !(t.turn && t.names.indexOf(n) >= 0)) return; var r = t.el.getBoundingClientRect(), far = Math.max(0, r.top - H, -r.bottom); best = Math.min(best, far + i * 0.01 + (t.turn ? Math.abs(t.names.indexOf(n) - t.names.length / 2) : 0)); }); return best; };
     items = pics.concat(turns).map(Item); items.forEach(size);
     PV.photos = { items: items, S: S, step: function (dt) { items.forEach(function (t) { t.view = true; paint(t, dt); }); }, ask: function () { items.forEach(ask); }, mouse: mouse };
-    var near = new IntersectionObserver(function (list) { list.forEach(function (e) { var t = items.filter(function (i) { return i.el === e.target; })[0]; t.close = e.isIntersecting; if (t.close) { size(t); ask(t); } }); }, { rootMargin: "60% 0px" });
+    var near = new IntersectionObserver(function (list) { list.forEach(function (e) { var t = items.filter(function (i) { return i.el === e.target; })[0]; t.close = e.isIntersecting; if (t.close) { size(t); ask(t); } }); clearTimeout(tidy); tidy = setTimeout(keep, 250); }, { rootMargin: "110% 0px" }), tidy = 0;
     var seen = new IntersectionObserver(function (list) { list.forEach(function (e) { items.forEach(function (i) { if (i.el === e.target) i.view = e.isIntersecting; }); }); wake(); }, { rootMargin: "4% 0px" });
     items.forEach(function (t) { near.observe(t.el); seen.observe(t.el); });
-    window.addEventListener("scroll", wake, { passive: true }); window.addEventListener("resize", function () { items.forEach(size); if (shape() !== shapes) turnedPhone(); wake(); }); document.addEventListener("visibilitychange", wake);
+    window.addEventListener("scroll", function () { scrolled = performance.now(); wake(); }, { passive: true }); window.addEventListener("resize", function () { items.forEach(size); if (shape() !== shapes) turnedPhone(); wake(); }); document.addEventListener("visibilitychange", wake);
     if (hover) { window.addEventListener("pointermove", function (e) { mouse.x = e.clientX; mouse.y = e.clientY; mouse.on = true; wake(); }, { passive: true }); document.documentElement.addEventListener("pointerleave", function () { mouse.on = false; wake(); }); }
   }
   var cards = pics.some(function (e) { return e.dataset.depth.indexOf("card/") === 0; }), places = turns.length || pics.some(function (e) { return e.dataset.depth.indexOf("card/") !== 0; });
