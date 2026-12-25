@@ -159,6 +159,8 @@ a.tag:hover { text-decoration: underline; text-underline-offset: 4px; }
 .site-header.is-dark .site-nav a:not(.btn), .js .has-hero .site-header:not(.is-ready) .site-nav a:not(.btn) { color: rgba(255, 255, 255, 0.84); }
 .site-header.is-dark .site-nav a:not(.btn):hover { color: var(--white); background: rgba(255, 255, 255, 0.12); }
 .site-header.is-dark .site-nav a[aria-current="page"], .js .has-hero .site-header:not(.is-ready) .site-nav a[aria-current="page"] { color: var(--white); }
+/* words that scroll up under the clear header melt away just before it (main.js) */
+.is-leaving { -webkit-mask-image: linear-gradient(180deg, transparent var(--veil), #000 calc(var(--veil) + var(--melt))); mask-image: linear-gradient(180deg, transparent var(--veil), #000 calc(var(--veil) + var(--melt))); }
 @media (max-width: 1080px) {
   .header-cta { margin-left: auto; }
   .nav-toggle { display: grid; }
@@ -243,7 +245,9 @@ a.tag:hover { text-decoration: underline; text-underline-offset: 4px; }
 .shot .lead { margin-top: 22px; color: #d6e0ea; }
 .shot-more { margin-top: 24px; }
 
-.flight.is-live .flight-stage { display: block; position: sticky; top: 0; height: 100vh; height: 100svh; margin-bottom: -100vh; margin-bottom: -100svh; overflow: hidden; background: var(--night); }
+/* the track is as long as the walk: the picture stands still in it and leaves together with the last stop */
+.flight-track { position: absolute; inset: 0; }
+.flight.is-live .flight-stage { display: block; position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; background: var(--night); }
 .flight-stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
 .flight-view { opacity: 0; }
 .flight.is-drawn .flight-view { opacity: 1; }

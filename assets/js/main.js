@@ -25,6 +25,15 @@
     if (!header) return;
     header.classList.toggle("is-dark", Boolean(over && over.getBoundingClientRect().bottom > header.offsetHeight));
     header.classList.add("is-ready");
+    leaving.forEach(melt);
+  }
+  // Words that leave upwards melt away before they reach the clear header, so they never lie over the menu
+  var leaving = Array.prototype.slice.call(document.querySelectorAll(".hero-copy, .shot-copy > .container"));
+  function melt(el) {
+    var moved = -el.parentNode.getBoundingClientRect().top, box = el.getBoundingClientRect(), line = header.offsetHeight - box.top;
+    var on = moved > 0 && line > -56 && box.bottom > 0;
+    if (on) { el.style.setProperty("--veil", line.toFixed(1) + "px"); el.style.setProperty("--melt", Math.min(56, moved).toFixed(1) + "px"); }
+    el.classList.toggle("is-leaving", on);
   }
   // Back-to-top button: shows after 300px and fills its ring as you scroll
   var topBtn = document.querySelector("[data-scroll-top]");

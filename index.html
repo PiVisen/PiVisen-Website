@@ -28,9 +28,9 @@
     <link rel="apple-touch-icon" href="/assets/images/apple-touch-icon.png" />
     <link rel="manifest" href="/site.webmanifest" />
     <link rel="preload" href="/assets/fonts/geist.woff2" as="font" type="font/woff2" crossorigin />
-    <link rel="stylesheet" href="/assets/css/style.css?v=429197130b" />
+    <link rel="stylesheet" href="/assets/css/style.css?v=a773193870" />
     <script>document.documentElement.classList.add("js");</script>
-    <script src="/assets/js/main.js?v=311c2c3401" defer></script>
+    <script src="/assets/js/main.js?v=aa250f5886" defer></script>
     <script src="/assets/js/flight.js?v=61f0d2f57d" defer></script>
     <script src="/assets/js/home.js?v=2bd1f81da6" defer></script>
     <script src="/assets/js/photo3d.js?v=a837267a8d" defer></script>
@@ -151,21 +151,23 @@
     <main id="main">
       <!-- THE WALK: assets/js/flight.js draws the 3D pictures of assets/scene/, assets/js/home.js moves the camera while you scroll -->
       <section class="flight" data-flight aria-label="A walk from the street into a shop, through its camera and to the PiLENS box">
-        <div class="flight-stage">
-          <canvas class="flight-view" aria-hidden="true"></canvas>
-          <canvas class="flight-marks" aria-hidden="true"></canvas>
-          <div class="flight-shade" aria-hidden="true"></div>
-          <nav aria-label="Parts of the walk">
-            <ul class="flight-steps">
-              <li><a href="#start" data-dot aria-label="The street"><span>The street</span></a></li>
-              <li><a href="#camera" data-dot aria-label="The camera"><span>The camera</span></a></li>
-              <li><a href="#view" data-dot aria-label="What it sees"><span>What it sees</span></a></li>
-              <li><a href="#pilens-box" data-dot aria-label="The PiLENS box"><span>The PiLENS box</span></a></li>
-              <li><a href="#rules" data-dot aria-label="Your rules"><span>Your rules</span></a></li>
-              <li><a href="#places" data-dot aria-label="Your place"><span>Your place</span></a></li>
-            </ul>
-          </nav>
-          <button class="flight-pause" type="button" data-flight-pause aria-pressed="false" aria-label="Pause the moving picture" hidden></button>
+        <div class="flight-track">
+          <div class="flight-stage">
+            <canvas class="flight-view" aria-hidden="true"></canvas>
+            <canvas class="flight-marks" aria-hidden="true"></canvas>
+            <div class="flight-shade" aria-hidden="true"></div>
+            <nav aria-label="Parts of the walk">
+              <ul class="flight-steps">
+                <li><a href="#start" data-dot aria-label="The street"><span>The street</span></a></li>
+                <li><a href="#camera" data-dot aria-label="The camera"><span>The camera</span></a></li>
+                <li><a href="#view" data-dot aria-label="What it sees"><span>What it sees</span></a></li>
+                <li><a href="#pilens-box" data-dot aria-label="The PiLENS box"><span>The PiLENS box</span></a></li>
+                <li><a href="#rules" data-dot aria-label="Your rules"><span>Your rules</span></a></li>
+                <li><a href="#places" data-dot aria-label="Your place"><span>Your place</span></a></li>
+              </ul>
+            </nav>
+            <button class="flight-pause" type="button" data-flight-pause aria-pressed="false" aria-label="Pause the moving picture" hidden></button>
+          </div>
         </div>
         <article class="shot" data-shot="hero" id="start">
           <picture class="shot-still"><source media="(max-width: 599px)" srcset="/assets/scene/s0-m.webp?v=b4cc48e81d" width="900" height="900" /><img src="/assets/scene/s0.webp?v=b4cc48e81d" width="1600" height="900" alt="3D scene: a wet street at dusk. A lit shop with the sign Home and Living, people inside, and a white security camera on a post in front." fetchpriority="high" /></picture>
