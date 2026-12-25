@@ -97,6 +97,8 @@ button { cursor: pointer; }
   .head > h2 { grid-column: 1 / span 7; }
   .head > p { grid-column: 9 / -1; }
   .head--wide > h2 { grid-column: 1 / span 9; }
+  .head > .scene-pause { grid-column: 9 / -1; }
+  .head--wide > .scene-pause { grid-column: 10 / -1; justify-self: end; }
   .head--text { align-items: start; margin-bottom: 0; }
   .head--text > h2 { grid-column: 1 / span 5; }
   .head--text > div { grid-column: 7 / -1; }
@@ -281,12 +283,20 @@ a.tag:hover { text-decoration: underline; text-underline-offset: 4px; }
 .flight-cue i::after { content: ""; position: absolute; inset: 0; background: var(--lens-light); animation: cue 2.2s var(--ease) infinite; }
 @keyframes cue { from { transform: translateY(-100%); } to { transform: translateY(100%); } }
 .flight:not(.is-live) .flight-cue { display: none; }
+.flight.is-paused .flight-cue i::after { animation-play-state: paused; }
 .flight-steps { position: absolute; right: calc(var(--gutter) * 0.5); top: 50%; display: grid; margin: 0; padding: 0; list-style: none; transform: translateY(-50%); }
 .flight-steps a { position: relative; display: grid; place-items: center; width: 32px; height: 32px; }
 .flight-steps a::before { content: ""; width: 3px; height: 18px; border-radius: 2px; background: rgba(255, 255, 255, 0.42); transition: height 0.3s var(--ease), background-color 0.3s; }
 .flight-steps a[aria-current]::before { height: 30px; background: var(--lens-light); }
 .flight-steps span { position: absolute; right: 34px; padding: 5px 11px; border-radius: 7px; background: var(--night); font-size: var(--tiny); font-weight: 500; white-space: nowrap; opacity: 0; transform: translateX(6px); transition: opacity 0.2s, transform 0.2s; pointer-events: none; }
 .flight-steps a:hover span, .flight-steps a:focus-visible span { opacity: 1; transform: none; }
+/* the same for the living pictures of a section */
+.scene-pause { display: inline-flex; align-items: center; justify-self: start; gap: 11px; min-height: 44px; padding: 8px 19px 8px 16px; border: 1px solid var(--line); border-radius: 999px; background: none; color: var(--ink); font: inherit; font-size: var(--small); font-weight: 500; cursor: pointer; }
+.scene-pause[hidden] { display: none; }
+.scene-pause::before { content: ""; width: 10px; height: 12px; border-inline: 3px solid currentColor; }
+.scene-pause[aria-pressed="true"]::before { width: 0; height: 0; border: 0; border-left: 11px solid currentColor; border-block: 6px solid transparent; }
+.scene-pause:hover { border-color: currentColor; }
+.jump + .scene-pause { margin-bottom: 44px; }
 .flight-pause { position: absolute; right: calc(var(--gutter) * 0.5 - 6px); bottom: 24px; display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 1px solid rgba(255, 255, 255, 0.3); border-radius: 50%; background: rgba(7, 19, 33, 0.5); color: var(--white); }
 .flight-pause::before { content: ""; width: 12px; height: 14px; border-inline: 4px solid currentColor; }
 .flight-pause[aria-pressed="true"]::before { width: 0; height: 0; margin-left: 3px; border: 0; border-left: 13px solid currentColor; border-block: 8px solid transparent; }
@@ -307,6 +317,18 @@ a.tag:hover { text-decoration: underline; text-underline-offset: 4px; }
 .watching li::before { content: ""; flex: none; width: 8px; height: 8px; border-radius: 50%; background: rgba(255, 255, 255, 0.28); transition: background-color 0.4s, box-shadow 0.4s; }
 .watching li.is-done { color: var(--white); }
 .watching li.is-done::before { background: var(--lens); box-shadow: 0 0 0 4px rgba(34, 179, 148, 0.25); }
+/* the shop: what the camera has just noted, the newest first */
+.noted { display: none; }
+.flight.is-live .noted { display: grid; gap: 9px; width: 272px; max-width: 100%; margin: 22px 0 0; padding: 16px 18px; border: 1px solid rgba(255, 255, 255, 0.14); border-radius: 14px; background: rgba(7, 19, 33, 0.5); list-style: none; }
+.noted li { display: flex; align-items: center; gap: 11px; min-height: 1.4em; color: var(--white); font-size: var(--small); font-weight: 500; line-height: 1.4; }
+.noted li::before { content: ""; flex: none; width: 8px; height: 8px; border-radius: 50%; background: var(--lens-light); }
+.noted li:nth-child(2) { opacity: 0.62; }
+.noted li:nth-child(3) { opacity: 0.36; }
+.noted .is-level1::before { background: #ffb347; }
+.noted .is-level2::before { background: #ff6b5e; box-shadow: 0 0 0 4px rgba(255, 107, 94, 0.28); }
+.noted .is-empty { visibility: hidden; }
+.noted .is-new { animation: noted 0.5s var(--ease); }
+@keyframes noted { from { opacity: 0; transform: translateY(-9px); } }
 .shot-note { margin-top: 20px; color: var(--on-dark-muted); font-size: var(--tiny); line-height: 1.55; }
 .toast { position: absolute; top: calc(var(--header-h) + 24px); right: calc(var(--gutter) + 30px); display: flex; align-items: center; gap: 14px; width: 330px; padding: 14px 18px 14px 14px; border-radius: 18px; background: rgba(255, 255, 255, 0.96); color: var(--ink); box-shadow: 0 30px 60px -18px rgba(0, 0, 0, 0.7); opacity: 0; transform: perspective(900px) rotateY(-24deg) translate3d(46px, -14px, 0); transition: opacity 0.45s, transform 0.8s var(--ease); }
 .toast.is-low { top: auto; bottom: 88px; }
@@ -314,6 +336,8 @@ a.tag:hover { text-decoration: underline; text-underline-offset: 4px; }
 .toast img { width: 44px; height: 44px; border-radius: 11px; background: var(--ink); padding: 5px; }
 .toast p { font-size: var(--small); line-height: 1.35; }
 .toast b { display: block; font-size: var(--tiny); font-weight: 600; color: var(--green); }
+.toast.is-alarm { border-left: 5px solid #e5483a; }
+.toast.is-alarm b { color: #c23125; font-size: var(--small); }
 .flight:not(.is-live) .toast { display: none; }
 /* places */
 .places { display: grid; gap: 0; margin: 26px 0 0; padding: 0; list-style: none; }
@@ -337,7 +361,7 @@ a.tag:hover { text-decoration: underline; text-underline-offset: 4px; }
   .shot-still img { height: 66svh; }
   .shot-copy { align-content: end; padding-block: 0 30px; }
   .flight-cue, .flight-steps { display: none; }
-  .flight-pause { top: calc(var(--header-h) + 8px); right: 14px; bottom: auto; }
+  .flight-pause { top: calc(var(--header-h) + 8px); right: 14px; bottom: auto; } .invite .flight-pause { top: 14px; }
   .shot .lead { margin-top: 14px; }
   .shot .btn-group { margin-top: 22px; }
   .shot-facts { margin-top: 16px; }
@@ -357,6 +381,7 @@ a.tag:hover { text-decoration: underline; text-underline-offset: 4px; }
   .shot-note { margin-top: 12px; }
   /* in one line with the pause button, so it never covers the person it speaks of */
   .toast { top: calc(var(--header-h) + 7px); right: 70px; gap: 10px; width: min(300px, calc(100vw - var(--gutter) - 70px)); min-height: 44px; padding: 5px 12px 5px 5px; border-radius: 13px; }
+  .toast:not(.is-on) { transform: translate3d(0, -12px, 0); }
   .toast img { width: 34px; height: 34px; border-radius: 9px; }
   .toast p { font-size: 0.875rem; line-height: 1.25; }
   .toast.is-low { bottom: calc(100% - var(--cut) + 12svh + 14px); }
@@ -409,6 +434,7 @@ a.tag:hover { text-decoration: underline; text-underline-offset: 4px; }
   .ask { padding: 7px 12px; font-size: 0.875rem; }
   .watching { gap: 4px 16px; margin-top: 10px; }
   .watching li { font-size: 0.8125rem; }
+  .flight.is-live .noted { gap: 4px; width: 218px; margin-top: 14px; padding: 10px 14px; }
   .toast { top: calc(var(--header-h) + 6px); right: 14px; gap: 10px; width: 238px; padding: 8px 12px 8px 8px; border-radius: 14px; }
   .toast.is-low { top: auto; bottom: 76px; }
   .toast:not(.is-on) { transform: translate3d(0, -12px, 0); }
@@ -434,7 +460,7 @@ a.tag:hover { text-decoration: underline; text-underline-offset: 4px; }
 .hero--full { min-height: 100vh; min-height: 100svh; }
 .hero--full .hero-copy { align-self: center; }
 .hero--low { min-height: min(72vh, 720px); }
-.hero .flight-pause { z-index: 2; }
+.hero .flight-pause, .invite .flight-pause { z-index: 2; }
 .hero-note { margin-top: 26px; color: var(--on-dark-muted); font-size: var(--tiny); }
 .breadcrumbs { margin-bottom: 22px; font-size: var(--small); color: var(--muted); }
 .breadcrumbs ol { display: flex; flex-wrap: wrap; gap: 4px 8px; margin: 0; padding: 0; list-style: none; }
@@ -522,7 +548,7 @@ a.tag:hover { text-decoration: underline; text-underline-offset: 4px; }
 .invite { position: relative; display: grid; min-height: clamp(460px, 44vw, 640px); overflow: hidden; background: var(--night); color: var(--on-dark); isolation: isolate; }
 .invite .hero-media::after { background: linear-gradient(90deg, rgba(7, 19, 33, 0.92), rgba(7, 19, 33, 0.72) 32%, rgba(7, 19, 33, 0.2) 62%, rgba(7, 19, 33, 0) 80%), linear-gradient(0deg, var(--night) 0%, rgba(7, 19, 33, 0) 30%); }
 .invite-copy { align-self: center; padding-block: 72px; }
-.invite-copy > * { max-width: 34rem; }
+.invite-copy > * { max-width: 34rem; } .invite-copy > .narrow, .invite-copy > .narrow + p { max-width: 25rem; }
 .invite p { margin-top: 18px; color: #d6e0ea; font-size: var(--lead); }
 .invite .status-note { font-size: var(--tiny); color: var(--on-dark-muted); }
 @media (max-width: 899px), (max-width: 1100px) and (orientation: portrait) { .invite { min-height: 0; padding-top: 46vw; } .invite .hero-media { bottom: auto; height: 84vw; } .invite .hero-media::after { background: linear-gradient(180deg, rgba(7, 19, 33, 0.1), rgba(7, 19, 33, 0) 30%, var(--night) 96%); } .invite-copy { padding-block: 0 64px; } }
@@ -561,6 +587,8 @@ a.tag:hover { text-decoration: underline; text-underline-offset: 4px; }
 .turn img, .turn canvas { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; -webkit-user-drag: none; }
 .turn canvas { opacity: 0; transition: opacity 0.5s; }
 .turn.is-drawn canvas { opacity: 1; }
+/* where the box cannot be turned (no 3D, or no motion wanted) nothing speaks of dragging */
+.section:has(.turn:not(.is-drawn)) .turn-lead { visibility: hidden; }
 .turn-hint { position: absolute; left: 50%; bottom: 22px; z-index: 2; padding: 9px 16px; border-radius: 9px; background: rgba(7, 19, 33, 0.66); color: var(--on-dark); font-size: var(--small); transform: translateX(-50%); transition: opacity 0.4s; pointer-events: none; }
 .turn:not(.is-drawn) .turn-hint, .turn.was-turned .turn-hint { opacity: 0; }
 /* the same turn for keyboards and screen readers */

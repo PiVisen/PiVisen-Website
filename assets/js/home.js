@@ -5,7 +5,8 @@
    moves the camera through the 3D pictures of assets/scene/ (flight.js
    draws them): from the street into the shop, up to its camera, through
    the lens, to the PiLENS box, and on to the other places. The people
-   who walk there are short films of the same 3D places (scene/film/).
+   in them are alive: people.js draws them into the same picture. Only
+   the smoke in the warehouse is a short film (scene/film/).
    Without WebGL, without this script, or when the visitor prefers less
    motion, every part of the walk shows its still picture instead.
    ===================================================================== */
@@ -33,19 +34,22 @@
     { pic: "gate", still: "gatein", tag: "Person", note: "Someone is at the school gate" },
     { pic: "clean", still: "smoke", tag: "Smoke", note: "Smoke at the warehouse" }
   ];
-  // picture: film of the people who walk in it (and of the smoke, a computed flow of warm air)
-  var FILMS = { s0: "hero", k2: "shop", night: "night", gate: "gate", clean: "smoke", hall: "hall" }, films = {};
-  // what the people do: those who stand in the photograph, and those of the film with the second from which it is true
-  var DOES = { k2: ["Looking at the table", "Choosing a shirt", "Resting"] }, MOVES = { k2: [[[0, "Walking by"], [2.6, "Walking in"], [5.4, "Looking around"], [10.8, "Going to the counter"]], [[0, "Leaving"], [3.4, "Walking by"], [7.5, "Walking"]]] };
+  // picture: film that belongs to it (the smoke, a computed flow of warm air)
+  var FILMS = { clean: "smoke" }, films = {}, crowd = null, inShop = false, inStore = false;
   var PLACES = ["k2", "pharmacy", "office", "home", "hall", "soft"];
+  // the still pictures of those that have people in them
+  var STILLS = { k2: "k2in", pharmacy: "pharmacyin", office: "officein", hall: "hallin" };
+  // these places have people of their own (scene/live/)
+  var LIVE = ["world", "night", "gate", "hall", "pharmacy", "office"];
   var LENS_CAMERA = [4.3353, 11.2925, 2.9416], LENS_BOX = [1.7166, 9.5079, 1.068];
-  var rule = { now: 0, from: 0, t: 1, since: 0 }, place = { now: 1, from: 1, t: 1, since: 0 };
+  var rule = { now: 0, from: 0, t: 1, since: 0, open: -9999 }, place = { now: 1, from: 1, t: 1, since: 0 };
 
-  function fail() { root.classList.remove("is-live"); cancelAnimationFrame(frame); frame = 0; stillOnly = true; showStill("rule", RULES[rule.now].still || RULES[rule.now].pic, asks[rule.now]); showStill("places", PLACES[place.now], picks[place.now]); }
+  function fail() { root.classList.remove("is-live"); cancelAnimationFrame(frame); frame = 0; stillOnly = true; showStill("rule", RULES[rule.now].still || RULES[rule.now].pic, asks[rule.now]); showStill("places", STILLS[PLACES[place.now]] || PLACES[place.now], picks[place.now]); }
   // still pictures: a chosen sentence or place shows its own one
   function showStill(shot, name, button) {
-    var pic = root.querySelector('[data-shot="' + shot + '"] .shot-still'), img = pic && pic.querySelector("img"), source = pic && pic.querySelector("source"), end = version ? "?v=" + version : ""; if (!img) return;
-    if (source) source.srcset = base + name + "-m.webp" + end; img.src = base + name + ".webp" + end; if (button && button.dataset.alt) img.alt = button.dataset.alt;
+    var pic = root.querySelector('[data-shot="' + shot + '"] .shot-still'), img = pic && pic.querySelector("img"), end = version ? "?v=" + version : ""; if (!img) return;
+    Array.prototype.forEach.call(pic.querySelectorAll("source"), function (s) { s.srcset = s.getAttribute("srcset").replace(/scene\/[\w]+?(-m)?\.(\w+).*$/, "scene/" + name + "$1.$2" + end); });
+    img.src = base + name + ".webp" + end; if (button && button.dataset.alt) img.alt = button.dataset.alt;
   }
 
   /* sizes --------------------------------------------------------------- */
@@ -71,33 +75,33 @@
 
   /* pictures: the first one first, the others in the order of the walk --- */
   function loadAll() {
-    var order = ["k1", "k2", "k3"].concat(ways.street.names, ways.shop.names, ["k3a", "k3b", "k1c", "k1c2", "k1d", "k1b", "night", "nightshut", "gate", "clean"], PLACES), seen = {}, list = order.filter(function (n) { if (seen[n] || !data[n]) return false; seen[n] = 1; return true; }), i = 0;
+    var order = ["k1", "k2", "k3"].concat(ways.street.names, ways.shop.names, ["o1", "k3a", "k3b", "k1c2", "k1b", "night", "nightshut", "gate", "clean"], PLACES), seen = {}, list = order.filter(function (n) { if (seen[n] || !data[n]) return false; seen[n] = 1; return true; }), i = 0;
     // while walking, the next pictures of the way come first
     function next() {
       if (i >= list.length) return; var best = 0, k;
       for (k = 1; k < list.length - i; k++) if (near(list[i + k]) < near(list[i + best])) best = k;
       var n = list.splice(i + best, 1)[0]; list.splice(i, 0, n); i++;
-      S.load(n).then(function () { film(n); }).then(next, next);
+      S.load(n).then(function () { film(n); if (crowd && LIVE.indexOf(data[n].o) >= 0) crowd.load(data[n].o).catch(function () {}); }).then(next, next);
     }
     for (var k = 0; k < (small ? 3 : 4); k++) next();
   }
   // only the pictures round the visitor stay on the graphics card
   var kept = "";
   function keepNear() {
-    var list = Object.keys(S.pics); if (list.length < 10) return; var at = where();
-    list = list.map(function (n) { var x = near(n); return [x > 3 ? x - 3 : x, n]; }).sort(function (a, b) { return a[0] - b[0]; }).slice(0, 10).map(function (a) { return a[1]; });
+    var list = Object.keys(S.pics); if (list.length < 8) return; var at = where();
+    list = list.map(function (n) { var x = near(n); return [x > 3 ? x - 3 : x, n]; }).sort(function (a, b) { return a[0] - b[0]; }).slice(0, small ? 8 : 11).map(function (a) { return a[1]; });
     if (at > 3.4 && at < 4.6) list.push(RULES[rule.now].pic, RULES[rule.from].pic, "nightshut"); if (at > 4) list.push(PLACES[place.now], PLACES[place.from], PLACES[(place.now + 1) % PLACES.length]);
     var key = list.slice().sort().join(); if (key !== kept) { kept = key; S.keep(list); }
   }
-  // the film of a picture is fetched as soon as the picture is there
+  // the film of a picture is fetched as soon as the picture is there; the people of a place come with its first picture
   function film(name) {
     if (!FILMS[name] || films[name]) return; films[name] = { k: 0 };
     return S.people(name, FILMS[name]).then(function (f) { if (f) { films[name] = f; f.k = 0; wake(); } }, function () {});
   }
   // only the film in view runs; k is how clearly its people are seen
   function cast(name, k) { var f = films[name]; if (f && f.v) { f.want = k; f.used = true; } }
-  // a film starts again, so that the person comes in at the right moment
-  function restart(name) { var f = films[name]; if (f && f.v && f.v.readyState > 0) { try { f.v.currentTime = 0; f.time = 0; } catch (e) { /* not ready yet */ } } }
+  // a place starts again, so that the person comes in at the right moment
+  function restart(name) { var f = films[name]; if (crowd && data[name] && LIVE.indexOf(data[name].o) >= 0) { crowd.time[data[name].o] = 0; turns[data[name].o] = null; } if (f && f.v && f.v.readyState > 0) { try { f.v.currentTime = 0; f.time = 0; } catch (e) { /* not ready yet */ } } }
   function runFilms() {
     Object.keys(films).forEach(function (n) {
       var f = films[n]; if (!f.v) return; var on = f.used && f.want > 0.004 && !paused && visible; f.k = f.used ? f.want : 0; f.used = false;
@@ -106,13 +110,13 @@
       if (f.blocked && !f.runs) f.k = 0;
     });
   }
-  // the picture of a sentence. Where the browser lets no film run, the person or the smoke is part of the photograph
+  // the picture of a sentence. Where the browser lets no film run, the smoke is part of the photograph
   function picOf(n) {
     var r = RULES[n], f = films[r.pic]; if (!r.still || !f || !f.blocked || f.runs) return r.pic;
     if (S.ready(r.still)) return r.still; if (!S.pics[r.still]) S.load(r.still).then(wake, function () {}); return r.pic;
   }
   function near(name) {
-    var at = where(), o = { s0: 0, k1: 1, k1c: 1.1, k1c2: 1.12, k1d: 1.15, k1b: 1.2, k2: 2, k3: 3, k3a: 3.1, k3b: 3.2, night: 4, nightshut: 4, gate: 4.4, clean: 4.7 }, j = ways.street.names.indexOf(name), k = ways.shop.names.indexOf(name), x;
+    var at = where(), o = { s0: 0, k1: 1, k1c: 1.1, k1c2: 1.12, k1d: 1.15, k1b: 1.2, k2: 2, k3: 3, k3a: 3.1, k3b: 3.2, o1: 2.4, night: 4, nightshut: 4, gate: 4.4, clean: 4.7 }, j = ways.street.names.indexOf(name), k = ways.shop.names.indexOf(name), x;
     if (name in o) x = o[name]; else if (j >= 0) x = j / (ways.street.names.length - 1); else if (k >= 0) x = 2 + k / (ways.shop.names.length - 1); else x = 5;
     var d = x - at; return d < -0.05 ? 3 + Math.abs(d) : d;
   }
@@ -128,33 +132,63 @@
     if (!name) return cam; var r = S.room(name), t = clock * 0.001; // (no name: none of the pictures of this way is here yet)
     if (tall) cam.q = upper; cam.j = S.hold(cam, name, [r * k * (look.x * 0.9 + Math.sin(t * 0.42) * 0.30), r * k * (-look.y * 0.55 + Math.sin(t * 0.31 + 1) * 0.18)]); return cam;
   }
-  function still(name, k) { return idle(PV.pose(data[name]), name, k == null ? 1 : k); }
+  // on a phone the view turns to what the owner is told about
+  var turn = 0; function aside(cam, k) { if (tall && turn) cam.pan = (cam.pan || 0) + turn * k; return cam; }
+  // ... and with the person a place is about, from the moment in which the place begins
+  var turns = {};
+  function along(cam, name) { var o = data[name].o, t = turns[o] || (turns[o] = {}); cam.q = upper; S.follow(cam, name, t, last - (t.ms || last)); t.ms = last; return cam; }
+  function still(name, k) { var cam = aside(PV.pose(data[name]), name === "k2" ? 1 : 0); if (tall && data[name].who != null) along(cam, name); return idle(cam, name, k == null ? 1 : k); }
   // the next photograph of the way shows what is hidden behind a thing when the eye moves aside
-  function beside(name) { var l = { s0: ["s0a", "s0b", "s0c"], k1: ["a5", "a4", "a3b"], k2: ["b1", "b2", "s3"], k3: ["s2a1", "s2a", "s2b"] }[name] || [], i; for (i = 0; i < l.length; i++) if (S.ready(l[i])) return l[i]; return null; }
+  function beside(name) { var l = { s0: ["s0b"], k1: ["a5", "a3b"], k2: ["b2"], k3: ["s2b"] }[name] || [], i; for (i = 0; i < l.length; i++) if (S.ready(l[i])) return l[i]; return null; }
   // who stops between two stops of the walk stands in a real photograph after a moment: the camera glides to the nearest one
-  var glide = { x: 0, since: 0, rest: 0, first: false, busy: false };
+  var glide = { x: 0, since: 0, busy: false };
   function stand(way, x) {
     var m = way.path.marks, best = 0, i, to; for (i = 1; i < m.length; i++) if (Math.abs(m[i] - x) < Math.abs(m[best] - x)) best = i;
-    var on = now === want && glide.since > 120, k = 1 - Math.exp(-glide.dt * (on ? 0.0045 : 0.011)); to = on ? m[best] - x : 0; glide.x += (to - glide.x) * k; glide.rest += ((on ? 1 : 0) - glide.rest) * k; if (on) glide.first = best === 0;
-    glide.busy = on && (Math.abs(to - glide.x) > 0.00005 || glide.rest < 0.995); if (!glide.busy && on) glide.x = to; return clamp(x + glide.x, 0, 1);
+    var on = now === want && glide.since > 120; to = on ? m[best] - x : 0; glide.x += (to - glide.x) * (1 - Math.exp(-glide.dt * (on ? 0.0045 : 0.011)));
+    glide.busy = on && Math.abs(to - glide.x) > 0.00005; if (!glide.busy && on) glide.x = to; return reach(way, clamp(x + glide.x, 0, 1));
   }
-  // the people of the first photograph go while the camera leaves it, and stay when it comes back to it
-  function around(a, b, t) { return mix(1 - smooth(a, b, t), glide.first ? 1 : 0, t > 0 ? glide.rest : 0); }
+  // On a slow connection the camera waits at the last photograph that is here, and flies on as soon as the next one has come:
+  // it never shows a place that nobody has photographed yet
+  var hold = { way: null, x: 0, lag: 0 }, leap = null;
+  function reach(way, x) {
+    var n = way.names, m = way.path.marks, j = 0, a, b, lo, hi;
+    if (n.length < 2) return x; if (hold.way !== way) { hold.way = way; hold.x = x > 0.5 ? 1 : 0; hold.lag = hold.x - x; }
+    while (j < n.length - 1 && m[j + 1] <= hold.x + 1e-6) j++;
+    a = j; b = hold.x - m[j] < 1e-6 ? j : j + 1; lo = hi = hold.x;
+    if (S.ready(n[b])) { while (b < n.length - 1 && S.ready(n[b + 1])) b++; hi = m[b]; }
+    if (S.ready(n[a])) { while (a > 0 && S.ready(n[a - 1])) a--; lo = m[a]; }
+    hold.lag *= Math.exp(-glide.dt * 0.005); if (Math.abs(hold.lag) < 0.0002) hold.lag = 0;
+    hold.x = clamp(x + hold.lag, lo, hi); hold.lag = hold.x - x; if (hold.lag) glide.busy = true; return hold.x;
+  }
+  // the stop is reached while the camera still waited on the way: a wave of light leads there
+  function arrive(d) {
+    if (hold.way) { if (Math.abs(hold.lag) > 0.04) { var n = hold.way.names, m = hold.way.path.marks, i, k = -1; for (i = 0; i < n.length; i++) if (S.ready(n[i]) && (k < 0 || Math.abs(m[i] - hold.x) < Math.abs(m[k] - hold.x))) k = i; if (k >= 0 && n[k] !== d.a) leap = { from: n[k], t: performance.now() }; } hold.way = null; }
+    if (!leap) return d; if (!S.ready(leap.from) || leap.from === d.a) { leap = null; return d; }
+    if (!S.ready(d.a)) { leap.t = performance.now(); return { a: leap.from, cam: still(leap.from), away: true }; }
+    var x = (performance.now() - leap.t) / 700; if (x >= 1) { leap = null; return d; }
+    glide.busy = true; x = wave(leap.from, d.a, x); x.away = true; return x;
+  }
+  // Life goes on in every place, all the time. When the visitor arrives behind the camera of the shop, the minute begins in which everything happens
+  function live(dt) {
+    var at = where(); if (!crowd) return; Object.keys(crowd.time).forEach(function (n) { crowd.time[n] += dt / 1000; });
+    if (at > 1.5 && at < 2.5 && !inShop) { inShop = true; crowd.time.world = -1.2; } if (at < 1.45 || at > 3.4) inShop = false;
+    // and when the lens of the box opens, somebody comes into the store room
+    if (at > 3.5 && at < 4.95 && !inStore) { inStore = true; restart(RULES[rule.now].pic); } if (at < 3.45 || at > 4.98) inStore = false;
+  }
 
   function draw() {
     var at = where(), i = Math.floor(at), t = at - i, d = null, cam, x, e, box = [];
-    var names = shots.map(function (s) { return s.name; }), here = names[i]; if (!(t > 0)) glide.x = glide.rest = 0;
+    var names = shots.map(function (s) { return s.name; }), here = names[i]; if (!(t > 0)) glide.x = 0;
     if (t > 0 && here === "hero") { x = stand(ways.street, soft(t)); cam = ways.street.path.at(x); e = S.between(ways.street, x); idle(cam, e.b && e.p > 0.5 ? e.b : e.a, (1 - smooth(0, 0.08, x)) + smooth(0.94, 1, x)); d = { a: e.a, b: e.b, c: e.c, p: e.p, cam: cam }; }
-    else if (t > 0 && here === "view") { x = stand(ways.shop, soft(t)); cam = ways.shop.path.at(x); e = S.between(ways.shop, x); idle(cam, e.b && e.p > 0.5 ? e.b : e.a, (1 - smooth(0, 0.08, x)) + smooth(0.94, 1, x)); d = { a: e.a, b: e.b, c: e.c, p: e.p, cam: cam }; }
+    else if (t > 0 && here === "view") { x = stand(ways.shop, soft(t)); cam = aside(ways.shop.path.at(x), 1 - smooth(0, 0.3, x)); e = S.between(ways.shop, x); idle(cam, e.b && e.p > 0.5 ? e.b : e.a, (1 - smooth(0, 0.08, x)) + smooth(0.94, 1, x)); d = { a: e.a, b: e.b, c: e.c, p: e.p, cam: cam }; }
     else if (t > 0 && here === "camera") d = lens(ways.lens, stand(ways.lens, soft(clamp(t / 0.62, 0, 1))), smooth(0.50, 1, t), LENS_CAMERA, "k2");
     else if (t > 0 && here === "box") d = lens(ways.push, stand(ways.push, soft(clamp(t / 0.62, 0, 1))), smooth(0.50, 1, t), LENS_BOX, picOf(rule.now));
     else if (t > 0 && here === "rule") { x = soft(t); var A = picOf(rule.now), B = PLACES[place.now]; d = wave(A, B, x); }
-    else if (here === "rule") { d = change(rule, picOf); if (d.a === "night" && !d.b && S.ready("nightshut") && clock - rule.since < 800) d = { a: "nightshut", b: "night", p: smooth(120, 760, clock - rule.since), cam: d.cam }; }
+    else if (here === "rule") { d = change(rule, picOf); if (d.a === "night" && !d.b && S.ready("nightshut") && clock - rule.open < 800) d = { a: "nightshut", b: "night", p: smooth(120, 760, clock - rule.open), cam: d.cam }; }
     else if (here === "places") d = change(place, function (n) { return PLACES[n]; });
-    else { x = { hero: "s0", camera: "k1", view: "k2", box: "k3" }[here]; d = { a: x, c: beside(x), cam: still(x) }; }
-    if (here === "hero") cast("s0", around(0.06, 0.24, t)); if ((here === "camera" && t > 0.4) || here === "view") cast("k2", here === "view" ? around(0.05, 0.22, t) : 1);
-    if ((here === "box" && t > 0.4) || here === "rule") { var rp = RULES[rule.now].pic; cast(rp, rp === "night" ? smooth(500, 800, clock - rule.since) : 1); if (rule.t < 1) cast(RULES[rule.from].pic, 1); }
-    if (here === "places" || (here === "rule" && t > 0)) { cast(PLACES[place.now], 1); if (place.t < 1) cast(PLACES[place.from], 1); }
+    else { x = { hero: "s0", camera: "k1", view: "k2", box: "k3" }[here]; d = arrive({ a: x, c: beside(x), cam: still(x) }); }
+    if (here === "view" && !d.mode && !d.away) d.e = "o1"; if (t > 0) leap = null;
+    if ((here === "box" && t > 0.4) || here === "rule") { cast(RULES[rule.now].pic, 1); if (rule.t < 1) cast(RULES[rule.from].pic, 1); }
     runFilms();
     if (!d || !S.ready(d.a)) { if (S.ready("s0") && !started) d = { a: "s0", cam: still("s0") }; else return; }
     if (tall) { d.cam.q = upper; if (d.camB) d.camB.q = upper; }
@@ -186,23 +220,33 @@
     var p = S.spotUV(name, [b[0], b[1]], b[4], cam), q = S.spotUV(name, [b[2], b[3]], b[4], cam), W = marks.width, H = marks.height, d = marks.k; if (b[5] != null) k *= smooth(0.25, 0.8, b[5]); if (!p || !q || k <= 0) return;
     // somebody who walks behind the words loses the box until the words are free again
     (text || []).forEach(function (r) { k *= smooth(-4, 20, Math.max(p[0] * W / d - r[2], r[0] - q[0] * W / d, p[1] * H / d - 26 - r[3], r[1] - q[1] * H / d)); });
-    // a tall box ends under the menu, with room for its label
-    var top = Math.max(p[1] * H, (marks.top + 30) * d); if (k > 0.01 && q[1] * H - top > 24 * d) PV.box(pen, p[0] * W, top, q[0] * W, q[1] * H, d, col, label, k, b[4]);
+    // a tall box ends under the menu (or the message below it), with room for its label
+    var top = Math.max(p[1] * H, (marks.roof + 30) * d); if (k > 0.01 && q[1] * H - top > 24 * d) PV.box(pen, p[0] * W, top, q[0] * W, q[1] * H, d, col, label, k, b[4]);
   }
   function textOf(name) { for (var i = 0; i < shots.length; i++) if (shots[i].name === name) return shots[i].text; return []; }
-  // the boxes of a picture: people who stand still are part of the picture, walking people take theirs from the film
+  // the boxes of a film: where its people, or the smoke, are at this moment
   function boxesOf(name) {
-    var list = ((data[name] && data[name].b) || []).map(function (b, i) { var c = b.slice(0, 5); c[6] = DOES[name] && DOES[name][i]; return c; }), f = films[name];
-    if (f && f.i && f.seen && f.k > 0.3) { var t = f.callback && f.time != null ? f.time : f.v.currentTime, n = Math.floor(t * f.i.fps + 0.05) % f.i.n; f.i.ways.forEach(function (w, j) { var b = w[n]; if (b) list.push([b[5], b[6], b[7], b[8], b[4], b[9], says(name, j, t)]); }); }
-    return list;
+    var list = [], f = films[name]; if (!f || !f.i || !f.seen || f.k < 0.3) return list; var t = f.callback && f.time != null ? f.time : f.v.currentTime, n = Math.floor(t * f.i.fps + 0.05) % f.i.n;
+    f.i.ways.forEach(function (w) { var b = w[n]; if (b) list.push([b[5], b[6], b[7], b[8], b[4], b[9]]); }); return list;
   }
-  function says(name, j, t) { var w = ""; ((MOVES[name] || [])[j] || []).forEach(function (m) { if (t >= m[0]) w = m[1]; }); return w; }
+  // the frames round the people of a place, each with what he or she is doing. Whoever walks behind the words loses the frame until the words are free again
+  function frames(name, cam, k, text, plain) {
+    var W = marks.width, H = marks.height, d = marks.k, list = crowd ? crowd.marks(data[name].o, cam) : [];
+    list.forEach(function (m, i) {
+      var e = clamp(k * (list.length * 0.5 + 1) - i * 0.5, 0, 1) * m.k, room = m.y0 * H / d - marks.roof - 30, low = tall && m.y1 * H / d + 34 < H / d * upper ? 1 - smooth(-10, 4, room) : 0, top = Math.max(m.y0 * H, (marks.roof + 30 - 24 * low) * d);
+      (text || []).forEach(function (r) { e *= smooth(-4, 20, Math.max(m.x0 * W / d - r[2], r[0] - m.x1 * W / d, m.y0 * H / d - 26 - r[3], r[1] - m.y1 * H / d)); });
+      if (e > 0.01 && m.y1 * H - top > 24 * d) PV.box(pen, m.x0 * W, top, m.x1 * W, m.y1 * H, d, plain || crowd.colours[m.level], m.text, e, m.far - m.level * 100, low);
+    });
+  }
   function paint(d, here, t) {
     pen.clearRect(0, 0, marks.width, marks.height);
-    var green = "#3BE0B8", amber = "#FFB347", show = here === "view" ? 1 - smooth(0, 0.10, t) : here === "camera" ? smooth(0.90, 1, t) : 0;
-    if (show > 0 && data.k2) { var bb = boxesOf("k2"), text = textOf("view"); bb.forEach(function (b, i) { boxOn("k2", b, d.mode === 1 ? d.camB : d.cam, green, b[6] || "Person", clamp(show * (bb.length * 0.5 + 1) - i * 0.5, 0, 1), text); }); }
+    // the names stay clear of the menu and, on an upright screen, of the message to the owner
+    var card = !tall ? null : here === "rule" ? toast : here === "view" ? alarm : null, roof = marks.top + (card && card.classList.contains("is-on") ? 7 + card.offsetHeight : 0); marks.roof = mix(marks.roof || roof, roof, 1 - Math.exp(-(glide.dt || 16) * 0.012));
+    var amber = "#FFB347", show = d.away ? 0 : here === "view" ? 1 - smooth(0, 0.10, t) : here === "camera" ? smooth(0.90, 1, t) : 0;
+    if (show > 0 && data.k2) frames("k2", d.mode === 1 ? d.camB : d.cam, show, textOf("view"));
     if (here === "rule" && t < 0.12 && rule.t >= 1) {
       var r = RULES[rule.now], age = (clock - rule.since) / 1000, k = clamp((age - 1.6) / 0.4, 0, 1) * (1 - smooth(0, 0.12, t));
+      if (k > 0 && r.pic !== "clean") frames(d.a, d.cam, k, textOf("rule"), amber);
       if (k > 0) boxesOf(d.a).forEach(function (b) { boxOn(d.a, b, d.cam, amber, r.tag, k, textOf("rule")); });
     }
     PV.names(pen);
@@ -221,16 +265,16 @@
     var sh = shots[ruleShot]; if (sh && y >= sh.a - H * 0.3 && y <= sh.b + H * 0.3) { var part = clamp(Math.floor((y - sh.a) / Math.max(1, sh.b - sh.a) * RULES.length), 0, RULES.length - 1); if (part !== rule.now && !rule.hold) setRule(part); }
     if (rule.hold && clock > rule.hold) rule.hold = 0;
   }
-  var dots = [], ruleShot = -1;
+  var dots = [], ruleShot = -1, viewShot = -1;
 
   /* rules and places ------------------------------------------------------- */
   var asks = Array.prototype.slice.call(root.querySelectorAll("[data-rule]")), steps = Array.prototype.slice.call(root.querySelectorAll("[data-watching] li")), seenLine = root.querySelector("[data-seen]"), toast = root.querySelector("[data-toast]"), toastText = toast && toast.querySelector("[data-toast-text]");
   function setRule(n) {
-    if (n === rule.now) return; rule.from = rule.now; rule.now = n; rule.t = 0; rule.since = clock; if (stillOnly) showStill("rule", RULES[n].still || RULES[n].pic, asks[n]); else restart(RULES[n].pic); asks.forEach(function (b, i) { b.setAttribute("aria-pressed", String(i === n)); });
+    if (n === rule.now) return; rule.from = rule.now; rule.now = n; rule.t = 0; rule.since = rule.open = clock; if (stillOnly) showStill("rule", RULES[n].still || RULES[n].pic, asks[n]); else restart(RULES[n].pic); asks.forEach(function (b, i) { b.setAttribute("aria-pressed", String(i === n)); });
     if (seenLine) seenLine.textContent = n === 2 ? "Smoke is rising" : "Someone is there";
   }
   asks.forEach(function (b, i) {
-    b.addEventListener("click", function () { if (stillOnly) { setRule(i); return; } var s = shots[ruleShot], y = s.a + (s.b - s.a) * (i + 0.5) / RULES.length; rule.hold = clock + 1600; if (i === rule.now) { rule.since = clock; restart(RULES[i].pic); } else setRule(i); window.scrollTo({ top: y, behavior: "smooth" }); });
+    b.addEventListener("click", function () { if (stillOnly) { setRule(i); return; } var s = shots[ruleShot], y = s.a + (s.b - s.a) * (i + 0.5) / RULES.length; rule.hold = clock + 1600; if (i === rule.now) { rule.since = rule.open = clock; restart(RULES[i].pic); } else setRule(i); window.scrollTo({ top: y, behavior: "smooth" }); });
   });
   function tellSteps() {
     var age = (clock - rule.since) / 1000, k = age < 1.6 ? 1 : age < 2.8 ? 2 : age < 4.0 ? 3 : 4;
@@ -239,18 +283,27 @@
       if (toast) { if (k === 4) { if (toastText) toastText.textContent = RULES[rule.now].note; toast.classList.toggle("is-low", rule.now === 2); } toast.classList.toggle("is-on", k === 4); }
     }
   }
+  // the shop: what the camera has just noted, and the message to the owner when it is theft or violence
+  var noted = Array.prototype.slice.call(root.querySelectorAll("[data-noted] li")), alarm = root.querySelector("[data-alarm]"), told = "", rung = "";
+  function tellShop(on) {
+    var list = crowd && on ? crowd.noted("world", noted.length) : [], a = crowd && on ? crowd.alert("world") : null, key = list.map(function (n) { return n.text + n.level; }).join("|");
+    if (key !== told && list.length) { told = key; noted.forEach(function (li, i) { var n = list[i]; li.textContent = n ? n.text : ""; li.className = n ? "is-level" + n.level : "is-empty"; }); if (noted[0]) { noted[0].classList.remove("is-new"); void noted[0].offsetWidth; noted[0].classList.add("is-new"); } }
+    if (alarm && (a ? a[2] : "") !== rung) { rung = a ? a[2] : ""; if (a) { alarm.querySelector("b").textContent = a[2]; alarm.querySelector("span").textContent = a[3]; } alarm.classList.toggle("is-on", Boolean(a)); }
+  }
   var picks = Array.prototype.slice.call(root.querySelectorAll("[data-place]"));
-  function setPlace(n) { if (n === place.now) return; place.from = place.now; place.now = n; place.t = 0; place.since = clock; if (stillOnly) showStill("places", PLACES[n], picks[n]); picks.forEach(function (b, i) { b.setAttribute("aria-pressed", String(i === n)); }); }
+  function setPlace(n) { if (n === place.now) return; place.from = place.now; place.now = n; place.t = 0; place.since = clock; if (stillOnly) showStill("places", STILLS[PLACES[n]] || PLACES[n], picks[n]); picks.forEach(function (b, i) { b.setAttribute("aria-pressed", String(i === n)); }); }
   picks.forEach(function (b, i) { b.addEventListener("click", function () { place.own = true; setPlace(i); if (!stillOnly) wake(); }); });
 
   /* the clock --------------------------------------------------------------- */
   var times = [], slow = 0;
   function tick(ms) {
     frame = 0; var dt = Math.max(0, Math.min(64, ms - last || 16)); last = ms;
-    if (!paused) clock += dt;
+    if (!paused) { clock += dt; live(dt); }
     var k = 1 - Math.exp(-dt * 0.0085); now += (want - now) * k; if (Math.abs(want - now) < 0.4) now = want; glide.dt = dt; glide.since = now === want ? glide.since + dt : 0; glide.busy = false;
     look.x += (look.wx - look.x) * 0.06; look.y += (look.wy - look.y) * 0.06;
-    words(); if (shots[ruleShot] && shots[ruleShot].k > 0.5) tellSteps(); else if (rule.steps && !paused) { rule.since = clock; rule.steps = 0; restart(RULES[rule.now].pic); }
+    words(); if (shots[ruleShot] && shots[ruleShot].k > 0.5) { if (!rule.steps && !paused) rule.since = clock; tellSteps(); } else if (rule.steps && !paused) { rule.since = clock; rule.steps = 0; }
+    if (shots[viewShot]) tellShop(shots[viewShot].k > 0.5 && where() > 1.93);
+    if (tall && data.k2) { var owner = crowd && (shots[Math.floor(where())] || {}).name === "view" ? crowd.alert("world") : null, to = owner && owner[4] != null ? owner[4] - (data.k2.pan || 0) : 0; turn += (to - turn) * (1 - Math.exp(-dt * 0.0016)); if (Math.abs(to - turn) < 0.0004) turn = to; } else turn = 0;
     var pl = shots[shots.length - 1]; if (pl.k > 0.8 && !place.own && !paused && place.t >= 1 && clock - place.since > 5200) setPlace((place.now + 1) % PLACES.length); if (pl.k < 0.5) place.since = clock;
     draw(); keepNear(); measureSpeed(dt);
     if (visible && (!paused || now !== want || glide.busy || rule.t < 1 || place.t < 1)) frame = requestAnimationFrame(tick);
@@ -263,7 +316,7 @@
   function wake() { if (!frame && visible && !S.lost) { last = performance.now(); frame = requestAnimationFrame(tick); } }
 
   function begin() {
-    PV.home = { S: S, set: function (y, c) { want = now = y; if (c != null) clock = c; }, state: function () { return { at: where(), now: now, rule: rule, place: place, shots: shots.map(function (s) { return [s.name, s.a, s.b]; }) }; }, step: function (ms) { cancelAnimationFrame(frame); frame = 0; last = last || ms; tick(ms); cancelAnimationFrame(frame); frame = 0; }, setRule: setRule, setPlace: setPlace, setClock: function (c) { clock = c; }, look: look };
+    PV.home = { S: S, set: function (y, c, to) { now = y; want = to == null ? y : to; if (c != null) clock = c; }, state: function () { return { at: where(), now: now, rule: rule, place: place, shots: shots.map(function (s) { return [s.name, s.a, s.b]; }) }; }, step: function (ms) { cancelAnimationFrame(frame); frame = 0; last = last || ms; tick(ms); cancelAnimationFrame(frame); frame = 0; }, setRule: setRule, setPlace: setPlace, setClock: function (c) { clock = c; }, look: look };
     root.classList.add("is-live"); measure(); want = now = window.scrollY;
     window.addEventListener("resize", function () {
       var was = small; tall = screenIs("(max-width: 1100px)"); small = screenIs("(max-width: 599px)"); measure(); want = now = window.scrollY;
@@ -275,20 +328,23 @@
     if (!touch) window.addEventListener("pointermove", function (e) { look.wx = (e.clientX / window.innerWidth - 0.5) * 2; look.wy = (e.clientY / window.innerHeight - 0.5) * 2; }, { passive: true });
     new IntersectionObserver(function (e) { visible = e[0].isIntersecting && !document.hidden; if (visible) wake(); }).observe(root);
     document.addEventListener("visibilitychange", function () { visible = !document.hidden && root.getBoundingClientRect().bottom > 0; if (visible) wake(); });
-    var btn = root.querySelector("[data-flight-pause]"); if (btn) { btn.hidden = false; btn.addEventListener("click", function () { paused = !paused; btn.setAttribute("aria-pressed", String(paused)); btn.setAttribute("aria-label", paused ? "Play the moving picture" : "Pause the moving picture"); root.classList.toggle("is-paused", paused); wake(); }); }
-    wake(); loadAll();
+    var btn = root.querySelector("[data-flight-pause]"); if (btn) { btn.hidden = false; btn.addEventListener("click", function () { paused = !paused; btn.setAttribute("aria-pressed", String(paused)); root.classList.toggle("is-paused", paused); btn.setAttribute("aria-label", paused ? "Play the moving picture" : "Pause the moving picture"); root.classList.toggle("is-paused", paused); wake(); }); }
+    wake(); if (crowd) crowd.load("world").catch(function () {}); loadAll();
   }
 
   /* start ------------------------------------------------------------------- */
-  Array.prototype.forEach.call(root.querySelectorAll("[data-shot]"), function (el, i) { shots.push({ el: el, name: el.dataset.shot, copy: el.querySelector(".shot-copy"), k: -1, a: 0, b: 0, part: 1 }); if (el.dataset.shot === "rule") ruleShot = i; });
+  Array.prototype.forEach.call(root.querySelectorAll("[data-shot]"), function (el, i) { shots.push({ el: el, name: el.dataset.shot, copy: el.querySelector(".shot-copy"), k: -1, a: 0, b: 0, part: 1 }); if (el.dataset.shot === "rule") ruleShot = i; if (el.dataset.shot === "view") viewShot = i; });
   dots = Array.prototype.slice.call(root.querySelectorAll("[data-dot]"));
   if (stillOnly) return;
   fetch(base + "scene.json" + (version ? "?v=" + version : "")).then(function (r) { return r.json(); }).then(function (j) {
     data = j;
     S = PV.Scene(canvas, { data: data, base: base, v: version, small: small, home: stage, onlost: function () { root.classList.remove("is-drawn"); }, onback: function () { started = false; wake(); }, onload: function () { wake(); } });
-    var street = ["s0", "s0a", "s0b", "s0b2", "s0c", "s0c2", "s0d", "s0d1", "s0d2", "s0e", "s0e2", "a1", "a2", "a3", "a3b", "a4", "a5", "k1"].filter(function (n) { return data[n]; }), shop = ["k2", "b1", "b2", "s3", "s2d", "s2c", "s2b", "s2a", "s2a1", "k3"].filter(function (n) { return data[n]; });
+    // very fine screens get the stops of the walk in 4K
+    S.fine = !small && Math.max(window.innerWidth, window.innerHeight) * Math.min(window.devicePixelRatio || 1, 2) > 2700;
+    var street = ["s0", "s0b", "s0d", "s0e2", "a1", "a2", "a3b", "a5", "k1"].filter(function (n) { return data[n]; }), shop = ["k2", "b2", "s2d", "s2b", "k3"].filter(function (n) { return data[n]; });
+    if (PV.Crowd) { crowd = S.crowd = PV.Crowd(S, { base: base, v: version, onload: function () { wake(); } }); LIVE.forEach(function (n) { crowd.time[n] = n === "world" ? 33.5 : 0; }); }
     function way(names, extra) { return { names: names, path: PV.path(names.map(function (n) { return data[n]; }).concat(extra || [])) }; }
-    ways.street = way(street); ways.shop = way(shop); ways.lens = way(["k1", "k1c", "k1c2", "k1d", "k1b"].filter(function (n) { return data[n]; }));
+    ways.street = way(street); ways.shop = way(shop); ways.lens = way(["k1", "k1c2", "k1b"].filter(function (n) { return data[n]; }));
     // from the box into its lens; while the close pictures are missing, the camera still moves up to the glass
     var k = data.k3, push = ["k3", "k3a", "k3b"].filter(function (n) { return data[n]; }), f = PV.vec.unit([0, 1, 2].map(function (o) { return LENS_BOX[o] - k.p[o]; })), r = PV.vec.unit(PV.vec.cross(f, [0, 0, 1])), u = PV.vec.cross(r, f);
     ways.push = way(push, push.length > 1 ? null : [{ p: [0, 1, 2].map(function (o) { return LENS_BOX[o] - f[o] * 0.12; }), r: r, u: u, f: f, fx: k.fx, d: 0.12, pan: 0 }]);

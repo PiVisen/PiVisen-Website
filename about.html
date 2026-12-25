@@ -26,11 +26,12 @@
     <link rel="apple-touch-icon" href="/assets/images/apple-touch-icon.png" />
     <link rel="manifest" href="/site.webmanifest" />
     <link rel="preload" href="/assets/fonts/geist.woff2" as="font" type="font/woff2" crossorigin />
-    <link rel="stylesheet" href="/assets/css/style.css?v=580f137b93" />
+    <link rel="stylesheet" href="/assets/css/style.css?v=341fbe2c00" />
     <script>document.documentElement.classList.add("js");</script>
     <script src="/assets/js/main.js?v=7e83618444" defer></script>
-    <script src="/assets/js/flight.js?v=7a0a02fcc2" defer></script>
-    <script src="/assets/js/photo3d.js?v=d9af637f08" defer></script>
+    <script src="/assets/js/flight.js?v=83f638c8bb" defer></script>
+    <script src="/assets/js/people.js?v=1bde0e944c" defer></script>
+    <script src="/assets/js/photo3d.js?v=5d9fa0b07d" defer></script>
     <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -67,7 +68,7 @@
 }
     </script>
   </head>
-  <body class="has-hero" data-page="about" data-v="1c2013d763">
+  <body class="has-hero" data-page="about" data-v="f20888934e">
     <!-- @header -->
 <a class="skip-link" href="#main">Skip to content</a>
 <header class="site-header" data-header>
@@ -98,13 +99,14 @@
 <!-- /@header -->
     <main id="main">
       <section class="hero" aria-labelledby="page-title">
-        <div class="hero-media" data-depth="office"><picture class="hero-still"><source media="(max-width: 599px), (max-width: 1100px) and (orientation: portrait)" srcset="/assets/scene/office-m.webp?v=1c2013d763" width="900" height="900" /><img src="/assets/scene/office.webp?v=1c2013d763" width="1600" height="900" alt="3D scene: a modern office in the evening. Two people stand at desks with screens" fetchpriority="high" /></picture></div>
+        <div class="hero-media" data-depth="office" data-live><picture class="hero-still"><source media="(prefers-reduced-motion: reduce) and (max-width: 599px)" type="image/avif" srcset="/assets/scene/officein-m.avif?v=f20888934e" /><source media="(prefers-reduced-motion: reduce) and (max-width: 1100px) and (orientation: portrait)" type="image/avif" srcset="/assets/scene/officein-m.avif?v=f20888934e" /><source media="(prefers-reduced-motion: reduce)" type="image/avif" srcset="/assets/scene/officein.avif?v=f20888934e" /><source media="(max-width: 599px), (max-width: 1100px) and (orientation: portrait)" type="image/avif" srcset="/assets/scene/office-m.avif?v=f20888934e" width="1440" height="1440" /><source type="image/avif" srcset="/assets/scene/office.avif?v=f20888934e" width="2560" height="1440" /><source media="(max-width: 599px), (max-width: 1100px) and (orientation: portrait)" srcset="/assets/scene/office-m.webp?v=f20888934e" width="900" height="900" /><img src="/assets/scene/office.webp?v=f20888934e" width="1600" height="900" alt="3D scene: a modern office in the evening. Two people stand at desks with screens" fetchpriority="high" /></picture></div>
         <div class="container hero-copy">
           <nav class="breadcrumbs" aria-label="Breadcrumb"><ol><li><a href="/">Home</a></li><li><span aria-current="page">About</span></li></ol></nav>
           <h1 id="page-title">A small team building AI that works outside the lab</h1>
           <p class="lead">PiVisen AI (Private) Limited is a technology <span class="nb">start-up</span> from Bahawalpur, Pakistan, registered with the SECP. We build AI products and software for businesses: computer vision, edge AI, cloud AI and the Python systems that tie them together.</p>
           <p class="hero-note">The office in this picture is a 3D scene we built ourselves.</p>
         </div>
+        <button class="flight-pause" type="button" data-pause aria-pressed="false" aria-label="Pause the moving picture" hidden></button>
       </section>
 
       <section class="section" aria-labelledby="story-title">
@@ -115,7 +117,7 @@
             <p>So we build AI that fits them: models small enough to run on <span class="nb">low-cost</span> devices, software that is simple to use, and systems that keep private data where it belongs. Our first product, <a href="/projects">PiLENS</a>, does exactly that for security cameras.</p>
             <p>Alongside our own products, we take on client work across our six services, from a single API to a complete AI product.</p>
           </div>
-          <div class="pic" data-depth="card/edge"><img src="/assets/scene/card/edge.webp?v=1c2013d763" width="960" height="720" alt="3D scene: the PiLENS box on a workbench, beside a camera and tools" loading="lazy" /></div>
+          <div class="pic" data-depth="card/edge"><picture><source type="image/avif" srcset="/assets/scene/card/edge.avif?v=f20888934e" /><img src="/assets/scene/card/edge.webp?v=f20888934e" width="960" height="720" alt="3D scene: the PiLENS box on a workbench, beside a camera and tools" loading="lazy" /></picture></div>
         </div>
       </section>
 
@@ -152,7 +154,7 @@
           </div>
           <div class="team">
             <article class="member">
-              <div class="member-photo"><img src="/assets/images/team-huzaifa-asad.webp" width="480" height="640" alt="Portrait of Huzaifa Asad" loading="lazy" /></div>
+              <div class="member-photo"><img src="/assets/images/team-huzaifa-asad.webp" width="780" height="1040" alt="Portrait of Huzaifa Asad" loading="lazy" /></div>
               <h3>Huzaifa Asad</h3>
               <p class="member-role">Founder &amp; CEO</p>
               <p class="member-bio">Leads product architecture, machine learning models and software delivery at PiVisen AI.</p>
@@ -174,7 +176,7 @@
               </ul>
             </article>
             <article class="member">
-              <div class="member-photo"><img src="/assets/images/team-tauqeer-zafar.webp" width="480" height="640" alt="Portrait of M Tauqeer Zafar" loading="lazy" /></div>
+              <div class="member-photo"><img src="/assets/images/team-tauqeer-zafar.webp" width="780" height="1040" alt="Portrait of M Tauqeer Zafar" loading="lazy" /></div>
               <h3>M Tauqeer Zafar</h3>
               <p class="member-role">Co-Founder &amp; CTO</p>
               <p class="member-bio">Leads cloud architecture, <span class="nb">back-end</span> infrastructure and user-friendly application workflows.</p>
@@ -185,7 +187,7 @@
               </ul>
             </article>
             <article class="member">
-              <div class="member-photo"><img src="/assets/images/team-iman-anwar.webp" width="480" height="640" alt="Portrait of Iman Anwar" loading="lazy" /></div>
+              <div class="member-photo"><img src="/assets/images/team-iman-anwar.webp" width="780" height="1040" alt="Portrait of Iman Anwar" loading="lazy" /></div>
               <h3>Iman Anwar</h3>
               <p class="member-role">Co-Founder, Marketing &amp; Branding</p>
               <p class="member-bio">Leads PiVisen AI’s brand, social media and content, and turns complex AI into clear stories people trust.</p>
@@ -213,9 +215,9 @@
       </section>
 
       <section class="invite" aria-labelledby="cta-title">
-        <div class="hero-media" data-depth="soft"><picture class="hero-still"><source media="(max-width: 599px), (max-width: 1100px) and (orientation: portrait)" srcset="/assets/scene/soft-m.webp?v=1c2013d763" width="900" height="900" /><img src="/assets/scene/soft.webp?v=1c2013d763" width="1600" height="900" alt="3D scene: a laptop and a phone on a wooden table in warm light" loading="lazy" /></picture></div>
+        <div class="hero-media" data-depth="soft"><picture class="hero-still"><source media="(max-width: 599px), (max-width: 1100px) and (orientation: portrait)" type="image/avif" srcset="/assets/scene/soft-m.avif?v=f20888934e" width="1440" height="1440" /><source type="image/avif" srcset="/assets/scene/soft.avif?v=f20888934e" width="2560" height="1440" /><source media="(max-width: 599px), (max-width: 1100px) and (orientation: portrait)" srcset="/assets/scene/soft-m.webp?v=f20888934e" width="900" height="900" /><img src="/assets/scene/soft.webp?v=f20888934e" width="1600" height="900" alt="3D scene: a laptop and a phone on a wooden table in warm light" loading="lazy" /></picture></div>
         <div class="container invite-copy">
-          <h2 id="cta-title">Let’s build something useful together</h2>
+          <h2 id="cta-title" class="narrow">Let’s build something useful together</h2>
           <p>Tell us what you are working on. Your message goes straight to the founding team.</p>
           <div class="btn-group">
             <a class="btn btn-primary btn-lg" href="/contact#contact-form">Start a project <svg class="icon" aria-hidden="true"><use href="/assets/images/icons.svg?v=e8166be494#arrow-right"></use></svg></a>
