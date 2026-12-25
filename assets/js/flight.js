@@ -166,7 +166,7 @@
   /* THE SCENE ----------------------------------------------------------- */
   // A graphics card that needs too long for one picture would hold up the whole page, the scrolling too. It is asked once, before the first 3D
   // picture is shown; the answer is kept until the website changes. 0: the full live 3D. 1: the light live 3D (one point for one point of a
-  // Full HD screen, edges drawn once). 2: no live 3D; the walk runs as a film (film.js), other pictures stand still.
+  // Full HD screen, edges drawn once). 2: a browser without 3D; the walk runs as a film (film.js), other pictures stand still.
   // ?fast, ?light and ?slow in the address choose by hand, ?check shows what was found
   var KEY = "pv-pictures", mark = (document.body && document.body.dataset.v) || "1", hand = /[?&](fast|light|slow)/.exec(location.search), level = 0; PV.found = {};
   try { level = hand ? { fast: 0, light: 1, slow: 2 }[hand[1]] : Number((/^level (\d) (.*)$/.exec(localStorage.getItem(KEY)) || [0, 0, ""]).slice(1).filter(function (x, i, a) { return a[1] === mark; })[0]) || 0; } catch (e) { /* private window */ }
