@@ -53,11 +53,12 @@
   }
 
   /* sizes --------------------------------------------------------------- */
-  // drawn point for point as sharp as the screen shows it. Screens with very small points (phones, new laptops) may get a little less on slow machines, never fewer points than an ordinary screen has
-  var fine = 2;
+  // how often the picture is drawn, so that the page runs evenly (flight.js: PV.Pace)
+  var pace = PV.Pace(), moving = false, count = 0, rested = 0, drawnAt = -1e9;
+  // drawn point for point as sharp as the screen shows it, up to 4K, and never with fewer points
   function measure() {
-    var r = { width: canvas.clientWidth, height: canvas.clientHeight }, own = window.devicePixelRatio || 1, d = Math.min(own, 2), w = Math.max(2, Math.round(r.width * d)), h = Math.max(2, Math.round(r.height * d)), k = Math.min(1, (tall ? 1900 : 2880) / Math.max(w, h), Math.max(1, Math.min(own, fine)) / d);
-    canvas.width = Math.round(w * k); canvas.height = Math.round(h * k); marks.width = w; marks.height = h; marks.k = d; var bar = document.querySelector(".site-header, header"); marks.top = bar ? bar.getBoundingClientRect().height : 72;
+    var r = { width: canvas.clientWidth, height: canvas.clientHeight }, own = window.devicePixelRatio || 1, d = Math.min(own, 2), w = Math.max(2, Math.round(r.width * d)), h = Math.max(2, Math.round(r.height * d)), k = Math.min(1, (tall ? 1900 : 3840) / Math.max(w, h));
+    var cw = Math.round(w * k), ch = Math.round(h * k); if (canvas.width !== cw || canvas.height !== ch) { canvas.width = cw; canvas.height = ch; drawnAt = -1e9; } marks.width = w; marks.height = h; marks.k = d; var bar = document.querySelector(".site-header, header"); marks.top = bar ? bar.getBoundingClientRect().height : 72;
     var y = window.scrollY, H = window.innerHeight;
     shots.forEach(function (s) { var b = s.el.getBoundingClientRect(); s.a = b.top + y; s.b = Math.max(s.a, b.bottom + y - H); s.part = 1; if (tall) partOf(s, H); else s.el.style.removeProperty("--cut"); s.text = tall ? [] : wordsOf(s.copy); });
     var b = root.getBoundingClientRect(); root.top = b.top + y; root.end = b.bottom + y;
@@ -198,7 +199,7 @@
     if (!d || !S.ready(d.a)) { if (S.ready("s0") && !started) d = { a: "s0", cam: still("s0") }; else return; }
     if (tall) { d.cam.q = upper; if (d.camB) d.camB.q = upper; }
     d.time = clock * 0.001; S.draw(d); paint(d, here, t);
-    if (!started) { started = true; root.classList.add("is-drawn"); }
+    if (!started) { started = true; S.hurry = false; root.classList.add("is-drawn"); }
   }
   // through a lens: the camera moves up to the glass, then the picture behind it opens like an iris
   function lens(way, x, open, point, to) {
@@ -300,7 +301,6 @@
   picks.forEach(function (b, i) { b.addEventListener("click", function () { place.own = true; setPlace(i); if (!stillOnly) wake(); }); });
 
   /* the clock --------------------------------------------------------------- */
-  var times = [], slow = 0;
   function tick(ms) {
     frame = 0; var dt = Math.max(0, Math.min(64, ms - last || 16)); last = ms;
     if (!paused) { clock += dt; live(dt); }
@@ -310,18 +310,18 @@
     if (shots[viewShot]) tellShop(shots[viewShot].k > 0.5 && where() > 1.93);
     if (tall && data.k2) { var owner = crowd && (shots[Math.floor(where())] || {}).name === "view" ? crowd.alert("world") : null, to = owner && owner[4] != null ? owner[4] - (data.k2.pan || 0) : 0; turn += (to - turn) * (1 - Math.exp(-dt * 0.0016)); if (Math.abs(to - turn) < 0.0004) turn = to; } else turn = 0;
     var pl = shots[shots.length - 1]; if (pl.k > 0.8 && !place.own && !paused && place.t >= 1 && clock - place.since > 5200) setPlace((place.now + 1) % PLACES.length); if (pl.k < 0.5) place.since = clock;
-    draw(); keepNear(); measureSpeed(dt);
-    if (visible && (!paused || now !== want || glide.busy || rule.t < 1 || place.t < 1)) frame = requestAnimationFrame(tick);
+    // the page itself never waits for the picture: that is drawn in every frame, or evenly in every second one
+    rested = now !== want || glide.busy || rule.t < 1 || place.t < 1 ? 0 : rested + dt; moving = S.moving = rested < 160; count++;
+    if (!started || ms < drawnAt || ms - drawnAt >= pace.ask(S.cost, canvas.width * canvas.height) || !moving && paused) { drawnAt = ms; draw(); } if (count % 8 === 0 || !kept) keepNear(); pace.frame(dt, now !== want && started && dt < 64 + 1);
+    if (pace.misses > 3) { fail(); return; } // far too slow, all the time: the still pictures, just as sharp, are better than that
+    if (visible && (!paused || moving || now !== want || glide.busy || rule.t < 1 || place.t < 1)) frame = requestAnimationFrame(tick);
   }
-  function measureSpeed(dt) {
-    if (now === want || !started) return; times.push(dt); if (times.length < 40) return;
-    var late = PV.late(times); times.length = 0;
-    if (late && slow < 2) { slow++; fine = slow === 1 ? 1.4 : 1; measure(); }
-  }
-  function wake() { if (!frame && visible && !S.lost) { last = performance.now(); frame = requestAnimationFrame(tick); } }
+  // the visitor has gone on to the rest of the page: the graphics card needs its room there. The photographs of this place stay
+  function leave() { if (visible || !S || S.lost) return; var at = Object.keys(S.pics).map(function (n) { return [near(n), n]; }).sort(function (a, b) { return a[0] - b[0]; }).slice(0, 5).map(function (a) { return a[1]; }); kept = ""; S.keep(at); }
+  function wake() { if (!frame && visible && !S.lost && !stillOnly) { last = performance.now(); frame = requestAnimationFrame(tick); } }
 
   function begin() {
-    PV.home = { S: S, set: function (y, c, to) { now = y; want = to == null ? y : to; if (c != null) clock = c; }, state: function () { return { at: where(), now: now, rule: rule, place: place, shots: shots.map(function (s) { return [s.name, s.a, s.b]; }) }; }, step: function (ms) { cancelAnimationFrame(frame); frame = 0; last = last || ms; tick(ms); cancelAnimationFrame(frame); frame = 0; }, setRule: setRule, setPlace: setPlace, setClock: function (c) { clock = c; }, look: look };
+    PV.home = { S: S, set: function (y, c, to) { now = y; want = to == null ? y : to; if (c != null) clock = c; }, state: function () { return { at: where(), now: now, rule: rule, place: place, shots: shots.map(function (s) { return [s.name, s.a, s.b]; }) }; }, step: function (ms) { cancelAnimationFrame(frame); frame = 0; last = last || ms; drawnAt = -1e9; tick(ms); cancelAnimationFrame(frame); frame = 0; }, setRule: setRule, setPlace: setPlace, setClock: function (c) { clock = c; }, look: look };
     root.classList.add("is-live"); measure(); want = now = window.scrollY;
     window.addEventListener("resize", function () {
       var was = small; tall = screenIs("(max-width: 1100px)"); small = screenIs("(max-width: 599px)"); measure(); want = now = window.scrollY;
@@ -331,7 +331,7 @@
     window.addEventListener("load", measure); if (document.fonts && document.fonts.ready) document.fonts.ready.then(measure);
     window.addEventListener("scroll", function () { want = window.scrollY; wake(); }, { passive: true });
     if (!touch) window.addEventListener("pointermove", function (e) { look.wx = (e.clientX / window.innerWidth - 0.5) * 2; look.wy = (e.clientY / window.innerHeight - 0.5) * 2; }, { passive: true });
-    new IntersectionObserver(function (e) { visible = e[0].isIntersecting && !document.hidden; if (visible) wake(); }).observe(root);
+    new IntersectionObserver(function (e) { visible = e[e.length - 1].isIntersecting && !document.hidden; if (visible) wake(); else setTimeout(leave, 1200); }, { rootMargin: "40% 0px" }).observe(root);
     document.addEventListener("visibilitychange", function () { visible = !document.hidden && root.getBoundingClientRect().bottom > 0; if (visible) wake(); });
     var btn = root.querySelector("[data-flight-pause]"); if (btn) { btn.hidden = false; btn.addEventListener("click", function () { paused = !paused; btn.setAttribute("aria-pressed", String(paused)); root.classList.toggle("is-paused", paused); btn.setAttribute("aria-label", paused ? "Play the moving picture" : "Pause the moving picture"); root.classList.toggle("is-paused", paused); wake(); }); }
     wake(); if (crowd) crowd.load("world").catch(function () {}); loadAll();
@@ -345,6 +345,7 @@
     data = j;
     S = PV.Scene(canvas, { data: data, base: base, v: version, small: small, home: stage, onlost: function () { root.classList.remove("is-drawn"); }, onback: function () { started = false; wake(); }, onload: function () { wake(); } });
     // very fine screens get the stops of the walk in 4K
+    S.hurry = true; S.rank = near;
     S.fine = !small && Math.max(window.innerWidth, window.innerHeight) * Math.min(window.devicePixelRatio || 1, 2) > 2700;
     var street = ["s0", "s0b", "s0d", "s0e2", "a1", "a2", "a3b", "a5", "k1"].filter(function (n) { return data[n]; }), shop = ["k2", "b2", "s2d", "s2b", "k3"].filter(function (n) { return data[n]; });
     if (PV.Crowd) { crowd = S.crowd = PV.Crowd(S, { base: base, v: version, onload: function () { wake(); } }); LIVE.forEach(function (n) { crowd.time[n] = n === "world" ? 33.5 : 0; }); }
