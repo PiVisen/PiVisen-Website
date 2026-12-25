@@ -786,6 +786,29 @@ a.tag:hover { text-decoration: underline; text-underline-offset: 4px; }
 .error-links a:hover { text-decoration-color: var(--lens-light); }
 .empty-state a { color: var(--green); font-weight: 500; text-decoration: underline; text-underline-offset: 4px; }
 
+/* The deck: cards that come up one after the other and stop on top of each other (deck.js). Without it: a plain list of cards */
+.deck { display: flow-root; margin: 0; padding: 0; list-style: none; counter-reset: deck; }
+.deck-item { counter-increment: deck; margin-bottom: 24px; }
+.deck-item:last-child { margin-bottom: 0; }
+.deck-card { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); overflow: hidden; border-radius: calc(var(--radius) + 8px); background: var(--mist); color: var(--ink); }
+.deck-copy { display: flex; flex-direction: column; justify-content: flex-end; padding: clamp(24px, 3.6vw, 56px); }
+.deck-copy::before { content: counter(deck); margin-bottom: auto; padding-bottom: 20px; color: var(--green); font-size: clamp(3.5rem, 2rem + 6vw, 8rem); font-weight: 500; line-height: 0.86; letter-spacing: -0.05em; font-variant-numeric: tabular-nums; }
+.deck-copy h3 { overflow-wrap: anywhere; font-size: clamp(1.625rem, 1.1rem + 1.9vw, 2.75rem); line-height: 1.08; letter-spacing: -0.03em; }
+.deck-copy p { max-width: 27em; margin-top: 14px; color: var(--muted); font-size: var(--lead); line-height: 1.5; }
+.deck-card .pic { border-radius: 0; }
+.deck-item:nth-child(2) .deck-card { background: #d8efe8; } .deck-item:nth-child(2) p { color: #2f4a52; }
+.deck-item:nth-child(3) .deck-card { background: #0f5a4e; color: #fff; } .deck-item:nth-child(3) p { color: #d3ebe4; }
+.deck-item:nth-child(4) .deck-card { background: var(--ink); color: #fff; } .deck-item:nth-child(4) p { color: var(--on-dark-muted); }
+.deck-item:nth-child(n + 3) .deck-copy::before { color: var(--lens-light); }
+@media (min-width: 900px) { .deck-card { grid-template-columns: 5fr 7fr; } .deck-card .pic { aspect-ratio: auto; min-height: 460px; } }
+.deck.is-deck { --edge: 14px; --rest: 24vh; --tall: min(100vh - var(--header-h) - 112px, 780px); --tall: min(100svh - var(--header-h) - 112px, 780px); margin-bottom: calc(var(--rest) * -1); }
+.is-deck .deck-item { position: sticky; top: calc(var(--header-h) + 20px + var(--i) * var(--edge)); height: var(--tall); margin-bottom: calc(var(--rest) + (var(--n) - 1 - var(--i)) * var(--edge)); }
+.is-deck .deck-card { height: 100%; transform-origin: 50% 0; will-change: transform; box-shadow: 0 -18px 50px -24px rgba(7, 19, 33, 0.35); }
+.is-deck .deck-card::after { content: ""; position: absolute; inset: 0; background: var(--night); opacity: var(--dim, 0); pointer-events: none; }
+.is-deck .deck-card .pic { aspect-ratio: auto; min-height: 0; }
+@media (max-width: 899px) { .deck.is-deck { --edge: 10px; --rest: 18vh; --tall: min(100vh - var(--header-h) - 84px, 640px); --tall: min(100svh - var(--header-h) - 84px, 640px); } .is-deck .deck-card { grid-template-rows: minmax(0, 1fr) auto; } .deck-card .pic { order: -1; } .deck-copy { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 18px; align-items: start; } .deck-copy::before { grid-row: 1 / span 2; margin: 0; padding: 0; } .deck-copy p { font-size: 1rem; margin-top: 8px; } }
+@media (min-width: 600px) and (max-width: 899px) { .deck.is-deck { --tall: min(100vh - var(--header-h) - 84px, 880px); --tall: min(100svh - var(--header-h) - 84px, 880px); } }
+
 /* The roll: a wheel of pictures (roll.js). Without it: one row to swipe */
 .roll { overflow: hidden; padding-bottom: clamp(64px, 7vw, 108px); }
 .roll + .section { padding-top: var(--section); }
