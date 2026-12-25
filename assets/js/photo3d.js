@@ -28,9 +28,9 @@
   function shape() { return pics.concat(turns).filter(function (e) { return !e.classList.contains("pic"); }).map(square).join(); }
   function json(name) { return fetch(base + name + end).then(function (r) { if (!r.ok) throw new Error(r.status + " " + name); return r.json(); }); }
 
-  // the first picture tells whether the graphics card is fast enough; if not, the page keeps its still pictures (flight.js: PV.slow)
+  // the first picture tells whether the graphics card is fast enough for the full 3D; if not, the next page draws the light one (flight.js: PV.level)
   var asked = Boolean(PV.walk), off = false;
-  function tooSlow(t, name) { if (!asked) { asked = true; if (S.tooSlow(name || t.name, PV.pose(data[name || t.name]), t.c.width, t.c.height, PV.level() ? 14 : 8)) { if (!PV.level()) PV.level(1); stop(); } } return off; }
+  function tooSlow(t, name) { if (!asked) { asked = true; if (S.tooSlow(name || t.name, PV.pose(data[name || t.name]), t.c.width, t.c.height, 8) && !PV.level()) PV.level(1); } return off; }
   function stop() { off = true; cancelAnimationFrame(frame); frame = 0; items.forEach(function (t) { t.el.classList.remove("is-drawn"); t.c.remove(); }); items = []; S.restart(false); }
 
   /* one picture --------------------------------------------------------- */

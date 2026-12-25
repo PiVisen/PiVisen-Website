@@ -341,7 +341,7 @@
     // the page itself never waits for the picture: that is drawn in every frame, or evenly in every second one
     rested = now !== want || glide.busy || rule.t < 1 || place.t < 1 ? 0 : rested + dt; moving = S.moving = rested < 160; count++;
     if (!started || ms < drawnAt || ms - drawnAt >= pace.ask(S.cost, canvas.width * canvas.height) || !moving && paused) { drawnAt = ms; if (reel) { roll(ms); glide.busy = glide.busy || reel.busy; } else draw(); } if (count % 8 === 0 || !kept) keepNear(); pace.frame(dt, now !== want && started && dt < 64 + 1);
-    if (pace.misses > 1) { if (reel) pace.misses = 0; else { fail(); return; } } // far too slow, all the time: a lighter way of drawing
+    if (pace.misses > 1) { if (reel || PV.level()) pace.misses = 0; else { fail(); return; } } // far too slow, all the time: the light live 3D. The people stay alive on every graphics card
     if (visible && (!paused || moving || now !== want || glide.busy || rule.t < 1 || place.t < 1)) frame = requestAnimationFrame(tick);
   }
   // the visitor has gone on to the rest of the page: the graphics card needs its room there. The photographs of this place stay
@@ -390,7 +390,7 @@
     ways.push = way(push, push.length > 1 ? null : [{ p: [0, 1, 2].map(function (o) { return LENS_BOX[o] - f[o] * 0.12; }), r: r, u: u, f: f, fx: k.fx, d: 0.12, pan: 0 }]);
     return S.load("s0").then(function () {
       var d = Math.min(window.devicePixelRatio || 1, 2), w = window.innerWidth * d, h = window.innerHeight * d, k = Math.min(1, (tall ? 1900 : PV.level() ? 1920 : 3840) / Math.max(w, h));
-      S.fine = S.fine && !PV.level(); if (S.tooSlow("s0", still("s0"), Math.round(w * k), Math.round(h * k), PV.level() ? 14 : 11)) { fail(); return; } answer(true); begin();
+      S.fine = S.fine && !PV.level(); if (!PV.level() && S.tooSlow("s0", still("s0"), Math.round(w * k), Math.round(h * k), 11)) { fail(); return; } answer(true); begin();
     });
   }); }
 })();
