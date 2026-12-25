@@ -786,12 +786,39 @@ a.tag:hover { text-decoration: underline; text-underline-offset: 4px; }
 .error-links a:hover { text-decoration-color: var(--lens-light); }
 .empty-state a { color: var(--green); font-weight: 500; text-decoration: underline; text-underline-offset: 4px; }
 
+/* The roll: a wheel of pictures (roll.js). Without it: one row to swipe */
+.roll { overflow: hidden; padding-bottom: clamp(64px, 7vw, 108px); }
+.roll + .section { padding-top: var(--section); }
+.roll .scene-pause { border-color: var(--line-dark); color: var(--on-dark); }
+.roll-stage { --w: clamp(248px, min(31vw, 60vh), 600px); --r: calc(var(--w) * 2.02); }
+.roll-ring { display: flex; gap: 20px; margin: 0; padding: 0 var(--gutter) 12px; list-style: none; overflow-x: auto; scroll-snap-type: x mandatory; }
+.roll-card { flex: none; width: var(--w); scroll-snap-align: center; }
+.roll-card a { display: block; border-radius: var(--radius); }
+.roll-card img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: var(--radius); background: var(--ink); user-select: none; -webkit-user-drag: none; }
+.roll-card h3 { margin-top: 18px; }
+.roll-card p { margin-top: 4px; font-size: var(--small); line-height: 1.5; }
+.is-rolling .roll-stage { position: relative; height: calc(var(--w) * 0.75 + 118px); perspective: calc(var(--w) * 4.4); perspective-origin: 50% 30%; cursor: grab; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
+.is-rolling.is-held .roll-stage { cursor: grabbing; }
+.is-rolling .roll-ring { position: absolute; top: 0; left: 50%; display: block; width: var(--w); margin-left: calc(var(--w) / -2); padding: 0; overflow: visible; transform-style: preserve-3d; will-change: transform; }
+.is-rolling .roll-card { position: absolute; inset: 0 auto auto 0; transform: rotateY(var(--at)) translateZ(var(--r)); backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+.is-rolling.is-held .roll-card a { pointer-events: none; }
+.roll-words { display: flex; width: max-content; margin-top: clamp(28px, 3.4vw, 52px); }
+.roll-words ul { display: flex; flex: none; gap: 14px; margin: 0; padding: 0 14px 0 0; list-style: none; }
+.roll-words li { padding: 9px 20px; border: 1px solid rgba(111, 220, 196, 0.42); border-radius: 999px; color: var(--lens-light); font-size: clamp(1.0625rem, 0.9rem + 0.7vw, 1.5rem); font-weight: 500; letter-spacing: -0.012em; white-space: nowrap; }
+.roll-words .lv1 { border-color: rgba(255, 179, 71, 0.5); color: #ffc272; }
+.roll-words .lv2 { border-color: transparent; background: #ff6b5e; color: #2a0805; }
+.roll:not(.is-rolling) .roll-words { width: auto; } .roll:not(.is-rolling) .roll-words ul { flex-wrap: wrap; flex: 1; padding-inline: var(--gutter); }
+@media (max-width: 599px) { .roll-stage { --w: 68vw; } }
+
 /* 19. MOTION, PRINT ---------------------------------------------------------- */
 .js .reveal, .js .reveal-stagger > * { opacity: 0; transform: translateY(26px); transition: opacity 0.7s var(--ease), transform 0.9s var(--ease); }
+.js .reveal-stagger > * { transform: perspective(1100px) translateY(64px) rotateX(-22deg); transform-origin: 50% 0; }
 .js .reveal.is-visible, .js .reveal-stagger.is-visible > * { opacity: 1; transform: none; }
 .js .reveal-stagger.is-visible > :nth-child(2) { transition-delay: 0.07s; }
 .js .reveal-stagger.is-visible > :nth-child(3) { transition-delay: 0.14s; }
 .js .reveal-stagger.is-visible > :nth-child(4) { transition-delay: 0.21s; }
+.js .reveal-stagger.is-visible > :nth-child(5) { transition-delay: 0.28s; }
+.js .reveal-stagger.is-visible > :nth-child(6) { transition-delay: 0.35s; }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
