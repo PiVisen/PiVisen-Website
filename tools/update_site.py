@@ -69,13 +69,6 @@ AUTHORS = {
         "link": "https://www.linkedin.com/in/huzaifaasad10/",
         "link_text": "Huzaifa on LinkedIn",
     },
-    "M Tauqeer Zafar": {
-        "type": "Person",
-        "image": "/assets/images/team-tauqeer-zafar-small.webp",
-        "bio": "Co-Founder & CTO of PiVisen AI. Python and full-stack engineer who leads cloud and backend systems.",
-        "link": "https://www.linkedin.com/in/tauqeerzafar10/",
-        "link_text": "Tauqeer on LinkedIn",
-    },
     "Manaheel Hashim": {
         "type": "Person",
         "image": "/assets/images/team-manaheel-hashim-small.webp",

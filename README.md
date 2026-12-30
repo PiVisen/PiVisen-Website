@@ -80,7 +80,7 @@ You need Python 3 (already installed on macOS and Linux; on Windows install it f
    ```
 
    * `category` must be one of: `AI`, `Computer Vision`, `Edge AI`, `Security`, `Software`, `Company News`.
-   * `author` can be `PiVisen AI Team`, `Huzaifa Asad`, `M Tauqeer Zafar` or `Manaheel Hashim` (the author box updates automatically).
+   * `author` can be `PiVisen AI Team`, `Huzaifa Asad` or `Manaheel Hashim` (the author box updates automatically).
    * **Delete the line `"draft": true`** when the post is ready to publish. Drafts are hidden from the blog, feed and sitemap.
    * Optional: `"featured": true` shows the post at the top of the blog page; `"updated"` (a date) marks a later edit; `"ctaTitle"` / `"ctaText"` change the box at the end.
 3. **Write the article** between `<!-- @body ... -->` and `<!-- /@body -->`. Use `<h2>` for section headings (they become the "On this page" list), `<p>` for paragraphs, `<ul><li>` for lists. `<p class="callout">` makes a highlighted box.
